@@ -12,7 +12,7 @@ _Avoid_: platform record, inventory, services menu
 **Current Work**: a short, dated note on what Steve is building or fixing now, updated only when something meaningful changes.
 _Avoid_: blog, news, roadmap
 
-**Publications**: Steve's papers and series, kept at their established addresses because Zenodo records cite them.
+**Publications**: Steve's papers, the platform record, and every series, each kept at its current address because Zenodo records cite them.
 _Avoid_: library, documents
 
 **Series**: one published collection of documents (for example Foundations), reachable at its established address.
@@ -29,3 +29,6 @@ _Avoid_: preprint, postprint
 
 **Support**: the invitation to back Steve's work on Patreon, so people who cannot pay still get better tools and higher usage.
 _Avoid_: donate, sponsor, tiers
+
+**Hero Signs**: the two written signs on the home page, SIGN and WRITING, shown with captions.
+_Avoid_: hero image, banner
