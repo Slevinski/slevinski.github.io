@@ -28,6 +28,13 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          REQUIRE_COMPLETE: ${{ inputs.publish && 'true' || 'false' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-links
+          path: test-results/legacy-links.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build

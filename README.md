@@ -15,3 +15,30 @@ The build reads the [public platform manifest](https://github.com/sutton-signwri
 Run `npm run dev` for local editing. The first heading and opening paragraph of each file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text.
 
 Pull requests and pushes to main run checks. Deployment requires a manual run on main with **Publish the tested build to GitHub Pages** selected. At launch, configure GitHub Pages to use GitHub Actions and set the custom domain to steveslevinski.me. The workflow deploys the same directory that passed the browser tests.
+
+## Check Legacy Links
+
+After building, run `npx playwright test coverage.spec.ts artifact.spec.ts` or the full `npm test`. The tests print totals by family and Series. Open `test-results/legacy-links.json` for each address, expectation, actual browser state and result. Pages checks upload the same report.
+
+- **Passed** means the browser showed the expected content and state. The seed tests also check platform citation details.
+- **Outstanding** means an unmigrated address stayed unchanged on home. Add completed families to `completed` in `tests/coverage.ts` as they land. For a partial family, promote the relevant rows there by Series or address.
+- **Failed** includes HTTP errors, incorrect destinations or state, and completed links that have stopped working. These always block the check.
+
+Run `REQUIRE_COMPLETE=true npm test` to reproduce the publish gate. Publishing requires zero outstanding and zero failed addresses. The artifact check also opens reading pages without scripts, checks local targets, media, titles and previews, and looks for retired employment material.
+
+### Reviewing the fixture
+
+`tests/citations.jsonl` has one concrete URL per line. It is independent of the redirect implementation. `tests/retired.json` lists excluded routes and their descendants. Normal builds and tests need neither the old checkout nor a fresh download of all Series.
+
+The baseline combines the old router, Shell, panels, curated site.ts and generated site-index.json (old site revision c848bd3), with the [platform record](https://github.com/sutton-signwriting/platform-record) and all eight repositories in its manifest at main and v1.0.0. The released Formal SignWriting entry uses `encoding-authority-and-stability` where main uses `encoding-stewardship-and-stability`. Both retain their presentations. No retained entry in these snapshots supplies a graph or links array. The two Wikimedia companions occur only in the old index and source. Boundary Actions occurs only in curated copy. All three still need destinations. The parameter cases exercise the handlers and the Wikidata P14164 formatter with concrete input.
+
+For a source audit, extract each public repository into a directory named by its slug under each snapshot root, including `platform-record`. With the historical inputs available, run from the repository root
+
+```sh
+python3 scripts/citations.py OLD_SITE/site MAIN_ROOT V1_ROOT > /tmp/candidate.jsonl
+diff -u tests/citations.jsonl /tmp/candidate.jsonl
+```
+
+Review new and changed expectations, including links absent from the index. The script retains previous addresses and reports historical rows. Never redirect output over its input. After accepting additions, update the sorted address digest in `tests/coverage.spec.ts` using the reported value. Keep the 61 curated citations reconciled separately.
+
+The browser checks use visible headings. For future readers they expect the entry title in the main heading and the document heading inside the article, or the current slide number and title in the active step. Parameter cases check named form controls and reopen the resulting URL. Adjust these observations to the actual accessible controls as slices land, keeping fixture expectations independent.
