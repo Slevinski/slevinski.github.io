@@ -12,3 +12,7 @@
 - [ ] Describe how hand and eye develop faster than mouth and ear. Include the roughly 40 signs they built together before speech, such as *more*, *all done*, *milk* and *juice*. Show Steve echoing signs the boy invented. Explain how signing helped his development and that he stopped signing after learning to talk.
 - [ ] Continue with Steve working with Valerie Sutton from 2004. Credit Valerie’s creation of SignWriting and show community contributions. Explain the evolution of tools and encoding through what people could now do. Keep the timeline secondary and leave out employment history.
 - [ ] Add My Story first in navigation. Verify the teaser, navigation and `#page/about` reach the same complete reading page. Present the copy, dates and attributions for Steve’s review.
+
+## Build log
+
+- Run with `-p astra`: content-writing ticket, and Steve asked for Codex astra to write site copy (2026-12-13). Steve reviews the draft.
