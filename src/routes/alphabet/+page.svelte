@@ -2,15 +2,18 @@
   import { onMount } from 'svelte';
   import { key2id, key2symid } from '@sutton-signwriting/core/convert';
   import ReadingHead from '../../lib/ReadingHead.svelte';
-  import Glyph from '../../lib/iswa/Glyph.svelte';
-  import { categories, codePoint, lookup, selection } from '../../lib/iswa/alphabet';
+  import Glyph, { ready } from '../../lib/iswa/Glyph.svelte';
+  import { categories, codePoint, lookup, selection, viewerHash } from '../../lib/iswa/alphabet';
 
   let query = $state('');
   let error = $state('');
-  let matches = $derived(lookup(query));
+  let font = $state.raw<Awaited<typeof ready>>();
+  let matches = $derived(lookup(query).filter(({ symbol, base }) =>
+    symbol === base.representative || font?.symbolSize(key2id(symbol))
+  ));
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (matches.length === 1) choose(matches[0]);
+    if (matches.length === 1) choose(matches[0].symbol);
     else error = matches.length ? 'Choose a matching base below.' : 'No match. Try a name or key such as Index or S10000.';
   }
 
@@ -27,15 +30,17 @@
     query = '';
     error = '';
   }
-  onMount(restore);
+  onMount(() => {
+    restore();
+    ready?.then(loaded => font = loaded);
+  });
 
-  let { section, mode, base, symbol } = $derived(selection(hash));
-  let rotation = $derived(parseInt(symbol[5], 16));
-  let hand = $derived('/iswa-hands/bw/' + symbol.slice(0, 5) + '0.png');
+  let { section, mode, base, symbol, fill, turn } = $derived(selection(hash));
+  let rotation = $derived(parseInt(turn, 16));
+  let hand = $derived('/iswa-hands/bw/' + base.key + fill + '0.png');
 
   function choose(key: string, display = mode) {
-    const { base } = selection('#' + key);
-    location.hash = [display, base.category.id, base.group.key, key].join('/');
+    location.hash = viewerHash(key, display);
     restore();
   }
 
@@ -44,7 +49,7 @@
   }
 </script>
 
-<svelte:window onhashchange={restore} />
+<svelte:window onhashchange={() => { if (hash !== location.hash) restore(); }} />
 <ReadingHead title="Alphabet · Steve Slevinski" preview="Explore the International SignWriting Alphabet 2010 by handshape, movement or expression." />
 <h1>{section ? 'ISWA 2010' : 'Alphabet'}</h1>
 <p>Explore the 652 base symbols of the International SignWriting Alphabet 2010.</p>
@@ -52,15 +57,15 @@
 <form onsubmit={submit}>
   <label for="lookup">Find by name, key, SWU symbol or code point</label>
   <div class="search">
-    <input id="lookup" type="search" bind:value={query} oninput={() => error = ''} />
-    <button>Find</button>
+    <input id="lookup" type="search" disabled={!font} bind:value={query} oninput={() => error = ''} />
+    <button disabled={!font}>Find</button>
   </div>
   {#if error}<p role="alert">{error}</p>{/if}
   {#if matches.length}
     <div class="matches">
-      {#each matches as key}
-        <button type="button" onclick={() => choose(key)}>
-          {selection('#' + key).base.name} · {identifier(key)}
+      {#each matches as match}
+        <button type="button" onclick={() => choose(match.symbol)}>
+          {match.base.name} · {identifier(match.symbol)}
         </button>
       {/each}
     </div>
@@ -82,19 +87,23 @@
     </select>
   </label>
   <label>Group
-    <select name="group" value={base.group.key} onchange={e => choose(e.currentTarget.value + '00')}>
+    <select name="group" value={base.group.key} onchange={e => choose(e.currentTarget.value)}>
       {#each base.category.groups as group}
         <option value={group.key}>{group.label}</option>
       {/each}
     </select>
   </label>
-  <label>Base
-    <select name="base" value={base.key} onchange={e => choose(e.currentTarget.value + '00')}>
-      {#each base.group.bases as item}
-        <option value={item.key}>{item.name} · {identifier(item.key + '00')}</option>
-      {/each}
-    </select>
-  </label>
+</div>
+
+<h2 class="label">Bases in {base.group.label}</h2>
+<div class="bases">
+  {#each base.group.bases as item}
+    <button name="base" value={item.key} aria-pressed={item.key === base.key}
+      onclick={() => choose(item.representative)}>
+      <Glyph symbol={item.representative} />
+      <span>{item.name} · {identifier(item.representative)}</span>
+    </button>
+  {/each}
 </div>
 
 <section aria-label="Selected symbol">
@@ -102,15 +111,15 @@
     <Glyph {symbol} />
     {#if base.category.id === 'hands'}
       {#key hand}
-      <img src={hand} onerror={e => fallback(e.currentTarget)} alt={'Hand reference for ' + base.name}
-        style:transform={`rotate(${rotation % 8 * (rotation < 8 ? -45 : 45)}deg) scaleX(${rotation < 8 ? 1 : -1})`} />
+        <img src={hand} onerror={e => fallback(e.currentTarget)} alt={'Hand reference for ' + base.name}
+          style:transform={`rotate(${rotation % 8 * (rotation < 8 ? -45 : 45)}deg) scaleX(${rotation < 8 ? 1 : -1})`} />
       {/key}
     {/if}
   </div>
   <div>
     <h2>{base.name}</h2>
     <strong>{symbol} · {codePoint(symbol)}</strong>
-    <div>Fill {symbol[4]} · Rotation {symbol[5]}</div>
+    <div>Fill {fill} · Rotation {turn}</div>
     <div>Symbol ID {key2symid(symbol)} · Glyph ID {key2id(symbol)}</div>
     <a href={'/alphabet/' + hash}>Share selection</a>
   </div>
@@ -141,13 +150,18 @@
 </table>
 
 <style>
-  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .8rem; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .8rem; }
   form { margin-bottom: 1rem; }
   .search { display: flex; gap: .5rem; }
   .search input { flex: 1; min-width: 0; padding: .5rem; font: inherit; }
   button { padding: .5rem 1rem; border: 0; color: white; background: #086762; font: inherit; cursor: pointer; }
   .matches { max-height: 10rem; overflow: auto; }
   .matches button { display: block; width: 100%; text-align: left; color: #086762; background: white; }
+  .label { margin: 1.5rem 0 .5rem; font: bold .85rem system-ui; }
+  .bases { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .4rem; max-height: 15rem; overflow: auto; }
+  .bases button { display: grid; justify-items: center; align-content: center; gap: .5rem; background: white; color: inherit; font-size: 30px; }
+  .bases span { font-size: .85rem; }
+  .bases [aria-pressed=true] { box-shadow: inset 0 0 0 3px #086762; }
   button:hover, button:focus-visible { color: white; background: #973719; }
   select { display: block; width: 100%; padding: .5rem; font: inherit; color: inherit; }
   section { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 2rem 0; }

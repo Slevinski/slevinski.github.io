@@ -1,16 +1,15 @@
 <script lang="ts" module>
-
-  if (!import.meta.env.SSR) {
-    Promise.all([
+  export const ready = import.meta.env.SSR ? undefined : Promise.all([
       import('@sutton-signwriting/sgnw-components/dist/components/fsw-symbol.js'),
+      import('@sutton-signwriting/font-ttf'),
       document.fonts.load('30px SuttonSignWritingLine'),
       document.fonts.load('30px SuttonSignWritingFill')
-    ]).then(([component]) => {
+    ]).then(([component, { font }]) => {
       // The standalone component checks this flag before measuring the glyph.
       Object.assign(window, { sgnw: true });
       component.defineCustomElement();
+      return font;
     });
-  }
 </script>
 
 <script lang="ts">

@@ -74,9 +74,38 @@ test('browse every category and group from a partial Legacy Link', async ({ page
     for (const key of await values('group')) {
       groups.add(key);
       await group.selectOption(key);
-      for (const base of await values('base')) bases.add(base);
+      const keys = await page.locator('button[name=base]').evaluateAll(
+        buttons => buttons.map(button => (button as HTMLButtonElement).value));
+      for (const base of keys) bases.add(base);
     }
   }
   expect(groups.size).toBe(30);
   expect(bases.size).toBe(652);
+});
+
+test('browse by representative glyph and share the illustrated form', async ({ page, browser }) => {
+  await page.goto('/alphabet/');
+  const circle = page.getByRole('button', { name: /Index on Circle · S10110/ });
+  await expect(circle.locator('svg')).toBeVisible({ timeout: 2000 });
+  await circle.click();
+  const shared = await page.getByRole('link', { name: 'Share selection' }).getAttribute('href');
+  const reader = await browser.newPage();
+  await reader.goto(new URL(shared!, page.url()).href);
+  await expect(reader.getByRole('region', { name: 'Selected symbol' })).toContainText('S10110');
+  await expect(reader.getByRole('img', { name: /hand reference/i })).toHaveAttribute('src', '/iswa-hands/bw/S10110.png');
+  await reader.close();
+});
+
+test('an unavailable variant keeps the last visible glyph', async ({ page }) => {
+  await page.goto('/alphabet/');
+  const lookup = page.getByRole('searchbox');
+  await lookup.fill('Five Fingers Spread Heel');
+  await lookup.press('Enter');
+  const selected = page.getByRole('region', { name: 'Selected symbol' });
+  await expect(selected).toContainText('S14d10');
+  await lookup.fill('S2055f');
+  await lookup.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('No match');
+  await expect(selected).toContainText('S14d10');
+  await expect(selected.locator('.sym-line')).toBeVisible();
 });
