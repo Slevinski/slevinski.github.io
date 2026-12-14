@@ -36,6 +36,7 @@ globalThis.fetch = async (input, options) => {
       nodes: [
         { id: 'brain', title: 'Network', slide_id: 'network' },
         { id: 'intro', title: 'Begin here', actions: [{ label: 'Explore', target_node: 'brain' }] },
+        { id: 'alternate', title: 'Another perspective', slide_id: 'network' },
         { id: 'more', title: 'Further reading', slide_id: 'second' }
       ]
     };
@@ -43,6 +44,8 @@ globalThis.fetch = async (input, options) => {
     data.slides[0].links = [
       ...data.links,
       { label: 'Another label', href: './field-notes.md' },
+      { label: 'Pathway', href: '#a-pathway-model' },
+      { label: 'Call', href: 'tel:+12025550101' },
       { label: 'Resume', route: '#series/the-science-of-sutton-signwriting/language-without-sound/2' }
     ];
     data.slides[0].image = 'sample.svg';

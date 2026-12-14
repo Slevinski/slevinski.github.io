@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntryViews from '../EntryViews.svelte';
   import ReadingHead from '../../../../../lib/ReadingHead.svelte';
   import type { PageProps } from './$types';
 
@@ -19,9 +20,7 @@
 {#if document.overview}<h1>{entry.title}</h1>{/if}
 <nav aria-label="Documents">
   <a href={base} aria-current={!companion ? 'page' : undefined}>Primary · {entry.title}</a>
-  · <a href={base + "presentation/0/"}>Presentation</a>
-  {#if entry.graph} · <a href={base + "graph/0/"}>Graph</a>{/if}
-  {#if entry.links.length} · <a href={base + "links/0/"}>Links</a>{/if}
+  <EntryViews {base} {entry} />
   {#each entry.companions as doc}
     · <a href={base + doc.slug + '/'} aria-current={companion === doc ? 'page' : undefined}>{doc.label}</a>
   {/each}

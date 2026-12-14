@@ -68,7 +68,7 @@ export async function renderDocument({ series, entry, companion }: Selection) {
 export function documentLink(series: Series, path: string, href: string, ref?: string) {
   const fragment = href.match(/^(?:https?:\/\/steveslevinski\.me)?\/?#(.+)$/)?.[1];
   if (fragment && isLegacyFragment(fragment)) return '/#' + fragment;
-  if (/^(?:[a-z]+:|\/|#)/i.test(href)) return href;
+  if (/^(?:[a-z]+:|\/)/i.test(href)) return href;
 
   const { url, target } = resolveReference(series.slug, path, href, ref);
   const linked = series.entries.find(item => item.path === target || item.companions.some(doc => doc.path === target));

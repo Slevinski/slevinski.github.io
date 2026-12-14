@@ -7,19 +7,21 @@ export const load: PageServerLoad = async ({ params }) => {
   const { series, entry } = await selectDocument(params);
   const { view } = params;
   const graph = entry.graph;
-  const selected = graph?.nodes.find(node => node.key === params.position);
+  const selected = graph?.nodes.find(node => node.routeKey === params.position);
   const position = selected ? selected.position ?? 0 : Number(params.position);
   if (!Number.isInteger(position) || position < 0 || position > entry.slides.length) error(404, 'Unknown slide');
-  const common = { entry, series: series.title, slug: series.slug, position };
+  const routeKey = selected?.position ? selected.routeKey : String(position);
+  const common = { entry, series: series.title, slug: series.slug, position, routeKey };
   if (view === 'graph' && graph) {
-    const node = selected ?? graph.nodes.find(node => node.position === position) ?? graph.start;
+    const node = selected ?? graph.start;
     return { ...common, view: 'graph' as const, graph, node, key: params.position };
   }
-  if (view === 'links' && entry.links.length && !selected) {
+  if (selected && !selected.position) error(404, 'Node has no slide');
+  if (view === 'links' && entry.links.length) {
     const links = entry.links.map(link => ({ ...link, href: documentLink(series, entry.path, link.href) }));
     return { ...common, view: 'links' as const, links };
   }
-  if (view !== 'presentation' || selected) error(404, 'Unknown view');
+  if (view !== 'presentation') error(404, 'Unknown view');
   const media = position === 0 ? entry.cover : entry.slides[position - 1];
   let image;
   if (media.image) {

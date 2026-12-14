@@ -57,16 +57,27 @@ def entry(path, series, origin):
             view=view, **identity)
 
     slides = data.get("slides", [])
-    nodes = (data.get("graph") or {}).get("nodes", [])
-    links = [link for item in [data] + slides for link in item.get("links", [])
-             if link.get("href") or link.get("route")]
-    for view, supplied in [("graph", nodes), ("links", links)]:
-        if supplied:
-            for n in [None, *range(len(slides) + 1)]:
-                suffix = "" if n is None else f"/{n}"
-                add(base + "/" + view + suffix, origin, view, data["title"],
-                    view=view, slide=n or 0, **identity)
+    graph = data.get("graph") or {}
+    nodes = graph.get("nodes", [])
+    resources = {}
+    for item in [data] + slides:
+        for link in item.get("links") or []:
+            href = (link.get("href") or "").strip() or (link.get("route") or "").strip()
+            if href:
+                resources[link.get("label") or href, href] = None
     for n, slide in enumerate([data] + slides):
+        views = {}
+        if nodes:
+            start = next((node for node in nodes if node["id"] == graph.get("start_node")), nodes[0])
+            selected = next((node for node in nodes if n and slide.get("id")
+                             and node.get("slide_id") == slide["id"]), start)
+            views["graph"] = dict(node=selected["title"])
+        if resources:
+            views["links"] = dict(resources=[label for label, href in resources])
+        for view, state in views.items():
+            for suffix in ([f"/{n}"] if n else ["", "/0"]):
+                add(base + "/" + view + suffix, origin, view, data["title"],
+                    view=view, slide=n, slideTitle=slide["title"], **state, **identity)
         for suffix in [f"presentation/{n}", str(n)] + ([] if n else ["presentation"]):
             add(base + "/" + suffix, origin, "presentation", slide["title"],
                 view="presentation", slide=n, **identity)
@@ -100,7 +111,7 @@ for route, row in list(rows.items()):
         alias = route.replace("/foundations/", "/the-science-of-sutton-signwriting/")
         for suffix in (["", "/essay", "/handout"] if row["family"] == "entry" else [""]):
             add(alias + suffix, "Shell.svelte", row["family"], row["heading"],
-                **{k: row[k] for k in ["series", "entry", "view", "slide"] if k in row})
+                **{k: row[k] for k in ["series", "entry", "view", "slide", "slideTitle", "node", "resources"] if k in row})
 
 add("#series", "route.ts", "collection", "Publications")
 add("#page/about", "PagePanel", "story", "My Story")

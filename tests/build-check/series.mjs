@@ -71,7 +71,7 @@ try {
             await expect(page.locator('article h2')).toHaveText(
               n === 1 ? 'Network' : n === 2 ? 'Further reading' : 'Begin here');
           } else {
-            await expect(page.locator('article a')).toHaveText(['Notes', 'Another label', 'Resume']);
+            await expect(page.locator('article a')).toHaveText(['Notes', 'Another label', 'Pathway', 'Call', 'Resume']);
           }
         }
       }
@@ -84,8 +84,16 @@ try {
     await expect(page.locator('article')).toContainText('Language is a distributed network');
     await page.getByRole('link', { name: 'Graph', exact: true }).click();
     await expect(page.locator('article h2')).toHaveText('Network');
+    await page.getByRole('link', { name: 'Another perspective' }).click();
+    await page.getByRole('link', { name: 'Open slide' }).click();
+    await expect(page.locator('article')).toContainText('Language is a distributed network');
+    await page.getByRole('link', { name: 'Graph', exact: true }).click();
+    await expect(page.locator('article h2')).toHaveText('Another perspective');
     await page.goto(science + 'links/2');
-    await expect(page.locator('article a')).toHaveText(['Notes', 'Another label', 'Resume'], { timeout: 800 });
+    await page.getByRole('link', { name: 'Pathway', exact: true }).click();
+    await expect(page.locator('article h2:target')).toHaveText('A pathway model');
+    await page.goto(science + 'links/2');
+    await expect(page.locator('article a')).toHaveText(['Notes', 'Another label', 'Pathway', 'Call', 'Resume'], { timeout: 800 });
     await expect(page.locator('article')).toContainText('Supporting material');
     await page.getByRole('link', { name: 'Notes', exact: true }).click();
     await expect(page.locator('article h1')).toHaveText('Field Notes');

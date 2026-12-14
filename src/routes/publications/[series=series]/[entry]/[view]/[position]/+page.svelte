@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EntryViews from '../../EntryViews.svelte';
   import ReadingHead from '../../../../../../lib/ReadingHead.svelte';
   import type { PageProps } from './$types';
 
@@ -6,9 +7,10 @@
   const { entry, position } = $derived(data);
   const slide = $derived(entry.slides[position - 1]);
   const base = $derived(`/publications/${data.slug}/${entry.slug}/`);
-  const href = (n: number) => base + 'presentation/' + n + '/';
+  const href = (n: number) => base + 'presentation/' + (n === position ? data.routeKey : n) + '/';
   const label = $derived(data.view === 'graph' ? 'Graph · ' + data.node.title + ' · ' + data.key
-    : (data.view === 'links' ? 'Links · Slide ' : 'Slide ') + position);
+    : (data.view === 'links' ? 'Links · Slide ' : 'Slide ') + position
+      + (data.routeKey === String(position) ? '' : ' · ' + data.routeKey));
   const summary = $derived(slide?.summary || entry.synopsis || entry.summary);
 </script>
 
@@ -17,13 +19,7 @@
 
 <nav aria-label="Publication">
   <a href="/publications/{data.slug}/">{data.series}</a> · <a href={base}>Primary</a>
-  · <a href={href(position)} aria-current={data.view === 'presentation' ? 'page' : undefined}>Presentation</a>
-  {#if entry.graph}
-    · <a href={base + 'graph/' + position + '/'} aria-current={data.view === 'graph' ? 'page' : undefined}>Graph</a>
-  {/if}
-  {#if entry.links.length}
-    · <a href={base + 'links/' + position + '/'} aria-current={data.view === 'links' ? 'page' : undefined}>Links</a>
-  {/if}
+  <EntryViews {base} {entry} view={data.view} routeKey={data.routeKey} />
 </nav>
 <h1>{entry.title}</h1>
 {#if data.view !== 'presentation'}
@@ -34,7 +30,7 @@
   {@const nodes = data.graph.nodes}
   <nav aria-label="Graph nodes">
     {#each nodes as item}
-      <a href={base + 'graph/' + item.key + '/'} aria-current={item === node ? 'true' : undefined}>{item.title}</a>
+      <a href={base + 'graph/' + item.routeKey + '/'} aria-current={item === node ? 'true' : undefined}>{item.title}</a>
     {/each}
   </nav>
   <article>
@@ -45,7 +41,7 @@
     {#each node.actions ?? [] as action}
       {@const target = nodes.find(item => item.id === action.target_node)}
       {#if target}
-        <p><a href={base + 'graph/' + target.key + '/'}>{action.label}</a> {action.effect ?? ''}</p>
+        <p><a href={base + 'graph/' + target.routeKey + '/'}>{action.label}</a> {action.effect ?? ''}</p>
       {/if}
     {/each}
   </article>
@@ -96,7 +92,7 @@
   h1 { margin: 1rem 0; font-size: clamp(1.8rem, 5vw, 3rem); }
   nav:not([aria-label="Publication"]) { display: flex; gap: .3rem; flex-wrap: wrap; }
   nav:not([aria-label="Publication"]) a { padding: .4rem .65rem; }
-  [aria-current] { background: #086762; color: white; }
+  nav :global([aria-current]) { background: #086762; color: white; }
   article { margin-top: 1.5rem; }
   img { max-width: 100%; height: auto; }
   figure { margin: 1rem 0; overflow-x: auto; }

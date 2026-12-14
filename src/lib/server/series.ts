@@ -14,21 +14,28 @@ type GraphNode = {
 
 function entryGraph(graph: { start_node?: string; nodes?: GraphNode[] } | undefined, slides: Slide[]) {
   if (!graph?.nodes?.length) return;
+  const mapped = new Set<number>();
   const nodes = graph.nodes.map((node, index) => {
     const slide = slides.findIndex(item => item.id && item.id === node.slide_id);
     const position = slide >= 0 ? slide + 1 : undefined;
-    return { ...node, position, key: position && !graph.nodes?.slice(0, index).some(other => other.slide_id === node.slide_id) ? position : `node-${index}` };
+    // A slide address selects its first node. Other nodes need their own address.
+    const routeKey = position && !mapped.has(position) ? String(position) : `node-${index}`;
+    if (position) mapped.add(position);
+    return { ...node, position, routeKey };
   });
   return { nodes, start: nodes.find(node => node.id === graph.start_node) ?? nodes[0] };
 }
 
 type Resource = { label?: string; description?: string; href?: string; route?: string };
 
-function collectLinks(links: Resource[] = [], slides: Slide[]) {
+function collectLinks(path: string, links: Resource[] = [], slides: Slide[]) {
   const seen = new Set<string>();
   return [...links, ...slides.flatMap(slide => slide.links ?? [])].flatMap(link => {
     const href = link.href?.trim() || link.route?.trim();
-    if (!href || (/^[a-z][\w+.-]*:/i.test(href) && !/^(https?|mailto):/i.test(href))) return [];
+    if (!href) return [];
+    if (/^[a-z][\w+.-]*:/i.test(href) && !/^(https?|mailto|tel):/i.test(href)) {
+      throw new Error(`Unsupported resource in ${path}: ${href}`);
+    }
     const label = link.label || href;
     const key = JSON.stringify([label, href]);
     if (seen.has(key)) return [];
@@ -164,7 +171,7 @@ async function fetchSeries(release: Release) {
       throw new Error(`Invalid presentation for ${slug}/${folder}`);
     }
     return {
-      slides, links: collectLinks(entry.links, slides), graph: entryGraph(entry.graph, slides),
+      slides, links: collectLinks(path, entry.links, slides), graph: entryGraph(entry.graph, slides),
       cover: {
         image: (entry.cover_image || slides[0]?.image) as string | undefined,
         image_alt: (entry.cover_image_alt || (entry.cover_image ? undefined : slides[0]?.image_alt)) as string | undefined

@@ -27,6 +27,9 @@ type Citation = {
   path?: string;
   view?: string;
   slide?: number;
+  slideTitle?: string;
+  node?: string;
+  resources?: string[];
   fields?: Record<string, string>;
 };
 
@@ -69,6 +72,10 @@ async function visibleState(page: Page, expected: Citation) {
       view: text('main [aria-selected="true"], main [aria-current="page"]'),
       slide: text('main [aria-current="step"]'),
       context: text('main > p > a'),
+      resources: text('main [aria-current="page"]') === 'Links'
+        ? Array.from(document.querySelectorAll<HTMLElement>('article a'))
+            .filter(a => a.checkVisibility()).map(a => a.innerText.trim())
+        : undefined,
       position: text('article .label'),
       summary: text('article > p')?.replace(/\s+/g, ' '),
       fields
@@ -145,8 +152,11 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     }
     if (expected.entry && (!actual.seriesLink || actual.heading !== expected.entry)) return false;
     if (expected.view === 'graph' || expected.view === 'links') {
-      return actual.view?.toLowerCase() === expected.view && !!actual.document &&
-        actual.context?.startsWith(`Slide ${expected.slide ?? 0} · `);
+      if (actual.view?.toLowerCase() !== expected.view ||
+          actual.context !== `Slide ${expected.slide} · ${expected.slideTitle}`) return false;
+      return expected.view === 'graph'
+        ? !!expected.node && actual.document === expected.node
+        : !!expected.resources?.length && isDeepStrictEqual(actual.resources, expected.resources);
     }
     if (expected.slide !== undefined) {
       const excerpt = excerpts[expected.entry as keyof typeof excerpts]?.[expected.slide];
