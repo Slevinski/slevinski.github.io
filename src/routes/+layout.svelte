@@ -7,6 +7,7 @@
 <header id="home">
   <a href="/">Steve Slevinski</a>
   <nav aria-label="Main">
+    <a href="/alphabet/">Alphabet</a>
     <a href="/publications/">Publications</a>
   </nav>
 </header>

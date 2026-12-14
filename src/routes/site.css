@@ -118,3 +118,5 @@ th, td {
   tr { break-inside: avoid; }
 }
 .guide img { max-width: 100%; height: auto; }
+
+header nav { display: flex; flex-wrap: wrap; gap: 0.7rem 1.5rem; }

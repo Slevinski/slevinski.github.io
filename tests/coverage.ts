@@ -56,7 +56,14 @@ export function companionPath(address: string) {
 const landings = new Map(citations.filter(row => row.family === 'landing')
   .map(row => [row.series, row]));
 
+function isViewer(address: string) {
+  return /^#(section\/iswa|page\/iswa-alphabet)(\/|$)/.test(new URL(address).hash);
+}
+
 async function visibleState(page: Page, expected: Citation) {
+  if (isViewer(expected.address)) {
+    await page.locator('main section svg .sym-line').waitFor({ timeout: 5000 });
+  }
   const series = landings.get(expected.series);
   const collection = expected.family === 'collection' ? [...landings.values()].map(row => row.heading) : [];
   return page.evaluate(({ keys, series, collection }) => {
@@ -147,7 +154,7 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     return { status: 'failed', actual: { ...actual, http } };
   }
   const restoredTopic = expected.family === 'topic' && topicReadings[expected.address.split('/').at(-1)!];
-  if (!families[expected.family] && !restoredTopic && actual.url === target && actual.heading === seeds.home.heading) {
+  if (!families[expected.family] && !restoredTopic && !isViewer(expected.address) && actual.url === target && actual.heading === seeds.home.heading) {
     return { status: 'outstanding', actual };
   }
 

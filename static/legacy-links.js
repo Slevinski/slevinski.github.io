@@ -6,6 +6,12 @@ const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
   .map(([slug, entries]) => [slug, new Map(entries)]));
 
 function followLegacyLink() {
+  const viewer = /^#(section\/iswa|page\/iswa-alphabet)(\/.*)?$/.exec(location.hash);
+  if (viewer) {
+    const prefix = viewer[1] === "section/iswa" ? "iswa/" : "";
+    location.replace("/alphabet/#" + prefix + (viewer[2]?.slice(1) ?? ""));
+    return;
+  }
   if (/^#page\/site-index(?:\/|$)/.test(location.hash)) {
     const params = new URLSearchParams();
     for (const raw of location.hash.split('/').slice(2)) {

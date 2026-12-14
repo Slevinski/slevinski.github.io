@@ -54,3 +54,9 @@ diff -u tests/citations.jsonl /tmp/candidate.jsonl
 Review new and changed expectations, including links absent from the index. The script retains previous addresses and reports historical rows. Never redirect output over its input. After accepting additions, update the sorted address digest in `tests/coverage.spec.ts` using the reported value. Keep the 61 curated citations reconciled separately.
 
 The browser checks use visible headings. For future readers they check the Series DOI on its landing, a visible link to the Series from each entry, the entry title in the primary heading or return link and the document heading inside the article, or the current slide number and title in the active step. Parameter cases check named form controls, edit a symbol, search filter or text input where applicable, and reopen the resulting URL in a fresh browser context. Adjust these observations to the actual accessible controls as slices land, keeping fixture expectations independent.
+
+## Alphabet
+
+The viewer lives at `/alphabet/`. An address such as `/alphabet/#swu/hands/S100/S10012` preserves the display mode, category, group and variant. The original site's `iswa.js`, `iswa2010.js` and `iswa-names.js` at c848bd3 supply the grouped keys, representative forms and names in `src/lib/iswa/inventory.json`. The black-and-white illustrations come from the same revision. The collection lacks S15b40 and S15b50, so the viewer falls back to S15b00 for those fills. Vite bundles the Sutton fonts from npm.
+
+After building, run `npx playwright test alphabet.spec.ts` to check browsing, lookup, rendering and saved selections.
