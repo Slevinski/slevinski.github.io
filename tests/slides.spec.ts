@@ -9,30 +9,32 @@ test('a Science citation opens the original cover and its synopsis', async ({ pa
   await expect(page.locator('article')).toContainText('Language is not tied to sound.');
 });
 
-test('step, select and share a slide at narrow width', async ({ page, browser }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/publications/' + entry + '/');
-  await page.getByRole('link', { name: 'Presentation' }).click();
-  const previous = page.getByRole('link', { name: 'Previous' });
-  const next = page.getByRole('link', { name: 'Next' });
-  await expect(previous).toHaveCount(0);
-  await next.click({ timeout: 1000 });
-  await expect(page.locator('article')).toContainText('Language is a distributed network');
-  await page.getByText('Speaker notes').click();
-  await expect(page.locator('article')).toContainText('Keep the emphasis on convergence');
-  await expect(page.locator('article')).toContainText('We often talk as if language lives');
-  await previous.click();
-  await page.getByRole('link', { name: '14', exact: true }).click();
-  await expect(next).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('article')).toContainText('Slide 14');
-  const share = await page.getByRole('link', { name: 'Share slide' }).getAttribute('href');
-  const reader = await browser.newPage();
-  await reader.goto(new URL(share!, page.url()).href);
-  await expect(reader.locator('article')).toHaveText(await page.locator('article').innerText(), { useInnerText: true });
-  await reader.close();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-});
+for (const width of [360, 1280]) {
+  test(`step, select and share a slide at ${width}px`, async ({ page, browser }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/publications/' + entry + '/');
+    await page.getByRole('link', { name: 'Presentation' }).click();
+    const previous = page.getByRole('link', { name: 'Previous' });
+    const next = page.getByRole('link', { name: 'Next' });
+    await expect(previous).toHaveCount(0);
+    await next.click({ timeout: 1000 });
+    await expect(page.locator('article')).toContainText('Language is a distributed network');
+    await page.getByText('Speaker notes').click();
+    await expect(page.locator('article')).toContainText('Keep the emphasis on convergence');
+    await expect(page.locator('article')).toContainText('We often talk as if language lives');
+    await previous.click();
+    await page.getByRole('link', { name: '14', exact: true }).click();
+    await expect(next).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('article')).toContainText('Slide 14');
+    const share = await page.getByRole('link', { name: 'Share slide' }).getAttribute('href');
+    const reader = await browser.newPage();
+    await reader.goto(new URL(share!, page.url()).href);
+    await expect(reader.locator('article')).toHaveText(await page.locator('article').innerText(), { useInnerText: true });
+    await reader.close();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
 
 test('the first numbered slide includes its language network diagram', async ({ page }) => {
   await page.goto('/#series/' + entry + '/1');

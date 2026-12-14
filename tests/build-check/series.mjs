@@ -1,3 +1,4 @@
+import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
@@ -30,9 +31,24 @@ try {
 
   /** @param {string} entry @param {number} n */
   const slide = (entry, n) => readFileSync(join(cwd, 'build/publications/foundations', entry, 'presentation', String(n), 'index.html'), 'utf8');
-  const cover = slide('start-here', 0);
-  assert.doesNotMatch(cover, />Previous<|>Next<|presentation\/1\//);
-  assert.ok(cover.includes('alt="Orientation cover"') && cover.includes('src="data:image/svg+xml;base64,'));
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    // Serve files from the isolated build, including its own home page and router.
+    await page.route('http://static.test/**', route => {
+      const { pathname } = new URL(route.request().url());
+      return route.fulfill({ path: join(cwd, 'build', pathname, pathname.endsWith('/') ? 'index.html' : '') });
+    });
+    for (const suffix of ['presentation', 'presentation/0', '0']) {
+      await page.goto('http://static.test/#series/foundations/start-here/' + suffix);
+      await expect(page.locator('main h1')).toHaveText('Start Here');
+      await expect(page.locator('article')).toContainText('Slide 0');
+      await expect(page.getByAltText('Orientation cover')).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Slides' }).getByRole('link')).toHaveText(['0']);
+    }
+  } finally {
+    await browser.close();
+  }
   for (const n of [0, 1]) {
     const page = slide('language-without-sound', n);
     assert.ok(page.includes('alt="Brain illustration"') && page.includes('src="data:image/svg+xml;base64,'));

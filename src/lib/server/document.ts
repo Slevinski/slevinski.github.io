@@ -41,7 +41,6 @@ export async function renderDocument({ series, entry, companion }: Selection) {
     throw new Error(`Unexpected title or missing body in ${series.slug} ${path}`);
   }
 
-  const root = raw(series.slug, companion?.ref);
   const slugger = new GithubSlugger();
   const renderer = new marked.Renderer();
   renderer.heading = function ({ tokens, depth }) {
@@ -60,9 +59,7 @@ export async function renderDocument({ series, entry, companion }: Selection) {
         return;
       }
       if (/^(?:[a-z]+:|\/|#)/i.test(href)) return;
-      const url = new URL(href, root + path);
-      if (!url.href.startsWith(root)) throw new Error(`Invalid reference in ${series.slug}/${path}: ${href}`);
-      const target = url.href.slice(root.length).split(/[?#]/)[0];
+      const { url, target } = resolveReference(series.slug, path, href, companion?.ref);
       if (token.type === 'image') {
         token.href = await inlineImage(series.slug, target, companion?.ref);
       } else {
@@ -75,6 +72,13 @@ export async function renderDocument({ series, entry, companion }: Selection) {
   });
   const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
   return { overview, html, title, preview };
+}
+
+export function resolveReference(slug: string, path: string, href: string, ref?: string) {
+  const root = raw(slug, ref);
+  const url = new URL(href, root + path);
+  if (!url.href.startsWith(root)) throw new Error(`Invalid reference in ${slug}/${path}: ${href}`);
+  return { url, target: url.href.slice(root.length).split(/[?#]/)[0] };
 }
 
 export async function inlineImage(slug: string, target: string, ref?: string) {

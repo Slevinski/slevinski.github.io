@@ -2,7 +2,7 @@ const entryAliases = JSON.parse(document.currentScript.dataset.aliases);
 const publicationPages = new Set(['licensing', ...document.currentScript.dataset.guides.split(' ')]);
 
 const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
-  .map(([slug, ...entries]) => [slug, new Set(entries)]));
+  .map(([slug, entries]) => [slug, new Map(entries)]));
 
 function followLegacyLink() {
   if (location.hash === '#section/publications') {
@@ -18,23 +18,26 @@ function followLegacyLink() {
     const entries = seriesEntries.get(series);
     if (!entries || extra !== undefined) return;
     entry = entryAliases[series]?.[entry] ?? entry;
+    if (entry === undefined) {
+      location.replace('/publications/' + series + '/');
+      return;
+    }
+    const work = entries.get(entry);
+    if (!work) return;
+    const base = '/publications/' + series + '/' + entry + '/';
     if (view === 'presentation' || /^\d+$/.test(view)) {
       if (view !== 'presentation' && slide !== undefined) return;
       const position = view === 'presentation' ? slide ?? '0' : view;
-      const prefix = entry + '/presentation/';
-      const deck = [...entries].find(path => path.startsWith(prefix));
-      if (deck && /^(0|[1-9]\d*)$/.test(position) && Number(position) <= Number(deck.slice(prefix.length))) {
-        location.replace('/publications/' + series + '/' + prefix + position + '/');
+      if (/^(0|[1-9]\d*)$/.test(position) && Number(position) <= work.slides) {
+        location.replace(base + 'presentation/' + position + '/');
       }
     } else if (slide !== undefined) {
       return;
-    } else if (entry === undefined) {
-      location.replace('/publications/' + series + '/');
-    } else if (entries.has(entry + '/' + view)) {
-      location.replace('/publications/' + series + '/' + entry + '/' + view + '/');
-    } else if (entries.has(entry) && (view === 'primary' ||
-        (series === 'foundations' && ['orientation', 'essay', 'handout'].includes(view)))) {
-      location.replace('/publications/' + series + '/' + entry + '/');
+    } else if (work.companions.includes(view)) {
+      location.replace(base + view + '/');
+    } else if (view === 'primary' ||
+        (series === 'foundations' && ['orientation', 'essay', 'handout'].includes(view))) {
+      location.replace(base);
     }
   } else if (location.hash.startsWith('#page/') && publicationPages.has(location.hash.slice(6))) {
     location.replace('/publications/' + location.hash.slice(6) + '/');

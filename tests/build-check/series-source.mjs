@@ -20,7 +20,7 @@ globalThis.fetch = async (input, options) => {
   if (url.endsWith('/foundations/main/entries/start-here/entry.json')) {
     return Response.json({
       ...await response.json(),
-      slides: [], cover_image: "sample.svg", cover_image_alt: "Orientation cover",
+      slides: [], cover_image: 'sample.svg?version=1', cover_image_alt: 'Orientation cover',
       companion_documents: [{ file: 'field-notes.md' }],
       evidence_notes: 'field-notes.md',
       addendum: process.env.CONFLICT ? 'other.md' : 'field-notes.md',
