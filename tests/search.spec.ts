@@ -6,7 +6,7 @@ import companions from './companions.json' with { type: 'json' };
 
 test('the public index covers the reading pages and each published document once', () => {
   const { records, counts } = JSON.parse(readFileSync('build/site-index.json', 'utf8')) as {
-    records: { id: string; kind: string; route: string; text: string }[];
+    records: { id: string; kind: string; route: string; title: string; text: string }[];
     counts: Record<string, number>;
   };
   expect(new Set(records.map(record => record.id)).size).toBe(records.length);
@@ -37,11 +37,17 @@ test('the public index covers the reading pages and each published document once
     for (const [slug, excerpt] of entries) {
       const path = base + slug + '/';
       expect(routes.get(path)?.kind).toBe('entry');
-      expect(routes.get(path + '#primary')?.text, path).toContain(excerpt);
+      const primary = routes.get(path + '#primary');
+      const citation = citations.find(row => row.address.endsWith('#series/' + series + '/' + slug));
+      expect(primary?.title, path).toBe(citation?.heading);
+      expect(primary?.kind, path).toBe('primary-document');
+      expect(primary?.text, path).toContain(excerpt);
     }
   }
   for (const [slug, excerpt] of Object.entries(companions)) {
-    expect(routes.get('/publications/' + slug + '/')?.text, slug).toContain(excerpt);
+    const companion = routes.get('/publications/' + slug + '/');
+    expect(companion?.kind, slug).toBe('companion-document');
+    expect(companion?.text, slug).toContain(excerpt);
   }
 });
 
@@ -74,4 +80,13 @@ test('a filtered search shows only companions and clears stale results on a miss
   await page.getByRole('searchbox').fill('absentwordxyz');
   await expect(page.getByRole('status')).toContainText('No results', { timeout: 1000 });
   await expect(results.getByRole('link')).toHaveCount(0);
+});
+
+test('a saved SignWriting symbol finds the documents containing it', async ({ page }) => {
+  await page.goto('/#page/site-index/q%3A' + encodeURIComponent('𝠀'));
+  const links = page.getByRole('list', { name: 'Search results' }).getByRole('link');
+  await expect(links).toHaveCount(3, { timeout: 1500 });
+  expect((await links.allTextContents()).sort()).toEqual([
+    'FSW and SWU', 'FSW and SWU Technical Notes', 'Human Writing and Machine Encoding'
+  ]);
 });

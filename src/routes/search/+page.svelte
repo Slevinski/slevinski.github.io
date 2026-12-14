@@ -1,13 +1,14 @@
 <script lang="ts">
-  import ReadingHead from '../../lib/ReadingHead.svelte';
+  import ReadingPage from '../../lib/ReadingPage.svelte';
+  import markdown from '../../content/search.md?raw';
+  import kinds from '../../lib/search-kinds.json';
 </script>
 
-<ReadingHead title="Search · Steve Slevinski" preview="Find a Series, entry or document by title or by words in the text." />
 <svelte:head>
   <script defer src="/search.js"></script>
 </svelte:head>
 
-<h1>Search</h1>
+<ReadingPage {markdown} />
 <search>
   <label>Search the site
     <input type="search" name="query" autocomplete="off" />
@@ -15,12 +16,9 @@
   <label>Kind
     <select name="kind">
       <option value="all">All</option>
-      <option value="section">Section</option>
-      <option value="page">Page</option>
-      <option value="series">Series</option>
-      <option value="entry">Entry</option>
-      <option value="primary-document">Primary document</option>
-      <option value="companion-document">Companion document</option>
+      {#each Object.entries(kinds) as [value, label]}
+        <option {value}>{label}</option>
+      {/each}
     </select>
   </label>
 </search>

@@ -1,8 +1,10 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'node-html-parser';
+import kinds from '../src/lib/search-kinds.json' with { type: 'json' };
 
 const records = [];
 function add(kind, route, title, text) {
+  if (!Object.hasOwn(kinds, kind)) throw new Error('Unknown search kind ' + kind);
   if (!title || !text) throw new Error('Missing reading content at ' + route);
   records.push({ id: kind + ':' + route, kind, route, title, text: text.replace(/\s+/g, ' ').trim() });
 }
@@ -19,7 +21,7 @@ for (const file of globSync('**/index.html', { cwd: 'build' }).sort()) {
   const primary = main.querySelector('article#primary');
   if (primary) {
     add('entry', route, title, html.querySelector('meta[name=description]').getAttribute('content'));
-    add('primary-document', route + '#primary', title, primary.structuredText);
+    add('primary-document', route + '#primary', primary.querySelector('h1, h2').text.trim(), primary.structuredText);
   } else if (main.querySelector('article#companion')) {
     add('companion-document', route, title, main.querySelector('article').structuredText);
   } else if (main.querySelector('[data-series]')) {

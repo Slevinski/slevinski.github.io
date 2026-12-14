@@ -8,7 +8,7 @@ query.value = params.get('query') ?? '';
 kind.value = labels.has(params.get('kind')) ? params.get('kind') : 'all';
 
 function normalize(text) {
-  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\p{S}\p{Co}]+/gu, ' ').trim();
 }
 
 let records;
