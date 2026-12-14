@@ -14,3 +14,7 @@
 - [ ] Run the fixture against the static build in a browser. Report the offending address, expected state and actual result for a missing page and for a successful load of the wrong document or slide. Confirm that the seed addresses pass.
 - [ ] Report totals by family and Series. Reject conflicting expectations and unexplained omissions. During migration, distinguish outstanding rows from regressions in completed slices.
 - [ ] Connect the check to the Pages workflow. Require zero outstanding or failing rows before deploying to the custom domain. Check the artifact for missing local link targets, media and reading-page metadata, and for retired employment content.
+
+## Build log
+
+- Built by Codex `gpt-6.3-astra` (default profile), commits `80de171`, `41850cf`, log `work/codex-02.log`. 1,003 legacy links in fixture: 2 pass, 1,001 outstanding, 0 fail.
