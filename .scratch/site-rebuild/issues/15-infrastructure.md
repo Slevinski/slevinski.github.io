@@ -16,3 +16,7 @@
 ## Build log
 
 - Run with `-p astra`: content-writing ticket, Steve asked for Codex astra on site copy (2026-12-13). Steve reviews the draft.
+
+## Build log
+
+- Drafted by Codex `gpt-6.3-astra` via `-p astra`, commits `724f0e1`, `392727f`, log `work/codex-15.log`. 84 tests, 1,003 legacy links pass. Awaiting Steve copy review.

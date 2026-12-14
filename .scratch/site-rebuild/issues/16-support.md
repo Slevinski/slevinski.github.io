@@ -11,3 +11,7 @@
 - [ ] Explain in Steve’s voice how Patreon funds better tools and higher usage for people who cannot pay but still need the tools. Avoid invented amounts, tiers or promises.
 - [ ] Add Support last in navigation and connect the home invitation, Support page and footer to the verified destinations.
 - [ ] Test the home-to-Support journey on the static build. Confirm the readable page, title and preview and that both Patreon links point to Steve’s account.
+
+## Build log
+
+- Run with `-p astra`: content-writing ticket, Steve asked for Codex astra on site copy (2026-12-13). Steve reviews the draft.
