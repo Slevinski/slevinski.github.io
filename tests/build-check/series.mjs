@@ -5,10 +5,10 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const cwd = mkdtempSync(join(tmpdir(), 'series-'));
-function build(omitEntry = false) {
+function build(overrides = {}) {
   const preload = new URL('./series-source.mjs', import.meta.url);
   return spawnSync(process.execPath, ['--import', preload.href, 'node_modules/vite/bin/vite.js', 'build'], {
-    cwd, encoding: 'utf8', env: { ...process.env, OMIT_ENTRY: omitEntry ? '1' : '' }
+    cwd, encoding: 'utf8', env: { ...process.env, ...overrides }
   });
 }
 
@@ -17,15 +17,24 @@ try {
     cpSync(path, join(cwd, path), { recursive: true });
   }
   symlinkSync(resolve('node_modules'), join(cwd, 'node_modules'), 'dir');
-  const result = build(false);
+  const result = build();
   assert.equal(result.status, 0, result.stderr);
   const html = readFileSync(join(cwd, 'build/publications/formal-signwriting/formal-signwriting/index.html'), 'utf8');
   assert.ok(html.includes('src="data:image/svg+xml;base64,'));
   assert.ok(html.includes('href="/publications/formal-signwriting/fsw-and-swu/#conversion"'));
 
-  const missing = build(true);
+  for (const view of ['start-here/field-notes', 'start-here/evidence-notes', 'start-here/addendum', 'language-without-sound/addendum']) {
+    const page = readFileSync(join(cwd, 'build/publications/foundations', view, 'index.html'), 'utf8');
+    assert.ok(page.includes('>Field Notes</h1>') && page.includes('src="data:image/svg+xml;base64,'), view);
+  }
+
+  const missing = build({ OMIT_ENTRY: '1' });
   assert.notEqual(missing.status, 0);
   assert.match(missing.stderr + missing.stdout, /Missing primary for foundations\/start-here/);
+
+  const absent = build({ OMIT_COMPANION: '1' });
+  assert.notEqual(absent.status, 0);
+  assert.match(absent.stderr + absent.stdout, /foundations\/main\/entries\/[^/]+\/field-notes.md/);
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

@@ -1,0 +1,78 @@
+import GithubSlugger from 'github-slugger';
+import { marked } from 'marked';
+import { isLegacyFragment } from '../legacy';
+import { error } from '@sveltejs/kit';
+import { fetchSource, raw, loadSeries } from './series';
+
+type Series = Awaited<ReturnType<typeof loadSeries>>;
+
+type Entry = Series['entries'][number];
+type Companion = Entry['companions'][number];
+
+export async function selectDocument(params: { series: string; entry: string; companion?: string }) {
+  const series = await loadSeries(params.series);
+  const entry = series.entries.find(item => item.slug === params.entry);
+  if (!entry) error(404, 'Unknown Series entry');
+  const companion = entry.companions.find(doc => doc.slug === params.companion);
+  if (params.companion && !companion) error(404, 'Unknown companion');
+  return { series, entry, companion };
+}
+
+const sources = new Map<string, Promise<string>>();
+
+export function companionMarkdown(series: Series, companion: Companion) {
+  if (companion.markdown) return companion.markdown;
+  const key = companion.source!;
+  if (!sources.has(key)) {
+    sources.set(key, fetchSource(series.slug, companion.path, companion.ref).then(response => response.text()));
+  }
+  return sources.get(key)!;
+}
+
+export async function renderDocument(series: Series, entry: Entry, companion?: Companion) {
+  const { path } = companion ?? entry;
+  const markdown = companion ? await companionMarkdown(series, companion) : await (await fetchSource(series.slug, path)).text();
+  const [heading, ...body] = markdown.trim().split(/\r?\n/);
+  const overview = !companion && entry.slug === 'overview' && heading === '# ' + series.title;
+  const title = heading.slice(2);
+  if (!heading.startsWith('# ') || !title.trim() || (!companion && !overview && heading !== '# ' + entry.title) || !body.join('').trim()) {
+    throw new Error(`Unexpected title or missing body in ${series.slug} ${path}`);
+  }
+
+  const root = raw(series.slug, companion?.ref);
+  const slugger = new GithubSlugger();
+  const renderer = new marked.Renderer();
+  renderer.heading = function ({ tokens, depth }) {
+    const text = this.parser.parseInline(tokens);
+    const id = slugger.slug(text.replace(/<[^>]+>/g, ''));
+    return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+  };
+  const html = await marked.parse(overview ? '#' + markdown.trim() : markdown, {
+    async: true, renderer,
+    async walkTokens(token) {
+      if (token.type !== 'image' && token.type !== 'link') return;
+      const href = token.href;
+      const fragment = href.match(/^(?:https?:\/\/steveslevinski\.me)?\/?#(.+)$/)?.[1];
+      if (fragment && isLegacyFragment(fragment)) {
+        token.href = '/#' + fragment;
+        return;
+      }
+      if (/^(?:[a-z]+:|\/|#)/i.test(href)) return;
+      const url = new URL(href, root + path);
+      if (!url.href.startsWith(root)) throw new Error(`Invalid reference in ${series.slug}/${path}: ${href}`);
+      const target = url.href.slice(root.length).split(/[?#]/)[0];
+      if (token.type === 'image') {
+        const response = await fetchSource(series.slug, target, companion?.ref);
+        const type = response.headers.get('content-type');
+        if (!type?.startsWith('image/')) throw new Error(`Invalid image ${series.slug}/${target}`);
+        token.href = `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
+      } else {
+        const linked = series.entries.find(item => item.path === target || item.companions.some(doc => doc.path === target));
+        const view = linked?.companions.find(doc => doc.path === target);
+        token.href = (linked ? `/publications/${series.slug}/${linked.slug}/${view ? view.slug + "/" : ""}` : `${series.source}/blob/main/${target}`)
+          + url.search + url.hash;
+      }
+    }
+  });
+  return { overview, html, title };
+}

@@ -1,3 +1,4 @@
+import { companions } from './companions';
 import { seriesSlugs } from '../../params';
 import { platformRecord } from './platform';
 import { publicSource } from './public-source';
@@ -112,6 +113,11 @@ async function fetchSeries(release: Release) {
       throw new Error(`Invalid ${slug} primary artifact ${path}`);
     }
     return {
+      companions: companions(slug, folder, entry).map(doc => {
+        const path = `entries/${folder}/${doc.file}`;
+        const citation = artifacts.get(path);
+        return { ...doc, path, citation, source: doc.markdown ? undefined : `${source}/blob/${doc.ref ?? 'main'}/${path}` };
+      }),
       slug: folder, title: entry.title as string, path, ...artifact,
       number: entry.number as number, label: (primary?.public_label ?? artifact.designation) as string,
       summary: entry.summary as string, source: `${source}/blob/main/${path}`

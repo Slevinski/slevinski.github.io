@@ -7,7 +7,22 @@ globalThis.fetch = async (input, options) => {
     return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle r="5"/></svg>',
       { headers: { 'Content-Type': 'image/svg+xml' } });
   }
+  if (url.endsWith('/field-notes.md')) {
+    if (process.env.OMIT_COMPANION) return new Response('', { status: 404 });
+    return new Response('# Field Notes\n\n![Sample](sample.svg)');
+  }
   const response = await original(input, options);
+  if (url.endsWith('/foundations/main/entries/start-here/entry.json')) {
+    return Response.json({
+      ...await response.json(),
+      companion_documents: [{ file: 'field-notes.md' }],
+      evidence_notes: 'field-notes.md',
+      secondary_artifact: { file: 'field-notes.md' }
+    });
+  }
+  if (url.endsWith('/foundations/main/entries/language-without-sound/entry.json')) {
+    return Response.json({ ...await response.json(), addendum: 'field-notes.md' });
+  }
   if (process.env.OMIT_ENTRY && url.endsWith('/foundations/main/publishing.md')) {
     const rows = (await response.text()).split('\n');
     return new Response(rows.filter(row => !row.includes('entries/start-here/')).join('\n'));

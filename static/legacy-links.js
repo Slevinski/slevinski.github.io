@@ -20,6 +20,8 @@ function followLegacyLink() {
     entry = entryAliases[series]?.[entry] ?? entry;
     if (entry === undefined) {
       location.replace('/publications/' + series + '/');
+    } else if (entries.has(entry + '/' + view)) {
+      location.replace('/publications/' + series + '/' + entry + '/' + view + '/');
     } else if (entries.has(entry) && (view === 'primary' ||
         (series === 'foundations' && ['orientation', 'essay', 'handout'].includes(view)))) {
       location.replace('/publications/' + series + '/' + entry + '/');

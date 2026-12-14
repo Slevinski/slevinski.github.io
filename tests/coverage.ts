@@ -11,7 +11,7 @@ export function isRetired(hash: string) {
 // A completed slice must never fall back to the unchanged home page.
 const families = {
   seed: true, story: false, licensing: true, platform: true, topic: false, reader: false,
-  collection: true, landing: true, entry: true, primary: true, companion: false,
+  collection: true, landing: true, entry: true, primary: true, companion: true,
   presentation: false, graph: false, links: false, alphabet: false, analyzer: false, search: false
 };
 
@@ -130,6 +130,11 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     if (expected.path && new URL(actual.url).pathname !== expected.path) return false;
     if (actual.missingSeries?.length) return false;
     if (expected.doi && actual.doi !== expected.doi) return false;
+    if (expected.family === 'companion') {
+      const path = '/publications/' + new URL(expected.address).hash.slice('#series/'.length) + '/';
+      return actual.seriesLink && new URL(actual.url).pathname === path &&
+        actual.heading === expected.heading && actual.document === expected.heading;
+    }
     if (expected.entry && (!actual.seriesLink || actual.heading !== expected.entry)) return false;
     if (expected.slide !== undefined) {
       return actual.slide === `Slide ${expected.slide}\n${expected.heading}`;
