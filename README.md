@@ -21,7 +21,7 @@ Pull requests and pushes to main run checks. Deployment requires a manual run on
 After building, run `npx playwright test coverage.spec.ts artifact.spec.ts` or the full `npm test`. The tests print totals by family and Series. Open `test-results/legacy-links.json` for each address, expectation, actual browser state and result. Pages checks upload the same report.
 
 - **Passed** means the browser showed the expected content and state. The seed tests also check platform citation details.
-- **Outstanding** means an unmigrated address stayed unchanged on home. Add completed families to `completed` in `tests/coverage.ts` as they land. For a partial family, promote the relevant rows there by Series or address.
+- **Outstanding** means an unmigrated address stayed unchanged on home. Mark completed families true in `families` in `tests/coverage.ts` as they land. For a partial family, promote the relevant rows there by Series or address.
 - **Failed** includes HTTP errors, incorrect destinations or state, and completed links that have stopped working. These always block the check.
 
 Run `REQUIRE_COMPLETE=true npm test` to reproduce the publish gate. Publishing requires zero outstanding and zero failed addresses. The artifact check also opens reading pages without scripts, checks local targets, media, titles and previews, and looks for retired employment material.
@@ -41,4 +41,4 @@ diff -u tests/citations.jsonl /tmp/candidate.jsonl
 
 Review new and changed expectations, including links absent from the index. The script retains previous addresses and reports historical rows. Never redirect output over its input. After accepting additions, update the sorted address digest in `tests/coverage.spec.ts` using the reported value. Keep the 61 curated citations reconciled separately.
 
-The browser checks use visible headings. For future readers they expect the entry title in the main heading and the document heading inside the article, or the current slide number and title in the active step. Parameter cases check named form controls and reopen the resulting URL. Adjust these observations to the actual accessible controls as slices land, keeping fixture expectations independent.
+The browser checks use visible headings. For future readers they check the Series DOI on its landing, a visible link to the Series from each entry, the entry title in the main heading and the document heading inside the article, or the current slide number and title in the active step. Parameter cases check named form controls, edit a symbol, search filter or text input where applicable, and reopen the resulting URL in a fresh browser context. Adjust these observations to the actual accessible controls as slices land, keeping fixture expectations independent.

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import retired from './retired.json' with { type: 'json' };
-import { citations } from './coverage';
+import { citations, isRetired } from './coverage';
 
 test.use({ javaScriptEnabled: false });
 
@@ -13,7 +12,7 @@ test('static reading pages have previews, readable bodies and local targets', as
   const previews = new Set<string>();
   const ids = new Map<string, string[]>();
   const targets = [];
-  const employment = /\b(?:résumé|capabilities and engagement|available for roles|available for hire|how i help research teams|dms[- ](?:plan|builder|review)|university-of-iowa|iowa collaboration|workflow implementation|repository delivery)\b/i;
+  const employment = /résumé|\b(?:capabilities and engagement|available for roles|available for hire|how i help research teams|dms[- ](?:plan|builder|review)|university-of-iowa|iowa collaboration|workflow implementation|repository delivery)\b/i;
 
   for (const file of files) {
     expect.soft(file, file).not.toMatch(employment);
@@ -36,7 +35,9 @@ test('static reading pages have previews, readable bodies and local targets', as
     expect.soft(preview?.trim(), url).toBeTruthy();
     expect.soft(previews, url).not.toContain(preview);
     previews.add(preview ?? '');
-    expect.soft(title, url).not.toMatch(/\bresume\b/i);
+    expect.soft(title, url).not.toMatch(employment);
+    expect.soft(await page.locator('h1, h2, a').allInnerTexts(), url)
+      .not.toContainEqual(expect.stringMatching(/^(?:my |download |read my )?resume$/i));
     expect.soft(await page.locator('body').innerText(), url).not.toMatch(employment);
     await expect.soft(page.locator('main'), url).toHaveText(/\S+\s+\S+/, { timeout: 500 });
 
@@ -68,7 +69,7 @@ test('static reading pages have previews, readable bodies and local targets', as
     expect.soft(files.has(file), message).toBe(true);
     const hash = target.hash;
     if (!hash) continue;
-    expect.soft(retired.some(r => hash === r || hash.startsWith(r + '/')), message).toBe(false);
+    expect.soft(isRetired(hash), message).toBe(false);
     if (known.has(hash) && file === 'index.html') continue;
     expect.soft(ids.get(file), message).toContain(decodeURIComponent(hash.slice(1)));
   }

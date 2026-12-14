@@ -2,13 +2,26 @@ import type { Browser, Page, Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import seeds from './legacy-links.json' with { type: 'json' };
+import retired from './retired.json' with { type: 'json' };
+
+export function isRetired(hash: string) {
+  return retired.some(route => hash === route || hash.startsWith(route + '/'));
+}
+
+// A completed slice must never fall back to the unchanged home page.
+const families = {
+  seed: true, story: false, licensing: false, platform: false, topic: false, reader: false,
+  collection: false, landing: false, entry: false, primary: false, companion: false,
+  presentation: false, graph: false, links: false, alphabet: false, analyzer: false, search: false
+};
 
 type Citation = {
   address: string;
-  family: string;
+  family: keyof typeof families;
   origins: string[];
   heading: string;
   series?: string;
+  doi?: string;
   entry?: string;
   path?: string;
   view?: string;
@@ -17,13 +30,19 @@ type Citation = {
 };
 
 export const citations: Citation[] = readFileSync('tests/citations.jsonl', 'utf8')
-  .trim().split('\n').map(line => JSON.parse(line));
+  .trim().split('\n').map(line => {
+    const row: Citation = JSON.parse(line);
+    if (!Object.hasOwn(families, row.family)) throw new Error(`Unknown family in ${line}`);
+    return row;
+  });
 
-// Promote a family here when its slice ships. A missing completed page is a regression.
-const completed = new Set(['seed']);
+const landings = new Map(citations.filter(row => row.family === 'landing')
+  .map(row => [row.series, row]));
 
 async function visibleState(page: Page, expected: Citation) {
-  return page.evaluate(keys => {
+  const series = landings.get(expected.series);
+  const collection = expected.family === 'collection' ? [...landings.values()].map(row => row.heading) : [];
+  return page.evaluate(({ keys, series, collection }) => {
     function text(selector: string) {
       return Array.from(document.querySelectorAll<HTMLElement>(selector))
         .find(el => el.checkVisibility({ visibilityProperty: true }))?.innerText.trim();
@@ -33,18 +52,57 @@ async function visibleState(page: Page, expected: Citation) {
       const control = document.querySelector<HTMLInputElement>(`main [name="${key}"]:checked, main [name="${key}"]:not([type=radio])`);
       return [key, control?.checkVisibility() ? control.value : null];
     }));
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
+      .filter(a => a.checkVisibility()).map(a => a.innerText.trim());
     return {
       url: location.href,
       heading: text('main h1') ?? text('h1'),
+      seriesLink: series && links.includes(series.heading),
+      missingSeries: collection.length ? collection.filter(title => !links.includes(title)) : undefined,
+      doi: series && document.body.innerText.includes(series.doi!) ? series.doi : undefined,
       document: text('main article h1, main article h2'),
       view: text('main [aria-selected="true"], main [aria-current="page"]'),
       slide: text('main [aria-current="step"], main [data-slide]'),
       fields
     };
-  }, Object.keys(expected.fields ?? {}));
+  }, { keys: Object.keys(expected.fields ?? {}), series, collection });
 }
 
-async function visit(page: Page, base: string, expected: Citation) {
+// Verify a new state produced by the page, independent of the incoming fragment
+// and of any state the first tab might have saved in browser storage.
+async function roundTrip(browser: Browser, page: Page, expected: Citation) {
+  const fields = { ...expected.fields };
+  const key = fields.symbol ? 'symbol' : fields.kind ? 'kind' : fields.source === 'text' ? 'input' : null;
+  if (key) {
+    if (key === 'symbol') fields.symbol = fields.symbol === 'S10012' ? 'S10000' : 'S10012';
+    if (key === 'kind') fields.kind = fields.kind === 'entry' ? 'series' : 'entry';
+    if (key === 'input') fields.input += ' / edited';
+    const control = page.locator(`main [name="${key}"]`).first();
+    const tag = await control.evaluate(el => el.tagName);
+    if (tag === 'SELECT') await control.selectOption(fields[key]);
+    else if (await control.getAttribute('type') === 'radio') {
+      await page.locator(`main [name="${key}"][value="${fields[key]}"]`).check();
+    } else {
+      await control.fill(fields[key]);
+      await control.blur();
+    }
+  }
+  const share = page.getByRole('link', { name: /share/i }).first();
+  const href = await share.isVisible() ? await share.getAttribute('href') : null;
+  const url = new URL(href ?? page.url(), page.url());
+  if (url.origin !== new URL(page.url()).origin) throw new Error(`Nonlocal share URL ${url}`);
+  const fresh = await browser.newPage();
+  try {
+    const response = await fresh.goto(url.href);
+    const reopened = await visibleState(fresh, expected);
+    const passed = response?.ok() && reopened.heading === expected.heading && isDeepStrictEqual(reopened.fields, fields);
+    return { status: passed ? 'passed' : 'failed', actual: { shared: url.href, edited: fields, reopened } };
+  } finally {
+    await fresh.close();
+  }
+}
+
+async function visit(browser: Browser, page: Page, base: string, expected: Citation) {
   const target = base + '/' + new URL(expected.address).hash;
   await page.goto('about:blank');
   // A script can replace the original 200 response with a missing document.
@@ -64,28 +122,28 @@ async function visit(page: Page, base: string, expected: Citation) {
   if (http < 200 || http >= 400 || new URL(actual.url).origin !== base) {
     return { status: 'failed', actual: { ...actual, http } };
   }
-  if (!completed.has(expected.family) && actual.url === target && actual.heading === seeds.home.heading) {
+  if (!families[expected.family] && actual.url === target && actual.heading === seeds.home.heading) {
     return { status: 'outstanding', actual };
   }
 
   const matches = () => {
     if (expected.path && new URL(actual.url).pathname !== expected.path) return false;
-    if (expected.entry && actual.heading !== expected.entry) return false;
+    if (actual.missingSeries?.length) return false;
+    if (expected.doi && actual.doi !== expected.doi) return false;
+    if (expected.entry && (!actual.seriesLink || actual.heading !== expected.entry)) return false;
     if (expected.slide !== undefined) {
       return actual.slide === `Slide ${expected.slide}\n${expected.heading}`;
     }
     if (expected.view === 'graph' || expected.view === 'links') {
       return actual.view?.toLowerCase() === expected.view;
     }
-    if (expected.entry) return actual.document === expected.heading;
+    if (expected.entry) return !actual.slide && actual.document === expected.heading;
     if (expected.family === 'reader') return actual.view === expected.heading;
     return actual.heading === expected.heading && isDeepStrictEqual(actual.fields, expected.fields ?? {});
   };
   if (!matches()) return { status: 'failed', actual };
   if (expected.fields && Object.keys(expected.fields).length) {
-    await page.reload();
-    const reopened = await visibleState(page, expected);
-    if (!isDeepStrictEqual(reopened, actual)) return { status: 'failed', actual: reopened };
+    return roundTrip(browser, page, expected);
   }
   return { status: 'passed', actual };
 }
@@ -97,12 +155,12 @@ export async function checkLinks(browser: Browser, base: string) {
     const results = [];
     try {
       for (const expected of queue) {
-        const result = await visit(page, base, expected).catch(error => ({
+        const result = await visit(browser, page, base, expected).catch(error => ({
           status: 'failed', actual: String(error)
         }));
         results.push({ expected, ...result });
       }
-      return results.sort((a, b) => a.expected.address.localeCompare(b.expected.address));
+      return results;
     } finally {
       await page.close();
     }

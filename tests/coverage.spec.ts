@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { checkLinks, citations } from './coverage';
-import retired from './retired.json' with { type: 'json' };
+import { checkLinks, citations, isRetired } from './coverage';
 
 test('the reviewed inventory reconciles the curated Series citations', () => {
   const counts: Record<string, number> = {};
@@ -11,7 +10,7 @@ test('the reviewed inventory reconciles the curated Series citations', () => {
     expect(addresses.has(address), `Duplicate or conflicting expectations for ${address}`).toBe(false);
     addresses.add(address);
     const hash = new URL(address).hash;
-    expect(retired.some(r => hash === r || hash.startsWith(r + '/')), address).toBe(false);
+    expect(isRetired(hash), address).toBe(false);
     expect(origins.length && heading, address).toBeTruthy();
     if (series && origins.includes('site.ts')) counts[series] = (counts[series] ?? 0) + 1;
   }

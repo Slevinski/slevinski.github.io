@@ -17,8 +17,7 @@ def add(route, origin, family, heading, **state):
     previous = rows.setdefault(route, dict(**row, origins=[]))
     if previous != dict(**row, origins=previous["origins"]):
         raise ValueError(f"Conflicting expectations for {route}: {previous} vs {row}")
-    if origin not in previous["origins"]:
-        previous["origins"].append(origin)
+    cite(route, origin)
 
 
 def cite(route, origin):
@@ -76,7 +75,8 @@ for root, ref in [(main, "main"), (release, "v1.0.0")]:
         meta = json.loads((folder / "series.json").read_text())
         if meta["slug"] != series or item["version"] != "v1.0.0":
             raise ValueError(item)
-        add("#series/" + series, ref + "/series.json", "landing", meta["title"], series=series)
+        add("#series/" + series, ref + "/series.json", "landing", meta["title"],
+            series=series, doi=item["doi"])
         for path in sorted((folder / "entries").glob("*/entry.json")):
             entry(path, series, ref + "/entry.json")
 
