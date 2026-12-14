@@ -1,4 +1,10 @@
 <script lang="ts" module>
+  import { key2id } from '@sutton-signwriting/core/convert';
+
+  export function hasGlyph(font: Awaited<typeof ready>, symbol: string) {
+    return Boolean(font?.symbolSize(key2id(symbol)));
+  }
+
   export const ready = import.meta.env.SSR ? undefined : Promise.all([
       import('@sutton-signwriting/sgnw-components/dist/components/fsw-symbol.js'),
       import('@sutton-signwriting/font-ttf'),

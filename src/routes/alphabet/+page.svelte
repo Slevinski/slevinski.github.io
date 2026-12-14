@@ -2,14 +2,14 @@
   import { onMount } from 'svelte';
   import { key2id, key2symid } from '@sutton-signwriting/core/convert';
   import ReadingHead from '../../lib/ReadingHead.svelte';
-  import Glyph, { ready } from '../../lib/iswa/Glyph.svelte';
+  import Glyph, { hasGlyph, ready } from '../../lib/iswa/Glyph.svelte';
   import { categories, codePoint, lookup, selection, viewerHash } from '../../lib/iswa/alphabet';
 
   let query = $state('');
   let error = $state('');
   let font = $state.raw<Awaited<typeof ready>>();
   let matches = $derived(lookup(query).filter(({ symbol, base }) =>
-    symbol === base.representative || font?.symbolSize(key2id(symbol))
+    symbol === base.representative || hasGlyph(font, symbol)
   ));
   function submit(event: SubmitEvent) {
     event.preventDefault();

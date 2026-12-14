@@ -156,3 +156,14 @@ test('a saved reference opens the exact variant in its original display mode', a
   await expect(page.getByLabel('Display mode')).toHaveValue('swu');
   await expect(page.getByRole('region', { name: 'Selected symbol' })).toContainText('S10012');
 });
+
+test('reference lookup never offers an unavailable glyph as a viewer selection', async ({ page }) => {
+  await page.goto('/alphabet/reference/');
+  const filter = page.getByRole('searchbox');
+  await filter.fill('S2055f');
+  await expect(page.getByRole('status')).toHaveText('0 of 652 bases', { timeout: 1500 });
+  await filter.fill('S14d00');
+  await expect(page.getByRole('listitem').getByRole('link')).toContainText('S14d10');
+  await filter.fill('U+40013');
+  await expect(page.getByRole('listitem').getByRole('link')).toContainText('S10012');
+});

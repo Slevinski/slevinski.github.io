@@ -1,33 +1,36 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import ReadingHead from '../../../lib/ReadingHead.svelte';
-  import Glyph from '../../../lib/iswa/Glyph.svelte';
-  import { bases, categories, codePoint, lookupSymbol, referenceFilters, viewerHash } from '../../../lib/iswa/alphabet';
-
-  const preview = 'Browse all 652 base symbols of ISWA 2010 and open a form in the Alphabet Viewer to compare fills and rotations.';
+  import ReadingPage from '../../../lib/ReadingPage.svelte';
+  import markdown from '../../../content/iswa-reference.md?raw';
+  import Glyph, { hasGlyph, ready } from '../../../lib/iswa/Glyph.svelte';
+  import { bases, categories, codePoint, lookupSymbol, referenceFilters, referenceHash, viewerHash } from '../../../lib/iswa/alphabet';
 
   let { data } = $props();
   let mounted = $state(false);
-  let mode = $state('key');
-  let category = $state('');
-  let group = $state('');
-  let query = $state('');
+  let filters = $state(referenceFilters(''));
+  let font = $state.raw<Awaited<typeof ready>>();
 
   function restore() {
-    ({ mode, category, group, query } = referenceFilters(location.hash));
-    mounted = true;
+    filters = referenceFilters(location.hash);
   }
-  onMount(restore);
-  let share = $derived('/alphabet/reference/#' + [mode, category, group].filter(Boolean).join('/') +
-    (query ? '?' + new URLSearchParams({ q: query }) : ''));
+  onMount(() => {
+    restore();
+    mounted = true;
+    ready?.then(loaded => font = loaded);
+  });
 
-  let groups = $derived(categories.filter(item => !category || item.id === category).flatMap(item => item.groups));
-  let selected = $derived(lookupSymbol(query));
-  let tokens = $derived(query.trim().toLowerCase().split(/\s+/));
+  let groups = $derived(categories.filter(item => !filters.category || item.id === filters.category).flatMap(item => item.groups));
+  let query = $derived(filters.query.trim().toLowerCase());
+  let selected = $derived.by(() => {
+    const match = lookupSymbol(query);
+    if (match && (match.symbol === match.base.representative || hasGlyph(font, match.symbol))) return match;
+  });
+  let tokens = $derived(query.split(/\s+/));
   let results = $derived(bases.filter(base => {
-    if (category && base.category.id !== category) return false;
-    if (group && base.group.key !== group) return false;
+    if (filters.category && base.category.id !== filters.category) return false;
+    if (filters.group && base.group.key !== filters.group) return false;
     if (selected) return selected.base.key === base.key;
+    if (!query) return true;
     const text = [base.name, base.category.label, base.group.label, base.representative,
       codePoint(base.representative), base.key + '00', codePoint(base.key + '00')].join(' ').toLowerCase();
     return tokens.every(token => text.includes(token));
@@ -35,16 +38,14 @@
 </script>
 
 <svelte:window onhashchange={restore} />
-<ReadingHead title="Base Symbol Reference · Steve Slevinski" {preview} />
-<h1>Base Symbol Reference</h1>
-<p>{preview}</p>
+<ReadingPage {markdown} />
 
 <search>
   <label>Filter bases
-    <input disabled={!mounted} type="search" name="symbol" bind:value={query} placeholder="Name, key or code point" />
+    <input disabled={!mounted} type="search" name="symbol" bind:value={filters.query} placeholder="Name, key or code point" />
   </label>
   <label>Category
-    <select disabled={!mounted} name="category" bind:value={category} onchange={() => group = ''}>
+    <select disabled={!mounted} name="category" bind:value={filters.category} onchange={() => filters.group = ''}>
       <option value="">All categories</option>
       {#each categories as item}
         <option value={item.id}>{item.label}</option>
@@ -52,7 +53,7 @@
     </select>
   </label>
   <label>Group
-    <select disabled={!mounted} name="group" bind:value={group}>
+    <select disabled={!mounted} name="group" bind:value={filters.group}>
       <option value="">All groups</option>
       {#each groups as item}
         <option value={item.key}>{item.label}</option>
@@ -60,23 +61,23 @@
     </select>
   </label>
   <label>Display mode
-    <select disabled={!mounted} name="mode" bind:value={mode}>
+    <select disabled={!mounted} name="mode" bind:value={filters.mode}>
       <option value="key">FSW key</option>
       <option value="swu">SWU code point</option>
     </select>
   </label>
 </search>
-{#if mounted}<a href={share}>Share filters</a>{/if}
+{#if mounted}<a href={'/alphabet/reference/#' + referenceHash(filters)}>Share filters</a>{/if}
 <div role="status">{results.length} of {bases.length} bases</div>
 
 <ul>
   {#each results as base (base.key)}
     {@const symbol = selected?.symbol ?? base.representative}
     <li>
-      <a href={'/alphabet/#' + viewerHash(symbol, mode)}>
+      <a href={'/alphabet/#' + viewerHash(symbol, filters.mode)}>
         <Glyph {symbol} />
         <strong>{base.name}</strong>
-        <span>{base.key} · {mode === 'swu' ? codePoint(symbol) : symbol}</span>
+        <span>{base.key} · {filters.mode === 'swu' ? codePoint(symbol) : symbol}</span>
       </a>
       <small>{base.category.label} · {base.group.label}</small>
       {#if data.hands[base.key]}
