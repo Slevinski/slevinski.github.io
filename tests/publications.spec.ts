@@ -7,7 +7,10 @@ async function forthcomingArticle(page: Page) {
   await expect(listing).toBeVisible();
   await expect(listing).toContainText('Forthcoming');
   await expect(listing).toContainText('Plane-based writing');
-  await expect(listing.getByRole('link')).toHaveCount(0);
+  const article = main.getByRole('paragraph').filter({ hasText: /Written Language & Literacy 29\.2|embargo/i });
+  for (const link of await article.getByRole('link').all()) {
+    await expect(link).toHaveAttribute('href', /^https:\/\/(www\.)?benjamins\.com\/catalog\/wll\.(29\.2|00106\.sle)$/);
+  }
   await expect(main.getByRole('link', { name: /author version|my copy/i })).toHaveCount(0);
   return listing.innerText();
 }

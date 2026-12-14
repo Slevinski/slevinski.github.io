@@ -11,11 +11,16 @@ function buildFiles() {
 }
 
 test('the build and discovery data exclude the embargoed Author Version', () => {
-  const manuscript = /author(?:['’]s)?[\s._-]*version|accepted[\s._-]*manuscript|wll[._-]?(?:29[._-]?2|00106)|plane[-_ ]based[-_ ]writing\.(pdf|docx?|odt)/i;
+  const manuscriptPath = /author(?:['’]s)?[._-]*version|accepted[._-]*manuscript/i;
+  const articleDownload = /(?:plane[-_]based[-_]writing|wll[._-]?(?:29[._-]?2|00106))[^\s"'<>/]*\.(pdf|docx?|odt)\b/i;
+  const documents = [];
   for (const file of buildFiles()) {
-    const content = readFileSync('build/' + file, 'utf8').replaceAll('%20', ' ');
-    expect(file).not.toMatch(manuscript);
-    expect(content.match(manuscript)?.[0], file).toBeUndefined();
+    const bytes = readFileSync('build/' + file);
+    if (/\.(pdf|docx?|odt)$/i.test(file) || bytes.toString('ascii', 0, 5) === '%PDF-') documents.push(file);
+    const content = bytes.toString('utf8').replaceAll('%20', '-');
+    expect(file.replaceAll(' ', '-')).not.toMatch(manuscriptPath);
+    expect(content.match(manuscriptPath)?.[0], file).toBeUndefined();
+    expect(content.match(articleDownload)?.[0], file).toBeUndefined();
     // The public citation can appear in the page, its bundle and search results.
     const titles = content.match(/organizational axis in writing-system typology/gi);
     if (titles) {
@@ -23,6 +28,8 @@ test('the build and discovery data exclude the embargoed Author Version', () => 
       expect(content.includes('Forthcoming'), file).toBe(true);
     }
   }
+  // The public collections currently ship no PDF or Word files. Review any new downloads.
+  expect(documents).toEqual([]);
 });
 
 test('static reading pages have previews, readable bodies and local targets', async ({ page, baseURL }) => {
@@ -63,6 +70,7 @@ test('static reading pages have previews, readable bodies and local targets', as
     expect.soft(previews, url).not.toContain(preview);
     previews.add(preview ?? '');
     expect.soft(title, url).not.toMatch(employment);
+    await expect.soft(page.getByRole('link', { name: /author version|accepted manuscript/i }), url).toHaveCount(0);
     expect.soft(await page.locator('h1, h2, a').allInnerTexts(), url)
       .not.toContainEqual(expect.stringMatching(/^(?:my |download |read my )?resume$/i));
     expect.soft(await page.locator('body').innerText(), url).not.toMatch(employment);
