@@ -1,3 +1,4 @@
+import { publicSource } from './public-source';
 import { marked } from 'marked';
 import { platformRecord } from './platform';
 
@@ -7,9 +8,7 @@ const raw = 'https://raw.githubusercontent.com/sutton-signwriting/foundations/ma
 async function fetchSource(path: string) {
   const url = raw + path;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response;
+    return await publicSource(url);
   } catch (cause) {
     throw new Error(`Cannot load Foundations from ${url}`, { cause });
   }
@@ -40,19 +39,26 @@ async function fetchSeries() {
     const entry = JSON.parse(await readSource(`entries/${slug}/entry.json`));
     const primary = entry.primary_artifact;
     const file = primary?.file ?? entry.essay ?? entry.handout ?? entry.orientation;
+    const orientation = slug === 'start-here';
+    const expectedLevel = orientation ? 'Series DOI' : 'Artifact DOI';
+    const seriesIdentifier = 'https://doi.org/' + release.doi;
     if (entry.slug !== slug || entry.title !== title || !Number.isInteger(entry.number) ||
         path !== `entries/${slug}/${file}` || !identifier.startsWith('https://doi.org/10.') ||
-        (level === 'Series DOI' && identifier !== 'https://doi.org/' + release.doi)) {
+        level !== expectedLevel || (identifier === seriesIdentifier) !== orientation) {
       throw new Error(`Invalid Foundations artifact for ${title} in publishing.md`);
     }
     return {
-      slug, title, path, designation, level, identifier, number: entry.number as number,
+      slug, title, path, designation, level: expectedLevel, identifier, number: entry.number as number,
       label: (primary?.public_label ?? designation) as string, summary: entry.summary as string,
       source: `${source}/blob/main/${path}`
     };
   }));
-  if (!entries.length || new Set(entries.map(entry => entry.slug)).size !== entries.length) {
-    throw new Error('Missing or duplicate Foundations entries in publishing.md');
+  const slugs = new Set(entries.map(entry => entry.slug));
+  for (const slug of ['start-here', 'language-without-sound', 'the-shape-of-writing']) {
+    if (!slugs.has(slug)) throw new Error(`Missing Foundations entry ${slug} in publishing.md`);
+  }
+  if (slugs.size !== entries.length || new Set(entries.map(entry => entry.identifier)).size !== entries.length) {
+    throw new Error('Duplicate Foundations entry or DOI in publishing.md');
   }
   return {
     source, title: series.title as string, description: series.description as string,
@@ -65,11 +71,13 @@ async function readSource(path: string) {
   return (await fetchSource(path)).text();
 }
 
-export async function primaryDocument(series: Awaited<ReturnType<typeof foundations>>, path: string) {
+type Series = Awaited<ReturnType<typeof foundations>>;
+
+export async function primaryDocument(series: Series, entry: Series['entries'][number]) {
+  const { path } = entry;
   const markdown = await readSource(path);
-  const entry = series.entries.find(item => item.path === path);
   const [heading, ...body] = markdown.trim().split(/\r?\n/);
-  if (!entry || heading !== '# ' + entry.title || !body.join('').trim()) {
+  if (heading !== '# ' + entry.title || !body.join('').trim()) {
     throw new Error(`Unexpected title or missing body in Foundations ${path}`);
   }
 

@@ -1,3 +1,4 @@
+import { publicSource } from './public-source';
 import { error } from '@sveltejs/kit';
 import { guides } from '../guides';
 
@@ -19,8 +20,7 @@ export function loadGuide(slug: string) {
 async function fetchGuide({ slug, title }: typeof guides[number]) {
   const url = `${raw}/main/${slug}.md`;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const response = await publicSource(url);
     const markdown = await response.text();
     const [heading, subtitle, ...body] = markdown.trim().split(/\r?\n\r?\n/);
     if (heading !== '# ' + title || !subtitle || !body.join('').trim()) {
@@ -44,8 +44,7 @@ export function platformRecord() {
 
 async function fetchRecord() {
   try {
-    const response = await fetch(manifest, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const response = await publicSource(manifest);
 
     const record = await response.json();
     for (const field of ['title', 'subtitle', 'version', 'doi', 'creator', 'publication_date', 'license']) {
