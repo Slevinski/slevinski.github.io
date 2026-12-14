@@ -1,5 +1,7 @@
 import { raw, source } from '../../lib/server/platform';
-const manifest = raw + '/platform-manifest.json';
+
+const release = 'v1.0.0';
+const manifest = `${raw}/${release}/platform-manifest.json`;
 
 export async function load() {
   try {
@@ -12,12 +14,13 @@ export async function load() {
         throw new Error(`Missing ${field}`);
       }
     }
+    if (record.version !== release) throw new Error(`Expected ${release}, found ${record.version}`);
     return {
       title: `${record.title}: ${record.subtitle}`,
       creator: record.creator as string,
       date: record.publication_date as string,
       license: record.license as string,
-      version: record.version as string,
+      version: release,
       doi: record.doi as string,
       source
     };

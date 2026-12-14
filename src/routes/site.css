@@ -104,6 +104,10 @@ th, td {
   th { min-width: 9rem; }
 }
 
+@media (min-width: 36rem) {
+  table { overflow-wrap: normal; }
+}
+
 @media print {
   header, footer, nav { display: none; }
   body, main { max-width: none; padding: 0; background: white; color: black; font-size: 11pt; }

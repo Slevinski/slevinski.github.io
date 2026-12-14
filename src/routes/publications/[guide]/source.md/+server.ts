@@ -1,11 +1,12 @@
-import { guideMarkdown } from '../../../../lib/server/platform';
+import { loadGuide } from '../../../../lib/server/platform';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
 export const trailingSlash = 'never';
 
 export const GET: RequestHandler = async ({ params }) => {
-  return new Response(await guideMarkdown(params.guide), {
+  const { markdown } = await loadGuide(params.guide);
+  return new Response(markdown, {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
   });
 };
