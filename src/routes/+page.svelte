@@ -4,6 +4,7 @@
   import Infrastructure from '../lib/Infrastructure.svelte';
   import ReadingPage from '../lib/ReadingPage.svelte';
   import markdown from '../content/home.md?raw';
+  import publications from '../content/home-publications.md?raw';
   import support from '../content/home-support.md?raw';
   import type { PageProps } from './$types';
 
@@ -20,6 +21,8 @@
 
 <ReadingPage {markdown} titleSuffix="Sutton SignWriting" />
 <Infrastructure featured />
-<section>
-  {@html marked.parse(support, { async: false })}
-</section>
+{#each [publications, support] as introduction}
+  <section>
+    {@html marked.parse(introduction, { async: false })}
+  </section>
+{/each}

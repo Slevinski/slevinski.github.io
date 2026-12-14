@@ -5,10 +5,29 @@ import { citations, isRetired } from './coverage';
 
 test.use({ javaScriptEnabled: false });
 
+function buildFiles() {
+  return new Set(readdirSync('build', { recursive: true, encoding: 'utf8' })
+    .filter(file => statSync('build/' + file).isFile()));
+}
+
+test('the build and discovery data exclude the embargoed Author Version', () => {
+  const manuscript = /author(?:['’]s)?[\s._-]*version|accepted[\s._-]*manuscript|wll[._-]?(?:29[._-]?2|00106)|plane[-_ ]based[-_ ]writing\.(pdf|docx?|odt)/i;
+  for (const file of buildFiles()) {
+    const content = readFileSync('build/' + file, 'utf8').replaceAll('%20', ' ');
+    expect(file).not.toMatch(manuscript);
+    expect(content.match(manuscript)?.[0], file).toBeUndefined();
+    // The public citation can appear in the page, its bundle and search results.
+    const titles = content.match(/organizational axis in writing-system typology/gi);
+    if (titles) {
+      expect(titles, file).toHaveLength(1);
+      expect(content.includes('Forthcoming'), file).toBe(true);
+    }
+  }
+});
+
 test('static reading pages have previews, readable bodies and local targets', async ({ page, baseURL }) => {
   test.setTimeout(120_000);
-  const files = new Set(readdirSync('build', { recursive: true, encoding: 'utf8' })
-    .filter(file => statSync('build/' + file).isFile()));
+  const files = buildFiles();
   const titles = new Set<string>();
   const previews = new Set<string>();
   const ids = new Map<string, string[]>();
