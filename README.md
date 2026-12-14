@@ -59,4 +59,6 @@ The browser checks use visible headings. For future readers they check the Serie
 
 The viewer lives at `/alphabet/`. An address such as `/alphabet/#swu/hands/S100/S10012` preserves the display mode, category, group and variant. The original site's `iswa.js`, `iswa2010.js` and `iswa-names.js` at c848bd3 supply the grouped keys, representative forms and names in `src/lib/iswa/inventory.json`. The black-and-white illustrations come from the same revision. The collection lacks S15b40 and S15b50, so the viewer falls back to S15b00 for those fills. Vite bundles the Sutton fonts from npm.
 
+The explanation at `/alphabet/about/` uses `src/content/iswa-about.md`, adapted from the original site’s `iswa-about` entry in `site.ts` at c848bd3. The reference at `/alphabet/reference/` uses the viewer inventory and lists the available illustrations at build time. Share filters preserves the display mode, category, group and text lookup.
+
 After building, run `npx playwright test alphabet.spec.ts` to check browsing, lookup, rendering and saved selections.

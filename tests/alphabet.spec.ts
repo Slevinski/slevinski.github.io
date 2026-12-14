@@ -109,3 +109,50 @@ test('an unavailable variant keeps the last visible glyph', async ({ page }) => 
   await expect(selected).toContainText('S14d10');
   await expect(selected.locator('.sym-line')).toBeVisible();
 });
+
+test('the Alphabet explanation leads to the complete reference without scripts', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/alphabet/');
+  await page.getByRole('link', { name: 'About ISWA 2010' }).click({ timeout: 1500 });
+  await expect(page).toHaveTitle(/About ISWA 2010/);
+  await expect(page.getByRole('main')).toContainText('S10000');
+  await page.getByRole('link', { name: 'Base Symbol Reference' }).click();
+  await expect(page).toHaveTitle(/Base Symbol Reference/);
+  await expect(page.getByRole('listitem')).toHaveCount(652);
+  await expect(page.getByRole('link', { name: /Index on Circle/ }).first()).toHaveAttribute('href', '/alphabet/#key/hands/S100/S10110');
+  await page.close();
+});
+
+test('find a hand from the explanation and open its representative on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/#page/iswa-about');
+  await expect(page.locator('h1')).toHaveText('About ISWA 2010');
+  await page.getByRole('link', { name: 'Base Symbol Reference' }).click();
+  await page.getByLabel('Category').selectOption('hands', { timeout: 2000 });
+  await expect(page.getByRole('listitem')).toHaveCount(261);
+  await page.getByLabel('Group').selectOption('S100');
+  await page.getByRole('searchbox').fill('circle S101');
+  const result = page.getByRole('listitem');
+  await expect(result).toHaveCount(1);
+  await expect(result.locator('svg')).toBeVisible();
+  await result.getByText('Hand examples').click();
+  await expect(result.getByRole('img')).toHaveCount(6);
+  await expect(result.getByRole('img', { name: /S10110/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await result.getByRole('link', { name: /Index on Circle/ }).click();
+  await expect(page.getByRole('region', { name: 'Selected symbol' })).toContainText('S10110');
+});
+
+test('a saved reference opens the exact variant in its original display mode', async ({ page }) => {
+  await page.goto('/#page/iswa-reference/swu/hands/S100/S10012');
+  await expect(page.getByLabel('Display mode')).toHaveValue('swu', { timeout: 2000 });
+  await expect(page.getByLabel('Category')).toHaveValue('hands');
+  await expect(page.getByLabel('Group')).toHaveValue('S100');
+  const result = page.getByRole('listitem');
+  await expect(result).toHaveCount(1);
+  await expect(result).toContainText('U+40013');
+  await expect(result.locator('.sym-line')).toHaveText('\u{f0013}');
+  await result.getByRole('link').click();
+  await expect(page.getByLabel('Display mode')).toHaveValue('swu');
+  await expect(page.getByRole('region', { name: 'Selected symbol' })).toContainText('S10012');
+});

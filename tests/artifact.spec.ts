@@ -1,3 +1,4 @@
+import alphabet from '../src/lib/iswa/inventory.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { citations, isRetired } from './coverage';
@@ -66,6 +67,8 @@ test('static reading pages have previews, readable bodies and local targets', as
     for (const href of links) targets.push({ url, href });
   }
 
+  const representatives = new Set(alphabet.flatMap(category => category.groups.flatMap(group =>
+    group.bases.map(base => `#key/${category.id}/${group.key}/${base.representative}`))));
   const known = new Set(citations.map(row => new URL(row.address).hash));
   for (const { url, href } of targets) {
     const target = new URL(href, baseURL + url);
@@ -77,6 +80,7 @@ test('static reading pages have previews, readable bodies and local targets', as
     const hash = target.hash;
     if (!hash) continue;
     expect.soft(isRetired(hash), message).toBe(false);
+    if (file === 'alphabet/index.html' && representatives.has(hash)) continue;
     if (known.has(hash) && file === 'index.html') continue;
     expect.soft(ids.get(file), message).toContain(decodeURIComponent(hash.slice(1)));
   }

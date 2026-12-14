@@ -2,7 +2,7 @@ import { key2swu, swu2key } from '@sutton-signwriting/core/convert';
 import categories from './inventory.json';
 
 export { categories };
-const bases = categories.flatMap(category => category.groups.flatMap(group =>
+export const bases = categories.flatMap(category => category.groups.flatMap(group =>
   group.bases.map(base => ({ ...base, category, group }))
 ));
 const byKey = new Map(bases.map(base => [base.key, base]));
@@ -37,15 +37,34 @@ export function viewerHash(key: string, mode: string) {
   return [mode, base.category.id, base.group.key, symbol].join('/');
 }
 
+export function lookupSymbol(input: string) {
+  const query = input.trim().toLowerCase();
+  const hex = /^(?:u\+)?([a-f0-9]{5})$/.exec(query);
+  const character = hex ? String.fromCodePoint(parseInt(hex[1], 16)) : query;
+  return resolveSymbol(/^[\u{40001}-\u{4f480}]$/u.test(character) ? swu2key(character) : query);
+}
+
 export function lookup(input: string) {
   const query = input.trim().toLowerCase();
   if (!query) return [];
-  const hex = /^(?:u\+)?([a-f0-9]{5})$/.exec(query);
-  const character = hex ? String.fromCodePoint(parseInt(hex[1], 16)) : query;
-  const selected = resolveSymbol(/^[\u{40001}-\u{4f480}]$/u.test(character) ? swu2key(character) : query);
+  const selected = lookupSymbol(query);
   if (selected) return [selected];
 
   const exact = bases.filter(base => base.name.toLowerCase() === query);
   const matches = exact.length ? exact : bases.filter(base => base.name.toLowerCase().includes(query));
   return matches.map(base => ({ base, symbol: base.representative }));
+}
+
+export function referenceFilters(hash: string) {
+  const [path, search] = hash.split('?');
+  const parts = path.slice(1).split('/');
+  const { mode, base, symbol } = selection(path);
+  const hasGroup = parts.includes(base.group.key);
+  const hasSymbol = parts.some(part => part !== base.group.key && resolveSymbol(part));
+  return {
+    mode,
+    category: hasSymbol || parts.includes(base.category.id) ? base.category.id : '',
+    group: hasSymbol || hasGroup ? base.group.key : '',
+    query: new URLSearchParams(search).get('q') ?? (hasSymbol ? symbol : '')
+  };
 }

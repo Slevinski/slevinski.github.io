@@ -13,7 +13,7 @@ export function isRetired(hash: string) {
 const families = {
   seed: true, story: false, licensing: true, platform: true, topic: false, reader: true,
   collection: true, landing: true, entry: true, primary: true, companion: true,
-  presentation: true, graph: true, links: true, alphabet: false, analyzer: false, search: true
+  presentation: true, graph: true, links: true, alphabet: true, analyzer: false, search: true
 };
 
 export const topicReadings: Record<string, string> = {
@@ -63,6 +63,9 @@ function isViewer(address: string) {
 async function visibleState(page: Page, expected: Citation) {
   if (isViewer(expected.address)) {
     await page.locator('main section svg .sym-line').waitFor({ timeout: 5000 });
+  }
+  if (new URL(expected.address).hash.startsWith('#page/iswa-reference')) {
+    await page.getByRole('link', { name: 'Share filters' }).waitFor({ timeout: 5000 });
   }
   const series = landings.get(expected.series);
   const collection = expected.family === 'collection' ? [...landings.values()].map(row => row.heading) : [];
