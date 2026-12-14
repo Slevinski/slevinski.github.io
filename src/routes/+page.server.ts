@@ -1,6 +1,6 @@
-import { foundations } from '../lib/server/foundations';
+import { collection } from '../lib/server/series';
 
 export async function load() {
-  const series = await foundations();
-  return { foundations: series.entries.map(entry => entry.slug) };
+  const series = await collection();
+  return { series: series.map(item => [item.slug, ...item.entries.map(entry => entry.slug)]) };
 }

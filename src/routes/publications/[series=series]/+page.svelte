@@ -11,7 +11,7 @@
 <ol>
   {#each data.entries as entry}
     <li>
-      <a href="/publications/foundations/{entry.slug}/">{entry.title}</a> · {entry.label}
+      <a href="/publications/{data.slug}/{entry.slug}/">{entry.title}</a> · {entry.label}
       <p>{entry.summary}</p>
     </li>
   {/each}

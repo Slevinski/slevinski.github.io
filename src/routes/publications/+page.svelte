@@ -39,7 +39,11 @@
   </ul>
 </section>
 
-<section>
+<section id="series">
   <h2>Series</h2>
-  <a href="/publications/foundations/">Sutton SignWriting Foundations</a>
+  <ul>
+    {#each data.series as series}
+      <li><a href="/publications/{series.slug}/">{series.title}</a></li>
+    {/each}
+  </ul>
 </section>

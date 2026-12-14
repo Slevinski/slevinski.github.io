@@ -12,7 +12,9 @@ npm test
 
 The build reads the [archived platform manifest](https://github.com/sutton-signwriting/platform-record/blob/v1.0.0/platform-manifest.json) and six living guides from the same repository at `main`. Each guide under `/publications/` includes a local `source.md`. A missing guide, unexpected heading or absent body stops prerendering. Playwright serves the existing `build/` directory with Python’s static server. Rebuild before testing changes.
 
-The build also reads [Foundations](https://github.com/sutton-signwriting/foundations) at `main`. It matches the Series against the archived platform manifest, reads the artifact register in `publishing.md` for source paths and citation levels, and uses each `entry.json` for order, labels and primary document selection. The orientation uses the Series DOI. Each paper has its own DOI.
+The build reads all eight public Series from the repositories listed in the platform manifest, using their `main` branches. Each repository’s `series.json` and `publishing.md` must match the release. The build uses the artifact register for paths and citation levels, then each `entry.json` for reading order, titles and primary document selection. Several entries can share the Series DOI. A standalone artifact has its own DOI.
+
+To check the readers after a build, run `npx playwright test series.spec.ts foundations.spec.ts coverage.spec.ts artifact.spec.ts`. The ordered entries, excerpts and DOIs in `tests/primaries.json` come from the public sources. Review changes to those expectations alongside the Legacy Link inventory.
 
 Run `npm run dev` for local editing. The first heading and opening paragraph of each file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text.
 
@@ -30,7 +32,7 @@ Run `REQUIRE_COMPLETE=true npm test` to reproduce the publish gate. Publishing r
 
 ### Reviewing the fixture
 
-`tests/citations.jsonl` has one concrete URL per line. It is independent of the redirect implementation. `tests/retired.json` lists excluded routes and their descendants. Normal builds and tests need neither the old checkout nor a fresh download of all Series.
+`tests/citations.jsonl` has one concrete URL per line. It is independent of the redirect implementation. `tests/retired.json` lists excluded routes and their descendants. Normal builds fetch public files directly. Only a fixture audit needs the old checkout and both source snapshots.
 
 The baseline combines the old router, Shell, panels, curated site.ts and generated site-index.json (old site revision c848bd3), with the [platform record](https://github.com/sutton-signwriting/platform-record) and all eight repositories in its manifest at main and v1.0.0. The released Formal SignWriting entry uses `encoding-authority-and-stability` where main uses `encoding-stewardship-and-stability`. Both retain their presentations. No retained entry in these snapshots supplies a graph or links array. The two Wikimedia companions occur only in the old index and source. Boundary Actions occurs only in curated copy. All three still need destinations. The parameter cases exercise the handlers and the Wikidata P14164 formatter with concrete input.
 

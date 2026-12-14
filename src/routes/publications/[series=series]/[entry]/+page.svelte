@@ -10,9 +10,10 @@
 
 <nav aria-label="Publication">
   <a href="/publications/">Publications</a> ·
-  <a href="/publications/foundations/">{data.title}</a>
+  <a href="/publications/{data.slug}/">{data.title}</a>
 </nav>
 <p class="label">{entry.label} · Steve Slevinski</p>
+{#if data.overview}<h1>{entry.title}</h1>{/if}
 <article class="guide">
   {@html data.html}
 </article>

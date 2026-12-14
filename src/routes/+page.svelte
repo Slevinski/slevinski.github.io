@@ -9,7 +9,7 @@
 
 <svelte:head>
   <script src="/legacy-links.js"
-    data-foundations={data.foundations.join(' ')}
+    data-series={JSON.stringify(data.series)}
     data-guides={guides.map(guide => guide.slug).join(' ')}></script>
 </svelte:head>
 

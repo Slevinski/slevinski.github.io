@@ -1,19 +1,29 @@
 const publicationPages = new Set(['licensing', ...document.currentScript.dataset.guides.split(' ')]);
 
-const foundations = new Set(document.currentScript.dataset.foundations.split(' '));
+const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
+  .map(([slug, ...entries]) => [slug, new Set(entries)]));
 
 function followLegacyLink() {
   if (location.hash === '#section/publications') {
     location.replace('/publications/');
-  } else if (location.hash === '#series/foundations') {
-    location.replace('/publications/foundations/');
+  } else if (location.hash === '#series') {
+    location.replace('/publications/#series');
   } else if (location.hash.startsWith('#series/')) {
-    const [, series, entry, view = 'primary', slide] = location.hash.split('/');
-    const science = series === 'the-science-of-sutton-signwriting' &&
-      ['language-without-sound', 'the-shape-of-writing'].includes(entry);
-    if ((series === 'foundations' || science) && foundations.has(entry) && slide === undefined &&
-        ['primary', 'orientation', 'essay', 'handout'].includes(view)) {
-      location.replace('/publications/foundations/' + entry + '/');
+    let [, series, entry, view = 'primary', slide] = location.hash.split('/');
+    if (series === 'the-science-of-sutton-signwriting' &&
+        ['language-without-sound', 'the-shape-of-writing'].includes(entry)) {
+      series = 'foundations';
+    }
+    if (series === 'formal-signwriting' && entry === 'encoding-authority-and-stability') {
+      entry = 'encoding-stewardship-and-stability';
+    }
+    const entries = seriesEntries.get(series);
+    if (!entries || slide !== undefined) return;
+    if (entry === undefined) {
+      location.replace('/publications/' + series + '/');
+    } else if (entries.has(entry) && (view === 'primary' ||
+        (series === 'foundations' && ['orientation', 'essay', 'handout'].includes(view)))) {
+      location.replace('/publications/' + series + '/' + entry + '/');
     }
   } else if (location.hash.startsWith('#page/') && publicationPages.has(location.hash.slice(6))) {
     location.replace('/publications/' + location.hash.slice(6) + '/');

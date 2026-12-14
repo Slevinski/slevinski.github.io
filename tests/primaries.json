@@ -1,0 +1,75 @@
+{
+  "foundations": [
+    ["start-here", "There are three entries in this public Sutton SignWriting", "10.5281/zenodo.20041560"],
+    ["language-without-sound", "literacy input: often print in the surrounding spoken", "10.5281/zenodo.20213918"],
+    ["the-shape-of-writing", "This is why the alphabet belongs inside the argument about", "10.5281/zenodo.20214678"]
+  ],
+  "evidence-and-adoption": [
+    ["overview", "Together, they show that Sutton SignWriting is real in", "10.5281/zenodo.20042446"],
+    ["brazil-as-the-empirical-center-of-signwriting", "Brazil matters scientifically because it provides what many", "10.5281/zenodo.20042446"],
+    ["south-korea-as-a-current-institutional-case-study", "The public materials also describe search by Korean and", "10.5281/zenodo.20042446"],
+    ["evidence-boundaries-and-adoption-limits", "It is not the same as proving broad classroom adoption,", "10.5281/zenodo.20042446"],
+    ["what-the-current-evidence-base-shows", "The current record supports real use, real institutional", "10.5281/zenodo.20271111"]
+  ],
+  "signed-language-writing-critical-review": [
+    ["overview", "the layer-based paper demonstrates the method across a", "10.5281/zenodo.20042604"],
+    ["full-path-critique-framework-for-signed-language-writing-and-text-infrastructure", "A review must therefore ask whether a source preserves", "10.5281/zenodo.20262299"],
+    ["sutton-signwriting-and-formal-signwriting-through-the-framework", "Formal SignWriting provides the technical layer needed to", "10.5281/zenodo.20262996"],
+    ["a-layer-based-evaluation-of-signed-language-writing-systems", "The declared dependencies are therefore uneven. Grushkin", "10.5281/zenodo.20263038"],
+    ["official-unicode-signwriting-the-character-problem-and-the-written-sign-problem", "stable writer-selected symbol identity across the full", "10.5281/zenodo.20042604"],
+    ["grushkin-2017-writing-signed-languages-what-for-what-form", "what kind of signed writing best supports transfer into", "10.5281/zenodo.20042604"],
+    ["filhol-2020-a-human-editable-sign-language-representation", "The paper presents as open problems several issues that", "10.5281/zenodo.20042604"],
+    ["thiessen-2011-a-grammar-of-signwriting", "That is why the thesis feels one level too low even when", "10.5281/zenodo.20042604"],
+    ["martin-2000-from-notation-to-writing", "It means the empirical standard needs to be higher than", "10.5281/zenodo.20042604"],
+    ["meletis-and-durscheid-2022-writing-systems-and-their-use", "This distinction is decisive. For SignWriting, spatial", "10.5281/zenodo.20263061"],
+    ["from-critique-to-construction-priorities-for-signed-language-writing-infrastructure", "The field should not confuse the existence of tools with", "10.5281/zenodo.20263181"]
+  ],
+  "writing-and-representation": [
+    ["overview", "argues that SignWriting needs both a representational", "10.5281/zenodo.20070484"],
+    ["plane-based-writing-and-script-typology", "SignWriting looks visually motivated. It uses symbols for", "10.5281/zenodo.20271309"],
+    ["perspective-and-authored-space", "This should not be overstated as a neuroscientific claim", "10.5281/zenodo.20070484"],
+    ["iconicity-convention-and-legibility", "Readers of musical notation do not merely see dots and", "10.5281/zenodo.20070484"],
+    ["handwriting-and-spatial-script-practice", "The same script behaves differently on different surfaces", "10.5281/zenodo.20070484"],
+    ["human-writing-and-machine-encoding", "Typography and styling can change visual presentation", "10.5281/zenodo.20271306"],
+    ["kinematography-and-the-limits-of-writing-system-typology", "Without authored space, it could sound like a list of body", "10.5281/zenodo.20271298"],
+    ["other-sign-language-scripts-and-their-conceptions", "It is best understood as part of a linguistic notation", "10.5281/zenodo.20070484"]
+  ],
+  "formal-signwriting": [
+    ["overview", "The most important bridge from the public writing argument", "10.5281/zenodo.20074767"],
+    ["formal-signwriting", "it can also carry linguistic analysis written according", "10.5281/zenodo.20272661"],
+    ["fsw-and-swu", "FSW makes the model workable within an ASCII-oriented", "10.5281/zenodo.20272667"],
+    ["the-shape-of-a-sign", "That is how visible arrangement becomes text software can", "10.5281/zenodo.20272678"],
+    ["grammar-of-formal-signwriting", "It simply lacks a temporal prefix, which means", "10.5281/zenodo.20272691"],
+    ["searching-signed-text", "These examples make the query layer concrete. Search is not", "10.5281/zenodo.20272703"],
+    ["sign-text-layout", "The lane is therefore a layout property of the passage, not", "10.5281/zenodo.20074767"],
+    ["rendering-formal-signwriting", "That keeps visible graphics and encoded text together in", "10.5281/zenodo.20074767"],
+    ["styling-signs", "This is a compact renderer-facing language rather than", "10.5281/zenodo.20074767"],
+    ["formal-signwriting-in-practice", "Formal SignWriting is especially valuable because it can", "10.5281/zenodo.20074767"],
+    ["encoding-stewardship-and-stability", "Future work does not require redesigning the supported", "10.5281/zenodo.20074767"]
+  ],
+  "language-and-literacy-research": [
+    ["overview", "ethics and governance language for work involving Deaf", "10.5281/zenodo.20074878"],
+    ["the-four-language-pathways", "Literacy output pathways allow the learner to author", "10.5281/zenodo.20275441"],
+    ["reading-signed-text", "It is a first operational map for turning the reading", "10.5281/zenodo.20074878"],
+    ["research-program-for-literacy-without-sound", "This would give later literacy, search, NLP, and corpus", "10.5281/zenodo.20074878"]
+  ],
+  "infrastructure-and-program": [
+    ["overview", "gives the shortest stewardship case for administrators,", "10.5281/zenodo.20075076"],
+    ["executive-brief", "integration with machine learning and computational", "10.5281/zenodo.20275446"],
+    ["infrastructure-and-stewardship", "This is a mature technical foundation, not a prototype", "10.5281/zenodo.20275630"],
+    ["international-shared-support", "Stronger institutional and partner stewardship can make", "10.5281/zenodo.20075076"],
+    ["country-ambassadors", "disclosure of conflicts of interest or paid roles that", "10.5281/zenodo.20075076"],
+    ["host-structure-and-stewardship-requirements", "The second-step problem is turning continuity into a", "10.5281/zenodo.20075076"],
+    ["infrastructure-core-and-philanthropy", "Philanthropy can support the continuity layer that grants", "10.5281/zenodo.20075076"],
+    ["relevant-precedents-for-signwriting-infrastructure", "These examples are not perfect structural matches, but they", "10.5281/zenodo.20075076"],
+    ["signwriting-ai-and-layered-stewardship", "A written sign can index a video example without absorbing", "10.5281/zenodo.20075076"]
+  ],
+  "unicode-and-signwriting": [
+    ["overview", "That reflects the fact that official Unicode SignWriting", "10.5281/zenodo.20075119"],
+    ["unicode-overview", "search, replacement, counting, sorting, rendering, and", "10.5281/zenodo.20075119"],
+    ["developer-notes", "They also do not settle which production-level facial forms", "10.5281/zenodo.20075119"],
+    ["chronology-and-record", "2015 is the turning point that created much of the later", "10.5281/zenodo.20075119"],
+    ["wikimedia-brief", "Because Wikimedia properties, services, gadgets, and Cloud", "10.5281/zenodo.20075119"],
+    ["facial-orthography-boundary", "Changing mark order may affect rendering, and Unicode can", "10.5281/zenodo.20548442"]
+  ]
+}
