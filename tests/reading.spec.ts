@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import links from './legacy-links.json' with { type: 'json' };
 
 test.use({ javaScriptEnabled: false });
@@ -13,13 +13,18 @@ test('the last main navigation link opens Support from Publications', async ({ p
   await expect(page).toHaveURL('/support/');
 });
 
+async function openHome(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto('/');
+}
+
 for (const width of [360, 1280]) {
   test(`home pairs the two written signs with their captions without scripts at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await openHome(page, width);
     const figures = page.getByRole('figure');
-    await expect(figures.locator('figcaption')).toHaveText(['SIGN', 'WRITING']);
-    for (const caption of ['SIGN', 'WRITING']) {
+    const captions = ['SIGN', 'WRITING'];
+    await expect(figures.locator('figcaption')).toHaveText(captions);
+    for (const caption of captions) {
       const sign = figures.filter({ hasText: caption }).locator('svg');
       await expect(sign).toBeInViewport({ ratio: 1 });
       const bounds = await sign.evaluate((svg: SVGSVGElement) => {
@@ -34,8 +39,7 @@ for (const width of [360, 1280]) {
   });
 
   test(`home introduces Steve and offers both starting links without scripts at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await openHome(page, width);
     const main = page.getByRole('main');
     const portrait = main.getByRole('img', { name: /Steve Slevinski/ });
     await expect(portrait).toBeInViewport({ ratio: 1 });
@@ -50,8 +54,7 @@ for (const width of [360, 1280]) {
   });
 
   test(`the home invitation leads to Support and Steve’s Patreon without scripts at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await openHome(page, width);
     const main = page.getByRole('main');
     await expect(main).toContainText('Patreon');
     await main.getByRole('link', { name: /support/i }).click();
@@ -71,8 +74,7 @@ for (const width of [360, 1280]) {
   });
 
   test(`the home teaser and first navigation link open My Story without scripts at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await openHome(page, width);
     const main = page.getByRole('main');
     await expect(main).toContainText('my son');
     await main.getByRole('link', { name: /my story/i }).click();
@@ -91,8 +93,7 @@ for (const width of [360, 1280]) {
   });
 
   test(`reading and navigation without scripts at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await openHome(page, width);
     const previews = new Set();
     const titles = new Set();
 
