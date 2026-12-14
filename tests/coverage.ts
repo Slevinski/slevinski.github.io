@@ -13,7 +13,7 @@ export function isRetired(hash: string) {
 const families = {
   seed: true, story: false, licensing: true, platform: true, topic: false, reader: true,
   collection: true, landing: true, entry: true, primary: true, companion: true,
-  presentation: true, graph: true, links: true, alphabet: false, analyzer: false, search: false
+  presentation: true, graph: true, links: true, alphabet: false, analyzer: false, search: true
 };
 
 export const topicReadings: Record<string, string> = {
@@ -111,7 +111,7 @@ async function roundTrip(browser: Browser, page: Page, expected: Citation) {
       await control.blur();
     }
   }
-  const share = page.getByRole('link', { name: /share/i }).first();
+  const share = page.getByRole('link', { name: /\bshare\b/i }).first();
   const href = await share.isVisible() ? await share.getAttribute('href') : null;
   const url = new URL(href ?? page.url(), page.url());
   if (url.origin !== new URL(page.url()).origin) throw new Error(`Nonlocal share URL ${url}`);

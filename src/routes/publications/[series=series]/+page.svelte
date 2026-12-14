@@ -8,7 +8,7 @@
 <a href="/publications/">Publications</a>
 <ReadingPage markdown={`# ${data.title}\n\n${data.description}`} />
 
-<ol>
+<ol data-series={data.slug}>
   {#each data.entries as entry}
     <li>
       <a href="/publications/{data.slug}/{entry.slug}/">{entry.title}</a> · {entry.label}

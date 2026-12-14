@@ -6,6 +6,18 @@ const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
   .map(([slug, entries]) => [slug, new Map(entries)]));
 
 function followLegacyLink() {
+  if (/^#page\/site-index(?:\/|$)/.test(location.hash)) {
+    const params = new URLSearchParams();
+    for (const raw of location.hash.split('/').slice(2)) {
+      let part;
+      try { part = decodeURIComponent(raw); } catch { part = raw; }
+      if (part.startsWith('q:')) params.set('query', part.slice(2));
+      else if (part.startsWith('k:')) params.set('kind', part.slice(2));
+      else if (!params.has('query')) params.set('query', part);
+    }
+    location.replace('/search/' + (params.size ? '?' + params : ''));
+    return;
+  }
   if (sections[location.hash]) {
     location.replace(sections[location.hash]);
     return;

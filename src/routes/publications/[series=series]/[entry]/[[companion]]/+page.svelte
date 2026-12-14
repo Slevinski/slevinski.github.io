@@ -25,7 +25,7 @@
     · <a href={base + doc.slug + '/'} aria-current={companion === doc ? 'page' : undefined}>{doc.label}</a>
   {/each}
 </nav>
-<article class="guide">
+<article class="guide" id={companion ? "companion" : "primary"}>
   {@html document.html}
 </article>
 <section>

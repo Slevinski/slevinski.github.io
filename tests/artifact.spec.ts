@@ -14,6 +14,13 @@ test('static reading pages have previews, readable bodies and local targets', as
   const targets = [];
   const employment = /résumé|\b(?:capabilities and engagement|available for roles|available for hire|how i help research teams|dms[- ](?:plan|builder|review)|university-of-iowa|iowa collaboration|workflow implementation|repository delivery)\b/i;
 
+  const index = readFileSync('build/site-index.json', 'utf8');
+  expect(index).not.toMatch(employment);
+  for (const { route } of JSON.parse(index).records) {
+    expect(route).toMatch(/^\/(?!\/)/);
+    targets.push({ url: '/search/', href: route });
+  }
+
   for (const file of files) {
     expect.soft(file, file).not.toMatch(employment);
     expect.soft(file).not.toMatch(/(^|\/)resume[.\/-]/i);
