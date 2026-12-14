@@ -12,3 +12,7 @@
 - [ ] Render the two written Hero Signs with their respective SIGN and WRITING captions using the npm SignWriting rendering resources. Give Steve the signs, captions and introduction to review together.
 - [ ] Provide prominent working links to My Story and the Alphabet. Assemble the complete home page with the teaser, three or four featured Infrastructure items, Current Work, Publications introduction and Support invitation supplied by the preceding tickets. Review the whole page for repetition and reading order.
 - [ ] At narrow and wide widths, test the portrait, both signs with captions, both starting links and the name link home. Follow My Story, Alphabet, Infrastructure, Publications and Support in that navigation order and verify the shared footer. Check that the introduction and links are present in the initial HTML.
+
+## Build log
+
+- Run with `-p astra`: content and home design ticket, Steve asked for Codex astra on site copy (2026-12-13). Steve reviews the draft.
