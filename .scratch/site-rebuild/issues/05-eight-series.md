@@ -12,3 +12,7 @@
 - [ ] Give `#series` a usable collection destination. Each Series has its distinct landing, ordered entries and overview, start-here or first reading entry as appropriate. Keep a Series landing distinct from an entry with the same name.
 - [ ] Run every Series, entry and primary fixture row, including published slug variations. Assert the expected text, title, citation details, source links and local media on the built pages. Handle relative links and embedded Legacy Links from nested pages.
 - [ ] A clean build needs only public inputs. Demonstrate a named build failure for an unavailable required source, missing primary or duplicate identity. Check that no collection silently disappears.
+
+## Build log
+
+- Built by Codex `gpt-6.3-astra` (default profile), commits `d2e0698`, `a89aefd`, log `work/codex-05.log`. 33 tests pass; 133 legacy links pass, 861 outstanding.
