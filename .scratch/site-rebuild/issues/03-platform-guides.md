@@ -12,3 +12,7 @@
 - [ ] At build time bring in the six named guides from the public platform record. Verify `#page/ai-orientation`, `#page/how-to-read-the-platform`, `#page/layer-aware-evaluation`, `#page/technical-claim-routing`, `#page/claims-and-evidence-map` and `#page/the-inevitable-text` against their distinct headings and bodies.
 - [ ] Keep Markdown access, print readability and links back to Publications. Preserve `#page/licensing` with the relevant reuse information and no employment material.
 - [ ] Verify each direct page has complete HTML and preview metadata. A missing required guide fails the build with its identity.
+
+## Build log
+
+- Built by Codex `gpt-6.3-astra` (default profile), commits `ae37052`, `bd5ef34`, log `work/codex-03.log`. 17 tests pass.
