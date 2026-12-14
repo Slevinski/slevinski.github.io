@@ -11,3 +11,7 @@
 - [ ] Write a short home introduction linking to Publications and a concise introduction there to Steve’s papers, the platform record and the Series. Keep the public records and their own wording intact.
 - [ ] List the Written Language & Literacy 29.2 article as Forthcoming. Use only confirmed public bibliographic details. Leave the Author Version unlinked until Steve confirms the embargo has lifted. Publication alone does not enable the link.
 - [ ] Verify the home link and `#section/publications` show the same listing. Check the prerendered page, browser and entire build, including any discovery data, for an early Author Version link or copy. Leave any later release to a separate update.
+
+## Build log
+
+- Run with `-p astra`: content-writing ticket, Steve asked for Codex astra on site copy (2026-12-13). Steve reviews the draft.
