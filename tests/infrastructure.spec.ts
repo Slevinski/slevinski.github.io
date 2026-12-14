@@ -13,29 +13,35 @@ test('Infrastructure opens between Alphabet and Publications from a reading page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Infrastructure');
 });
 
-const projects = {
+type Project = {
+  name: string;
+  href: string;
+  role: 'created' | 'maintains' | 'developing';
+};
+
+const projects: Record<string, Project[]> = {
   'Writing and dictionary tools': [
-    ['SignPuddle', 'https://signbank.org/sp20/', 'maintains'],
-    ['SignMaker', 'https://www.sutton-signwriting.io/signmaker/', 'created'],
-    ['SignPuddle rewrite', 'https://github.com/sutton-signwriting/signpuddle', 'developing']
+    { name: 'SignPuddle', href: 'https://signbank.org/sp20/', role: 'maintains' },
+    { name: 'SignMaker', href: 'https://www.sutton-signwriting.io/signmaker/', role: 'created' },
+    { name: 'SignPuddle rewrite', href: 'https://github.com/sutton-signwriting/signpuddle', role: 'developing' }
   ],
   'Software foundations': [
-    ['Sutton SignWriting fonts', 'https://github.com/sutton-signwriting/font-ttf', 'created'],
-    ['Core for JavaScript', 'https://github.com/sutton-signwriting/core', 'created'],
-    ['Core for Python', 'https://github.com/sutton-signwriting/core-py', 'maintains'],
-    ['Web components', 'https://github.com/sutton-signwriting/sgnw-components', 'created'],
-    ['Font database', 'https://github.com/sutton-signwriting/font-db', 'created']
+    { name: 'Sutton SignWriting fonts', href: 'https://github.com/sutton-signwriting/font-ttf', role: 'created' },
+    { name: 'Core for JavaScript', href: 'https://github.com/sutton-signwriting/core', role: 'created' },
+    { name: 'Core for Python', href: 'https://github.com/sutton-signwriting/core-py', role: 'maintains' },
+    { name: 'Web components', href: 'https://github.com/sutton-signwriting/sgnw-components', role: 'created' },
+    { name: 'Font database', href: 'https://github.com/sutton-signwriting/font-db', role: 'created' }
   ],
   'Sites and preservation': [
-    ['SignWriting Library', 'https://www.signwriting.org/library/', 'maintains'],
-    ['Sutton SignWriting Office', 'https://office.signwriting.org/', 'maintains'],
-    ['SignPuddle dictionary export', 'https://signbank.org/sp20/export.php?ui=1&sgn=4', 'maintains']
+    { name: 'SignWriting Library', href: 'https://www.signwriting.org/library/', role: 'maintains' },
+    { name: 'Sutton SignWriting Office', href: 'https://office.signwriting.org/', role: 'maintains' },
+    { name: 'SignPuddle dictionary export', href: 'https://signbank.org/sp20/export.php?ui=1&sgn=4', role: 'maintains' }
   ],
   'Encoding and compatibility': [
-    ['Formal SignWriting Analyzer', '/analyzer/', 'created'],
-    ['International SignWriting Alphabet 2010', '/alphabet/', 'maintains'],
-    ['FSW and SWU', '/publications/formal-signwriting/fsw-and-swu/', 'created'],
-    ['Unicode 8 library', 'https://github.com/sutton-signwriting/unicode8', 'created']
+    { name: 'Formal SignWriting Analyzer', href: '/analyzer/', role: 'created' },
+    { name: 'International SignWriting Alphabet 2010', href: '/alphabet/', role: 'maintains' },
+    { name: 'FSW and SWU', href: '/publications/formal-signwriting/fsw-and-swu/', role: 'created' },
+    { name: 'Unicode 8 library', href: 'https://github.com/sutton-signwriting/unicode8', role: 'created' }
   ]
 };
 
@@ -47,7 +53,7 @@ test('readers can choose by purpose and see Steve’s role beside each project',
     await expect(heading).toBeVisible();
     const rows = heading.locator('+ ul').getByRole('listitem');
     await expect(rows).toHaveCount(items.length);
-    for (const [name, href, role] of items) {
+    for (const { name, href, role } of items) {
       const link = page.getByRole('link', { name, exact: true });
       const item = rows.filter({ has: link });
       await expect(item.getByRole('link')).toHaveAttribute('href', href);
@@ -63,9 +69,8 @@ for (const width of [360, 1280]) {
     await page.goto('/');
     const featured = page.getByRole('region', { name: 'Infrastructure' });
     const rows = featured.getByRole('listitem');
-    await expect(rows.getByRole('link')).toHaveText([
-      'SignPuddle', 'Sutton SignWriting fonts', 'SignWriting Library', 'Formal SignWriting Analyzer'
-    ]);
+    const names = Object.values(projects).map(([first]) => first.name);
+    await expect(rows.getByRole('link')).toHaveText(names);
     const items = await rows.allInnerTexts();
     const links = await rows.getByRole('link').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
