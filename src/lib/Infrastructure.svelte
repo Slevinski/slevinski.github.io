@@ -39,6 +39,15 @@
     margin-top: 1rem;
   }
 
+  @media (min-width: 48rem) {
+    section :global(ul) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 3rem;
+      margin-top: 0;
+    }
+  }
+
   .infrastructure :global(li a) {
     font-weight: 600;
   }

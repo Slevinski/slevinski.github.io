@@ -1,3 +1,4 @@
+import { heroSigns } from '../lib/server/hero-signs';
 import { topics } from '../lib/server/topics';
 import { paths } from '../lib/server/reader-paths';
 import { collection, entryAliases } from '../lib/server/series';
@@ -5,6 +6,7 @@ import { collection, entryAliases } from '../lib/server/series';
 export async function load() {
   const series = await collection();
   return {
+    heroSigns,
     entryAliases,
     legacyDestinations: Object.fromEntries([
       ['#page/about', '/my-story/'],
