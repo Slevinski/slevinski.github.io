@@ -24,7 +24,9 @@ Run `node tests/build-check/series.mjs` to exercise five isolated builds with co
 
 Each presentation is static HTML at `/publications/<series>/<entry>/presentation/<n>/`. Slide 0 uses the entry synopsis or summary and the cover image or first slide image when supplied. Body slides follow the order in `entry.json`. The build renders Mermaid flowcharts as inline SVG. The browser checks the active step, position, title and opening words of the visible summary against the citation inventory and `tests/slides.json`. The excerpts are the first nine words of each synopsis or slide summary from the reviewed main snapshots, grouped by entry title.
 
-Run `npm run dev` for local editing. The first heading and opening paragraph of each top-level file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text. Preserve the Markdown formatting in archived companions. Their previews use the opening paragraph with emphasis and code markers removed.
+Run `npm run dev` for local editing. The first heading and opening paragraph of each reading page in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text. Preserve the Markdown formatting in archived companions. Their previews use the opening paragraph with emphasis and code markers removed.
+
+Edit the four lists in `src/content/infrastructure.md`. Home features the first item in each list, including its role and description. For a meaningful Current Work update, edit `src/content/current-work.md` once. Put the update date (`YYYY-MM-DD`) on the first line, leave a blank line and write the note. Both pages use that date on every build. Run `npm run build` and `npx playwright test infrastructure.spec.ts` to check both pages without JavaScript.
 
 Pull requests and pushes to main run checks. Deployment requires a manual run on main with **Publish the tested build to GitHub Pages** selected. At launch, configure GitHub Pages to use GitHub Actions and set the custom domain to steveslevinski.me. The workflow deploys the same directory that passed the browser tests.
 

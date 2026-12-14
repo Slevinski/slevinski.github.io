@@ -13,8 +13,8 @@ test('the public index covers the reading pages and each published document once
   const routes = new Map(records.map(record => [record.route, record]));
   expect(routes.size).toBe(records.length);
   expect(counts).toEqual({
-    section: 7, page: 19, series: 8, entry: 57, 'primary-document': 57,
-    'companion-document': 27, total: 175
+    section: 7, page: 20, series: 8, entry: 57, 'primary-document': 57,
+    'companion-document': 27, total: 176
   });
   expect(records).toHaveLength(counts.total);
   for (const [kind, total] of Object.entries(counts)) {
@@ -22,6 +22,7 @@ test('the public index covers the reading pages and each published document once
   }
   expect(routes.get('/')?.kind).toBe('page');
   expect(routes.get('/my-story/')).toMatchObject({ kind: 'page', title: 'My Story' });
+  expect(routes.get('/infrastructure/')).toMatchObject({ kind: 'page', title: 'Infrastructure' });
   expect(routes.get('/publications/')?.kind).toBe('section');
   for (const slug of Object.keys(topicReadings)) {
     expect(routes.get('/publications/topics/' + slug + '/')?.kind, slug).toBe('section');

@@ -9,6 +9,7 @@
   <nav aria-label="Main">
     <a href="/my-story/">My Story</a>
     <a href="/alphabet/">Alphabet</a>
+    <a href="/infrastructure/">Infrastructure</a>
     <a href="/publications/">Publications</a>
   </nav>
 </header>

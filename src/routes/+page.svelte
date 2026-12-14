@@ -1,5 +1,6 @@
 <script lang="ts">
   import { guides } from '../lib/guides';
+  import Infrastructure from '../lib/Infrastructure.svelte';
   import ReadingPage from '../lib/ReadingPage.svelte';
   import markdown from '../content/home.md?raw';
   import type { PageProps } from './$types';
@@ -16,3 +17,4 @@
 </svelte:head>
 
 <ReadingPage {markdown} titleSuffix="Sutton SignWriting" />
+<Infrastructure featured />
