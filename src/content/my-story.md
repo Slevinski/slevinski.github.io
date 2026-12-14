@@ -34,5 +34,5 @@ And if all you remember is the handshape, you can search a dictionary for signs 
 - **2003** I found SignWriting online.
 - **2004** I began working with Valerie Sutton on SignWriting software.
 - **2010** Valerie and I released the International SignWriting Alphabet 2010.
-- **2012** I released Formal SignWriting in ASCII (FSW).
-- **2017** I released SignWriting in Unicode (SWU), another way to encode the same text.
+- **2012** I released the specification for Formal SignWriting in ASCII (FSW).
+- **2017** I released the specification for SignWriting in Unicode (SWU), another way to encode the same text.

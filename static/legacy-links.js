@@ -1,4 +1,4 @@
-const sections = JSON.parse(document.currentScript.dataset.sections);
+const legacyDestinations = JSON.parse(document.currentScript.dataset.legacyDestinations);
 const entryAliases = JSON.parse(document.currentScript.dataset.aliases);
 const publicationPages = new Set(['licensing', ...document.currentScript.dataset.guides.split(' ')]);
 
@@ -35,8 +35,8 @@ function followLegacyLink() {
     location.replace('/search/' + (params.size ? '?' + params : ''));
     return;
   }
-  if (sections[location.hash]) {
-    location.replace(sections[location.hash]);
+  if (legacyDestinations[location.hash]) {
+    location.replace(legacyDestinations[location.hash]);
     return;
   }
   if (location.hash === '#section/publications') {
