@@ -11,7 +11,7 @@ export function isRetired(hash: string) {
 
 // A completed slice must never fall back to the unchanged home page.
 const families = {
-  seed: true, story: false, licensing: true, platform: true, topic: false, reader: true,
+  seed: true, story: true, licensing: true, platform: true, topic: false, reader: true,
   collection: true, landing: true, entry: true, primary: true, companion: true,
   presentation: true, graph: true, links: true, alphabet: true, analyzer: true, search: true
 };

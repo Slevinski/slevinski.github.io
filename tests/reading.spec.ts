@@ -4,6 +4,26 @@ import links from './legacy-links.json' with { type: 'json' };
 test.use({ javaScriptEnabled: false });
 
 for (const width of [360, 1280]) {
+  test(`the home teaser and first navigation link open My Story without scripts at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const main = page.getByRole('main');
+    await expect(main).toContainText('my son');
+    await main.getByRole('link', { name: /my story/i }).click();
+    await expect(page).toHaveURL('/my-story/');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('My Story');
+    await expect(main).toContainText(/1998.*Baby Signs.*Valerie Sutton.*SignPuddle/s);
+    await expect(main.getByRole('heading', { name: 'Timeline' })).toBeVisible();
+    await expect(main.getByRole('list')).toContainText(/1998.*2004/s);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    await page.goto('/publications/');
+    const first = page.getByRole('navigation', { name: 'Main' }).getByRole('link').first();
+    await expect(first).toHaveText('My Story');
+    await first.click();
+    await expect(page).toHaveURL('/my-story/');
+  });
+
   test(`reading and navigation without scripts at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');

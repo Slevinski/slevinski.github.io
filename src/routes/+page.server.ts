@@ -7,6 +7,7 @@ export async function load() {
   return {
     entryAliases,
     sections: Object.fromEntries([
+      ['#page/about', '/my-story/'],
       ...paths.map(({ slug }) => [`#section/publications/reader-paths/${slug}`, `/publications/reader-paths/${slug}/`]),
       ...topics.map(({ slug }) => [`#section/${slug}`, `/publications/topics/${slug}/`])
     ]),
