@@ -1,5 +1,6 @@
+import { primaryDocument } from '../../../../lib/server/primary';
 import { error } from '@sveltejs/kit';
-import { loadSeries, primaryDocument } from '../../../../lib/server/series';
+import { loadSeries } from '../../../../lib/server/series';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

@@ -20,6 +20,6 @@
 <section>
   <h2>Citation</h2>
   <p>{entry.designation} · {data.version} · {data.license}</p>
-  <p>{entry.level} <a href={entry.identifier}>{entry.identifier.replace('https://doi.org/', '')}</a></p>
+  <p>{entry.level} <a href="https://doi.org/{entry.doi}">{entry.doi}</a></p>
   <a href={entry.source}>GitHub source</a>
 </section>

@@ -1,3 +1,4 @@
+const entryAliases = JSON.parse(document.currentScript.dataset.aliases);
 const publicationPages = new Set(['licensing', ...document.currentScript.dataset.guides.split(' ')]);
 
 const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
@@ -14,11 +15,9 @@ function followLegacyLink() {
         ['language-without-sound', 'the-shape-of-writing'].includes(entry)) {
       series = 'foundations';
     }
-    if (series === 'formal-signwriting' && entry === 'encoding-authority-and-stability') {
-      entry = 'encoding-stewardship-and-stability';
-    }
     const entries = seriesEntries.get(series);
     if (!entries || slide !== undefined) return;
+    entry = entryAliases[series]?.[entry] ?? entry;
     if (entry === undefined) {
       location.replace('/publications/' + series + '/');
     } else if (entries.has(entry) && (view === 'primary' ||

@@ -10,6 +10,7 @@
 <svelte:head>
   <script src="/legacy-links.js"
     data-series={JSON.stringify(data.series)}
+    data-aliases={JSON.stringify(data.entryAliases)}
     data-guides={guides.map(guide => guide.slug).join(' ')}></script>
 </svelte:head>
 

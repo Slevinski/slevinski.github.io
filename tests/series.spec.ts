@@ -24,6 +24,17 @@ test('the released encoding slug opens the current paper, distinct from the Form
   await expect(page.locator('article h1')).toHaveText('Formal SignWriting');
 });
 
+const introductions = {
+  foundations: 'The conceptual foundation for Sutton SignWriting',
+  'evidence-and-adoption': 'The empirical evidence and adoption series',
+  'formal-signwriting': 'The technical text-model series',
+  'infrastructure-and-program': 'The stewardship and program-design series',
+  'language-and-literacy-research': 'The language and literacy research-program series',
+  'signed-language-writing-critical-review': 'The critical-method and review series',
+  'unicode-and-signwriting': 'The standards and compatibility series',
+  'writing-and-representation': 'The writing-system theory series'
+};
+
 test.describe('static Series readers', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -34,6 +45,10 @@ test.describe('static Series readers', () => {
       const landing = citations.find(row => row.family === 'landing' && row.series === slug)!;
       await page.goto(path);
       await expect(page).toHaveTitle(landing.heading + ' · Steve Slevinski');
+      await expect(page.locator('main')).toContainText(introductions[slug as keyof typeof introductions]);
+      await expect(page.locator('main')).toContainText('v1.0.0 · CC BY 4.0');
+      await expect(page.getByRole('link', { name: landing.doi! }))
+        .toHaveAttribute('href', 'https://doi.org/' + landing.doi);
       await expect(page.getByRole('link', { name: 'Series source' })).toHaveAttribute('href', source);
       expect(await page.locator('ol a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
         .toEqual(entries.map(([entry]) => path + entry + '/'));

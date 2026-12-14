@@ -1,4 +1,3 @@
-import { marked } from 'marked';
 import { seriesSlugs } from '../../params';
 import { platformRecord } from './platform';
 import { publicSource } from './public-source';
@@ -12,12 +11,12 @@ type Release = {
   doi: string;
 };
 
-function raw(slug: string) {
-  return `https://raw.githubusercontent.com/sutton-signwriting/${slug}/main/`;
+export function raw(slug: string, ref = 'main') {
+  return `https://raw.githubusercontent.com/sutton-signwriting/${slug}/${ref}/`;
 }
 
-async function fetchSource(slug: string, path: string) {
-  const url = raw(slug) + path;
+export async function fetchSource(slug: string, path: string, ref = 'main') {
+  const url = raw(slug, ref) + path;
   try {
     return await publicSource(url);
   } catch (cause) {
@@ -39,26 +38,52 @@ async function fetchCollection() {
     if (matches.length !== 1) throw new Error(`Expected one platform release for ${slug}, found ${matches.length}`);
   }
   const identifiers = new Set<string>();
-  function register(doi: string, work: string) {
+  function registerDoi(doi: string, work: string) {
     if (identifiers.has(doi)) throw new Error(`Duplicate DOI ${doi} for ${work}`);
     identifiers.add(doi);
   }
   const series = await Promise.all(releases.filter(row => seriesSlugs.includes(row.slug)).map(fetchSeries));
   for (const item of series) {
-    register(item.doi, item.slug);
+    registerDoi(item.doi, item.slug);
     for (const entry of item.entries) {
-      if (entry.level === 'Artifact DOI') register(entry.identifier.slice('https://doi.org/'.length), entry.source);
+      if (entry.level === 'Artifact DOI') registerDoi(entry.doi, entry.source);
     }
   }
   return series;
 }
 
+export const entryAliases: Record<string, Record<string, string>> = {
+  'formal-signwriting': { 'encoding-authority-and-stability': 'encoding-stewardship-and-stability' }
+};
+
+type Artifact = { designation: string; level: 'Series DOI' | 'Artifact DOI'; doi: string };
+
+function register(slug: string, publishing: string) {
+  // The register includes companions and sometimes abbreviates titles. Match by file.
+  const artifacts = new Map<string, Artifact>();
+  const folders = new Set<string>();
+  for (const row of publishing.split('\n').filter(line => line.startsWith('| `'))) {
+    const [, , designation, path, , level, identifier] = row.split('|').map(cell => cell.replaceAll('`', '').trim());
+    if (!/^entries\/[a-z0-9-]+\/[\w.-]+$/.test(path)) throw new Error(`Invalid ${slug} artifact: ${row}`);
+    if (artifacts.has(path)) throw new Error(`Duplicate ${slug} artifact ${path}`);
+    const doi = identifier?.match(/^https:\/\/doi\.org\/(10\.\d+\/\S+)$/)?.[1];
+    if (!doi || (level !== 'Series DOI' && level !== 'Artifact DOI')) {
+      throw new Error(`Invalid citation for ${slug}/${path}`);
+    }
+    artifacts.set(path, { designation, level, doi });
+    folders.add(path.split('/')[1]);
+  }
+  if (!folders.size) throw new Error(`Empty artifact register for ${slug}`);
+  return { artifacts, folders };
+}
+
 async function fetchSeries(release: Release) {
   const { slug, title, version, license, doi } = release;
   const source = `https://github.com/sutton-signwriting/${slug}`;
-  const [metadata, publishing] = await Promise.all([
+  const [metadata, publishing, published] = await Promise.all([
     fetchSource(slug, 'series.json').then(response => response.json()),
-    fetchSource(slug, 'publishing.md').then(response => response.text())
+    fetchSource(slug, 'publishing.md').then(response => response.text()),
+    fetchSource(slug, 'publishing.md', version).then(response => response.text())
   ]);
   if (metadata.slug !== slug || release.repository_url !== source || metadata.title !== title ||
       !metadata.description || !license || !doi || !version ||
@@ -68,15 +93,11 @@ async function fetchSeries(release: Release) {
     throw new Error(`${slug} does not match the platform release`);
   }
 
-  // The register includes companions and sometimes abbreviates titles. Match by file.
-  const artifacts = new Map<string, { designation: string; level: string; identifier: string }>();
-  const folders = new Set<string>();
-  for (const row of publishing.split('\n').filter(line => line.startsWith('| `'))) {
-    const [, , designation, path, , level, identifier] = row.split('|').map(cell => cell.replaceAll('`', '').trim());
-    if (!/^entries\/[a-z0-9-]+\/[\w.-]+$/.test(path)) throw new Error(`Invalid ${slug} artifact: ${row}`);
-    if (artifacts.has(path)) throw new Error(`Duplicate ${slug} artifact ${path}`);
-    artifacts.set(path, { designation, level, identifier });
-    folders.add(path.split('/')[1]);
+  const { artifacts, folders } = register(slug, publishing);
+  const released = register(slug, published);
+  for (const folder of released.folders) {
+    const current = entryAliases[slug]?.[folder] ?? folder;
+    if (!folders.has(current)) throw new Error(`Missing primary for ${slug}/${current} from ${version}`);
   }
 
   const entries = await Promise.all([...folders].map(async folder => {
@@ -86,21 +107,19 @@ async function fetchSeries(release: Release) {
     const path = `entries/${folder}/${file}`;
     const artifact = artifacts.get(path);
     if (!artifact) throw new Error(`Missing primary for ${slug}/${folder} in publishing.md: ${file}`);
-    const { designation, level, identifier } = artifact;
     if (entry.slug !== folder || !entry.title || !entry.summary || !Number.isInteger(entry.number) ||
-        !identifier.startsWith('https://doi.org/10.') ||
-        level !== (identifier === 'https://doi.org/' + doi ? 'Series DOI' : 'Artifact DOI')) {
+        artifact.level !== (artifact.doi === doi ? 'Series DOI' : 'Artifact DOI')) {
       throw new Error(`Invalid ${slug} primary artifact ${path}`);
     }
     return {
-      slug: folder, title: entry.title as string, path, designation, level, identifier,
-      number: entry.number as number, label: (primary?.public_label ?? designation) as string,
+      slug: folder, title: entry.title as string, path, ...artifact,
+      number: entry.number as number, label: (primary?.public_label ?? artifact.designation) as string,
       summary: entry.summary as string, source: `${source}/blob/main/${path}`
     };
   }));
   entries.sort((a, b) => a.number - b.number);
-  if (!entries.length || new Set(entries.map(entry => entry.number)).size !== entries.length) {
-    throw new Error(`Missing entries or duplicate entry number in ${slug}`);
+  if (new Set(entries.map(entry => entry.number)).size !== entries.length) {
+    throw new Error(`Duplicate entry number in ${slug}`);
   }
   return { slug, source, title, description: metadata.description as string, version, license, doi, entries };
 }
@@ -109,44 +128,4 @@ export async function loadSeries(slug: string) {
   const series = (await collection()).find(item => item.slug === slug);
   if (!series) throw new Error(`Missing Series ${slug}`);
   return series;
-}
-
-type Series = Awaited<ReturnType<typeof loadSeries>>;
-
-export async function primaryDocument(series: Series, entry: Series['entries'][number]) {
-  const { path } = entry;
-  const markdown = await (await fetchSource(series.slug, path)).text();
-  const [heading, ...body] = markdown.trim().split(/\r?\n/);
-  const overview = entry.slug === 'overview' && heading === '# ' + series.title;
-  if ((!overview && heading !== '# ' + entry.title) || !body.join('').trim()) {
-    throw new Error(`Unexpected title or missing body in ${series.slug} ${path}`);
-  }
-
-  const root = raw(series.slug);
-  const html = await marked.parse(overview ? '#' + markdown.trim() : markdown, {
-    async: true,
-    async walkTokens(token) {
-      if (token.type !== 'image' && token.type !== 'link') return;
-      const href = token.href;
-      if (/^(?:https?:\/\/steveslevinski\.me)?\/?#(?:home|series|section|page)(?:\/|$)/.test(href)) {
-        token.href = '/' + href.slice(href.indexOf('#'));
-        return;
-      }
-      if (/^(?:[a-z]+:|\/|#)/i.test(href)) return;
-      const url = new URL(href, root + path);
-      if (!url.href.startsWith(root)) throw new Error(`Invalid reference in ${series.slug}/${path}: ${href}`);
-      const target = url.href.slice(root.length).split(/[?#]/)[0];
-      if (token.type === 'image') {
-        const response = await fetchSource(series.slug, target);
-        const type = response.headers.get('content-type');
-        if (!type?.startsWith('image/')) throw new Error(`Invalid image ${series.slug}/${target}`);
-        token.href = `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
-      } else {
-        const linked = series.entries.find(item => item.path === target);
-        token.href = (linked ? `/publications/${series.slug}/${linked.slug}/` : `${series.source}/blob/main/${target}`)
-          + url.search + url.hash;
-      }
-    }
-  });
-  return { overview, html };
 }

@@ -12,9 +12,11 @@ npm test
 
 The build reads the [archived platform manifest](https://github.com/sutton-signwriting/platform-record/blob/v1.0.0/platform-manifest.json) and six living guides from the same repository at `main`. Each guide under `/publications/` includes a local `source.md`. A missing guide, unexpected heading or absent body stops prerendering. Playwright serves the existing `build/` directory with Python’s static server. Rebuild before testing changes.
 
-The build reads all eight public Series from the repositories listed in the platform manifest, using their `main` branches. Each repository’s `series.json` and `publishing.md` must match the release. The build uses the artifact register for paths and citation levels, then each `entry.json` for reading order, titles and primary document selection. Several entries can share the Series DOI. A standalone artifact has its own DOI.
+The build reads all eight public Series from the repositories listed in the platform manifest, using their `main` branches. The build checks each released entry against the living register, including the renamed Formal SignWriting entry. Each repository’s `series.json` and `publishing.md` must match the release. The build uses the artifact register for paths and citation levels, then each `entry.json` for reading order, titles and primary document selection. Several entries can share the Series DOI. A standalone artifact has its own DOI.
 
 To check the readers after a build, run `npx playwright test series.spec.ts foundations.spec.ts coverage.spec.ts artifact.spec.ts`. The ordered entries, excerpts and DOIs in `tests/primaries.json` come from the public sources. Review changes to those expectations alongside the Legacy Link inventory.
+
+Run `node tests/build-check/series.mjs` to exercise two isolated builds with controlled changes to public responses. The first checks a relative image and a link to a heading in another paper. The second must fail and name the missing Foundations entry.
 
 Run `npm run dev` for local editing. The first heading and opening paragraph of each file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text.
 
