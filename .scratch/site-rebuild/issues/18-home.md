@@ -16,3 +16,4 @@
 ## Build log
 
 - Run with `-p astra`: content and home design ticket, Steve asked for Codex astra on site copy (2026-12-13). Steve reviews the draft.
+- Built by Codex `gpt-6.3-astra` via `-p astra`, commits `6b0cdab`, `c30c987`, log `work/codex-18.log`. 93 tests, 1,003 legacy links pass. Hero Signs: US SignPuddle 3309 (SIGN), 4204 (WRITING). Awaiting Steve review.
