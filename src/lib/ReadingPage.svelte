@@ -1,8 +1,9 @@
 <script lang="ts">
   import { marked } from 'marked';
 
-  let { markdown, titleSuffix = 'Steve Slevinski' }: {
+  let { markdown, preview, titleSuffix = 'Steve Slevinski' }: {
     markdown: string;
+    preview?: string;
     titleSuffix?: string;
   } = $props();
 
@@ -12,9 +13,9 @@
 
 <svelte:head>
   <title>{title}</title>
-  <meta name="description" content={description} />
+  <meta name="description" content={preview ?? description} />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:description" content={preview ?? description} />
   <meta property="og:type" content="website" />
 </svelte:head>
 

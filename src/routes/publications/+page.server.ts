@@ -1,5 +1,5 @@
-const source = 'https://github.com/sutton-signwriting/platform-record';
-const manifest = 'https://raw.githubusercontent.com/sutton-signwriting/platform-record/main/platform-manifest.json';
+import { raw, source } from '../../lib/server/platform';
+const manifest = raw + '/platform-manifest.json';
 
 export async function load() {
   try {
@@ -7,13 +7,16 @@ export async function load() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     const record = await response.json();
-    for (const field of ['title', 'subtitle', 'version', 'doi']) {
+    for (const field of ['title', 'subtitle', 'version', 'doi', 'creator', 'publication_date', 'license']) {
       if (typeof record?.[field] !== 'string' || !record[field].trim()) {
         throw new Error(`Missing ${field}`);
       }
     }
     return {
       title: `${record.title}: ${record.subtitle}`,
+      creator: record.creator as string,
+      date: record.publication_date as string,
+      license: record.license as string,
       version: record.version as string,
       doi: record.doi as string,
       source

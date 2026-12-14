@@ -10,7 +10,7 @@ npm run build
 npm test
 ```
 
-The build reads the [public platform manifest](https://github.com/sutton-signwriting/platform-record/blob/main/platform-manifest.json). Playwright serves the existing `build/` directory with Python’s static server. Rebuild before testing changes.
+The build reads the [public platform manifest](https://github.com/sutton-signwriting/platform-record/blob/main/platform-manifest.json) and six living guides from the same repository at `main`. Each guide under `/publications/` includes a local `source.md`. A missing guide, unexpected heading or absent body stops prerendering. Playwright serves the existing `build/` directory with Python’s static server. Rebuild before testing changes.
 
 Run `npm run dev` for local editing. The first heading and opening paragraph of each file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text.
 
