@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { citations } from './coverage';
+import { citations, companionPath } from './coverage';
 import excerpts from './companions.json' with { type: 'json' };
 
 test('a citation opens Technical Notes with its own citation and a way back', async ({ page }) => {
   const entry = 'formal-signwriting/formal-signwriting';
   await page.goto('/#series/' + entry + '/technical-notes');
   await expect(page).toHaveURL('/publications/' + entry + '/technical-notes/', { timeout: 1000 });
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /The two-part word/, { timeout: 500 });
   await expect(page.locator('article')).toContainText('sequence-theory cautions');
   await expect(page.locator('main section')).toContainText('Series DOI 10.5281/zenodo.20074767');
   const documents = page.getByRole('navigation', { name: 'Documents' });
@@ -37,9 +38,8 @@ test.describe('prerendered companions', () => {
 
   test('each companion has its own title, text and Markdown', async ({ page, request }) => {
     for (const row of citations.filter(row => row.family === 'companion')) {
-      const path = new URL(row.address).hash.slice('#series/'.length);
-      const key = path.split('/').slice(1).join('/');
-      const excerpt = excerpts[key as keyof typeof excerpts];
+      const path = companionPath(row.address);
+      const excerpt = excerpts[path as keyof typeof excerpts];
       expect(excerpt, path).toBeTruthy();
       await page.goto('/publications/' + path + '/');
       await expect(page.locator('article h1'), path).toHaveText(row.heading, { timeout: 500 });

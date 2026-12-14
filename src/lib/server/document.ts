@@ -29,7 +29,9 @@ export function companionMarkdown(series: Series, companion: Companion) {
   return sources.get(key)!;
 }
 
-export async function renderDocument(series: Series, entry: Entry, companion?: Companion) {
+type Selection = Awaited<ReturnType<typeof selectDocument>>;
+
+export async function renderDocument({ series, entry, companion }: Selection) {
   const { path } = companion ?? entry;
   const markdown = companion ? await companionMarkdown(series, companion) : await (await fetchSource(series.slug, path)).text();
   const [heading, ...body] = markdown.trim().split(/\r?\n/);
@@ -74,5 +76,6 @@ export async function renderDocument(series: Series, entry: Entry, companion?: C
       }
     }
   });
-  return { overview, html, title };
+  const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
+  return { overview, html, title, preview };
 }

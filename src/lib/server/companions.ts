@@ -33,15 +33,18 @@ export function companions(series: string, folder: string, entry: Entry) {
       publication_designation: 'Historical companion', ref: 'c978c3283413f45129959a7f17ca13088eb71a82' });
   }
 
-  const seen = new Set<string>();
+  const seen = new Map<string, string>();
   return docs.flatMap(doc => {
     const file = doc.file.trim();
     const slug = (doc.slug || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '')).trim();
     if (!/^[\w.-]+\.md$/.test(file) || !/^[\w-]+$/.test(slug) || slug === 'primary') {
-      throw new Error(`Invalid companion ${file} (${slug})`);
+      throw new Error(`Invalid companion ${series}/${folder}/${file} (${slug})`);
     }
-    if (seen.has(slug)) return [];
-    seen.add(slug);
+    if (seen.get(slug) === file) return [];
+    if (seen.has(slug)) {
+      throw new Error(`Conflicting companion ${series}/${folder}/${slug}: ${seen.get(slug)} and ${file}`);
+    }
+    seen.set(slug, file);
     return [{ markdown: doc.markdown, ref: doc.ref, file, slug, label: doc.label?.trim() || 'Document', designation: doc.publication_designation }];
   });
 }

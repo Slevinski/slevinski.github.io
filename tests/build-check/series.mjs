@@ -35,6 +35,13 @@ try {
   const absent = build({ OMIT_COMPANION: '1' });
   assert.notEqual(absent.status, 0);
   assert.match(absent.stderr + absent.stdout, /foundations\/main\/entries\/[^/]+\/field-notes.md/);
+
+  const dropped = build({ DROP_DECLARATION: '1' });
+  const conflict = build({ CONFLICT: '1' });
+  assert.notEqual(dropped.status, 0);
+  assert.match(dropped.stderr + dropped.stdout, /Missing companion for formal-signwriting\/entries\/formal-signwriting\/technical-notes.md/);
+  assert.notEqual(conflict.status, 0);
+  assert.match(conflict.stderr + conflict.stdout, /Conflicting companion foundations\/start-here\/addendum/);
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

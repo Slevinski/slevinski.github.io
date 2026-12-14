@@ -12,11 +12,17 @@ globalThis.fetch = async (input, options) => {
     return new Response('# Field Notes\n\n![Sample](sample.svg)');
   }
   const response = await original(input, options);
+  if (url.endsWith('/formal-signwriting/main/entries/formal-signwriting/entry.json') && process.env.DROP_DECLARATION) {
+    const data = await response.json();
+    delete data.secondary_artifact;
+    return Response.json(data);
+  }
   if (url.endsWith('/foundations/main/entries/start-here/entry.json')) {
     return Response.json({
       ...await response.json(),
       companion_documents: [{ file: 'field-notes.md' }],
       evidence_notes: 'field-notes.md',
+      addendum: process.env.CONFLICT ? 'other.md' : 'field-notes.md',
       secondary_artifact: { file: 'field-notes.md' }
     });
   }

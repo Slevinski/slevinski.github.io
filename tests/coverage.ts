@@ -36,6 +36,10 @@ export const citations: Citation[] = readFileSync('tests/citations.jsonl', 'utf8
     return row;
   });
 
+export function companionPath(address: string) {
+  return new URL(address).hash.slice('#series/'.length);
+}
+
 const landings = new Map(citations.filter(row => row.family === 'landing')
   .map(row => [row.series, row]));
 
@@ -131,7 +135,7 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     if (actual.missingSeries?.length) return false;
     if (expected.doi && actual.doi !== expected.doi) return false;
     if (expected.family === 'companion') {
-      const path = '/publications/' + new URL(expected.address).hash.slice('#series/'.length) + '/';
+      const path = '/publications/' + companionPath(expected.address) + '/';
       return actual.seriesLink && new URL(actual.url).pathname === path &&
         actual.heading === expected.heading && actual.document === expected.heading;
     }

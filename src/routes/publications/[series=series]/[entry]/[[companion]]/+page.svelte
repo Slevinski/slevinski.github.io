@@ -9,7 +9,7 @@
 </script>
 
 <ReadingHead title={`${companion ? document.title : entry.title} · ${data.title}`}
-  preview={companion ? `${document.title} · ${entry.summary}` : entry.summary} />
+  preview={companion ? document.preview : entry.summary} />
 
 <nav aria-label="Publication">
   <a href="/publications/">Publications</a> ·

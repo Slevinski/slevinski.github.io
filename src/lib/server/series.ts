@@ -115,6 +115,7 @@ async function fetchSeries(release: Release) {
     return {
       companions: companions(slug, folder, entry).map(doc => {
         const path = `entries/${folder}/${doc.file}`;
+        if (doc.file === file) throw new Error(`Companion ${slug}/${folder}/${doc.slug} points to the primary`);
         const citation = artifacts.get(path);
         return { ...doc, path, citation, source: doc.markdown ? undefined : `${source}/blob/${doc.ref ?? 'main'}/${path}` };
       }),
@@ -123,6 +124,14 @@ async function fetchSeries(release: Release) {
       summary: entry.summary as string, source: `${source}/blob/main/${path}`
     };
   }));
+  const documents = new Set(entries.flatMap(entry => [entry.path, ...entry.companions.map(doc => doc.path)]));
+  for (const path of new Set([...released.artifacts.keys(), ...artifacts.keys()])) {
+    const [, folder, file] = path.split('/');
+    const current = entryAliases[slug]?.[folder] ?? folder;
+    if (!documents.has(`entries/${current}/${file}`)) {
+      throw new Error(`Missing companion for ${slug}/${path}`);
+    }
+  }
   entries.sort((a, b) => a.number - b.number);
   if (new Set(entries.map(entry => entry.number)).size !== entries.length) {
     throw new Error(`Duplicate entry number in ${slug}`);

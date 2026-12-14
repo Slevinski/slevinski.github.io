@@ -16,9 +16,9 @@ The build reads all eight public Series from the repositories listed in the plat
 
 To check the readers after a build, run `npx playwright test companions.spec.ts series.spec.ts foundations.spec.ts coverage.spec.ts artifact.spec.ts`. The ordered entries, excerpts and DOIs in `tests/primaries.json` and companion excerpts in `tests/companions.json` come from the public sources. Review changes to those expectations alongside the Legacy Link inventory.
 
-Run `node tests/build-check/series.mjs` to exercise three isolated builds with controlled changes to public responses. The first checks a relative image and a link to a heading in another paper. It also checks companion fallback names and media. The other builds must name the missing Foundations entry and missing companion file respectively.
+Run `node tests/build-check/series.mjs` to exercise five isolated builds with controlled changes to public responses. The first checks a relative image and a link to a heading in another paper. It also checks companion fallback names and media. The other builds must identify a missing Foundations entry, a missing companion file, a dropped declaration and a conflicting companion address.
 
-Run `npm run dev` for local editing. The first heading and opening paragraph of each file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text.
+Run `npm run dev` for local editing. The first heading and opening paragraph of each top-level file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text. Preserve the Markdown formatting in archived companions. Their previews use the opening paragraph with emphasis and code markers removed.
 
 Pull requests and pushes to main run checks. Deployment requires a manual run on main with **Publish the tested build to GitHub Pages** selected. At launch, configure GitHub Pages to use GitHub Actions and set the custom domain to steveslevinski.me. The workflow deploys the same directory that passed the browser tests.
 
