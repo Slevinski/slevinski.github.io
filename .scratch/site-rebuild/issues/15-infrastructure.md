@@ -12,3 +12,7 @@
 - [ ] Give every item a visible `created`, `maintains` or `developing` tag. Check the roles against Steve’s work and flag any uncertainties for his review.
 - [ ] Write one dated Current Work box about the platform rewrite covering login, SignPuddle and the nexus server. Use the date of the update and change it only when there is something meaningful to report.
 - [ ] Add Infrastructure in its agreed navigation position. Feature three or four of its items on home. Test the links, all four groups, tags and matching Current Work text and date on both pages. Show that a single Markdown edit updates both.
+
+## Build log
+
+- Run with `-p astra`: content-writing ticket, Steve asked for Codex astra on site copy (2026-12-13). Steve reviews the draft.
