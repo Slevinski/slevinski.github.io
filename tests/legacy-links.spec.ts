@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+import links from './legacy-links.json' with { type: 'json' };
+
+for (const { address, path, heading, record } of links) {
+  test(`cold arrival at ${address}`, async ({ page }) => {
+    await page.goto('/' + new URL(address).hash);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+    expect(new URL(page.url()).pathname).toBe(path);
+    if (record) {
+      await expect(page.getByRole('heading', { name: record.title })).toBeVisible();
+      await expect(page.getByText(record.version)).toBeVisible();
+      await expect(page.getByRole('link', { name: record.doi })).toHaveAttribute('href', 'https://doi.org/' + record.doi);
+      await expect(page.getByRole('link', { name: 'Public source' })).toHaveAttribute('href', record.source);
+    }
+  });
+}
+
+test('changing the fragment replaces only the Legacy Link in history', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { location.hash = 'contact'; });
+  await expect(page.locator('footer:target')).toBeVisible();
+
+  await page.evaluate(() => { location.hash = 'section/publications'; });
+  await expect(page).toHaveURL('/publications/');
+  await page.reload();
+  await expect(page.getByText('10.5281/zenodo.20041043')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/#contact');
+  await expect(page.locator('footer:target')).toBeVisible();
+});
+
+test('an unknown fragment leaves home usable', async ({ page }) => {
+  await page.goto('/#section/unknown');
+  await expect(page).toHaveURL('/#section/unknown');
+  await page.getByRole('navigation').getByRole('link', { name: 'Publications' }).click();
+  await expect(page).toHaveURL('/publications/');
+});

@@ -1,0 +1,20 @@
+[
+  {
+    "address": "https://steveslevinski.me/#home",
+    "origin": "Old site router, home",
+    "path": "/",
+    "heading": "Steve Slevinski"
+  },
+  {
+    "address": "https://steveslevinski.me/#section/publications",
+    "origin": "sutton-signwriting/platform-record README, Read link",
+    "path": "/publications/",
+    "heading": "Publications",
+    "record": {
+      "title": "Sutton SignWriting Platform: Complete Eight-Series Release",
+      "version": "v1.0.0",
+      "doi": "10.5281/zenodo.20041043",
+      "source": "https://github.com/sutton-signwriting/platform-record"
+    }
+  }
+]
