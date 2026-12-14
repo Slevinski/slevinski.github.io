@@ -32,3 +32,30 @@ async function fetchGuide({ slug, title }: typeof guides[number]) {
     throw new Error(`Cannot load ${title} from ${url}`, { cause });
   }
 }
+
+const release = 'v1.0.0';
+const manifest = `${raw}/${release}/platform-manifest.json`;
+
+let pending: ReturnType<typeof fetchRecord> | undefined;
+
+export function platformRecord() {
+  return pending ??= fetchRecord();
+}
+
+async function fetchRecord() {
+  try {
+    const response = await fetch(manifest, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const record = await response.json();
+    for (const field of ['title', 'subtitle', 'version', 'doi', 'creator', 'publication_date', 'license']) {
+      if (typeof record?.[field] !== 'string' || !record[field].trim()) {
+        throw new Error(`Missing ${field}`);
+      }
+    }
+    if (record.version !== release) throw new Error(`Expected ${release}, found ${record.version}`);
+    return record;
+  } catch (cause) {
+    throw new Error(`Cannot load the Sutton SignWriting platform record from ${manifest}`, { cause });
+  }
+}

@@ -122,7 +122,9 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
   if (http < 200 || http >= 400 || new URL(actual.url).origin !== base) {
     return { status: 'failed', actual: { ...actual, http } };
   }
-  if (!families[expected.family] && actual.url === target && actual.heading === seeds.home.heading) {
+  const completed = families[expected.family] ||
+    (expected.series === 'foundations' && ['landing', 'entry', 'primary'].includes(expected.family));
+  if (!completed && actual.url === target && actual.heading === seeds.home.heading) {
     return { status: 'outstanding', actual };
   }
 

@@ -38,3 +38,8 @@
     {/each}
   </ul>
 </section>
+
+<section>
+  <h2>Series</h2>
+  <a href="/publications/foundations/">Sutton SignWriting Foundations</a>
+</section>

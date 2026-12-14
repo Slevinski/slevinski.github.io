@@ -1,0 +1,23 @@
+<script lang="ts">
+  import ReadingPage from '../../../lib/ReadingPage.svelte';
+  import type { PageProps } from './$types';
+
+  let { data }: PageProps = $props();
+</script>
+
+<a href="/publications/">Publications</a>
+<ReadingPage markdown={`# ${data.title}\n\n${data.description}`} />
+
+<ol>
+  {#each data.entries as entry}
+    <li>
+      <a href="/publications/foundations/{entry.slug}/">{entry.title}</a> · {entry.label}
+      <p>{entry.summary}</p>
+    </li>
+  {/each}
+</ol>
+
+<h2>Series citation</h2>
+<p>Steve Slevinski · {data.version} · {data.license}</p>
+<p>Series DOI <a href="https://doi.org/{data.doi}">{data.doi}</a></p>
+<a href={data.source}>Series source on GitHub</a>

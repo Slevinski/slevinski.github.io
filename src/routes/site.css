@@ -117,3 +117,4 @@ th, td {
   th, td { padding: 3pt; }
   tr { break-inside: avoid; }
 }
+.guide img { max-width: 100%; height: auto; }

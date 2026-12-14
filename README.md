@@ -12,6 +12,8 @@ npm test
 
 The build reads the [archived platform manifest](https://github.com/sutton-signwriting/platform-record/blob/v1.0.0/platform-manifest.json) and six living guides from the same repository at `main`. Each guide under `/publications/` includes a local `source.md`. A missing guide, unexpected heading or absent body stops prerendering. Playwright serves the existing `build/` directory with Python’s static server. Rebuild before testing changes.
 
+The build also reads [Foundations](https://github.com/sutton-signwriting/foundations) at `main`. It matches the Series against the archived platform manifest, reads the artifact register in `publishing.md` for source paths and citation levels, and uses each `entry.json` for order, labels and primary document selection. The orientation uses the Series DOI. Each paper has its own DOI.
+
 Run `npm run dev` for local editing. The first heading and opening paragraph of each file in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text.
 
 Pull requests and pushes to main run checks. Deployment requires a manual run on main with **Publish the tested build to GitHub Pages** selected. At launch, configure GitHub Pages to use GitHub Actions and set the custom domain to steveslevinski.me. The workflow deploys the same directory that passed the browser tests.

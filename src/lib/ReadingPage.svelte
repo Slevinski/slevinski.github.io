@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ReadingHead from './ReadingHead.svelte';
   import { marked } from 'marked';
 
   let { markdown, preview, titleSuffix = 'Steve Slevinski' }: {
@@ -11,12 +12,6 @@
   const title = $derived(heading.replace(/^#\s+/, '') + ' · ' + titleSuffix);
 </script>
 
-<svelte:head>
-  <title>{title}</title>
-  <meta name="description" content={preview ?? description} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={preview ?? description} />
-  <meta property="og:type" content="website" />
-</svelte:head>
+<ReadingHead {title} preview={preview ?? description} />
 
 {@html marked.parse(markdown, { async: false })}
