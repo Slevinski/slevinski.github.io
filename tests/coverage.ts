@@ -11,9 +11,18 @@ export function isRetired(hash: string) {
 
 // A completed slice must never fall back to the unchanged home page.
 const families = {
-  seed: true, story: false, licensing: true, platform: true, topic: true, reader: true,
+  seed: true, story: false, licensing: true, platform: true, topic: false, reader: true,
   collection: true, landing: true, entry: true, primary: true, companion: true,
   presentation: true, graph: true, links: true, alphabet: false, analyzer: false, search: false
+};
+
+export const topicReadings: Record<string, string> = {
+  science: 'foundations/start-here',
+  evidence: 'evidence-and-adoption/what-the-current-evidence-base-shows',
+  review: 'signed-language-writing-critical-review/overview',
+  'formal-signwriting': 'formal-signwriting/the-shape-of-a-sign',
+  unicode: 'foundations/language-without-sound',
+  stewardship: 'infrastructure-and-program/infrastructure-and-stewardship'
 };
 
 type Citation = {
@@ -137,8 +146,8 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
   if (http < 200 || http >= 400 || new URL(actual.url).origin !== base) {
     return { status: 'failed', actual: { ...actual, http } };
   }
-  const pending = !families[expected.family] || new URL(expected.address).hash === '#section/iswa';
-  if (pending && actual.url === target && actual.heading === seeds.home.heading) {
+  const restoredTopic = expected.family === 'topic' && topicReadings[expected.address.split('/').at(-1)!];
+  if (!families[expected.family] && !restoredTopic && actual.url === target && actual.heading === seeds.home.heading) {
     return { status: 'outstanding', actual };
   }
 

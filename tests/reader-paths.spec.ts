@@ -1,20 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { citations } from './coverage';
+import { citations, topicReadings } from './coverage';
 import paths from './reader-paths.json' with { type: 'json' };
-
-const topics: Record<string, string> = {
-  science: 'foundations/start-here',
-  evidence: 'evidence-and-adoption/what-the-current-evidence-base-shows',
-  review: 'signed-language-writing-critical-review/overview',
-  'formal-signwriting': 'formal-signwriting/the-shape-of-a-sign',
-  unicode: 'foundations/language-without-sound',
-  stewardship: 'infrastructure-and-program/infrastructure-and-stewardship'
-};
 
 for (const { address, heading, family } of citations) {
   if (family !== 'reader' && family !== 'topic') continue;
   const key = address.split('/').at(-1)!;
-  if (family === 'topic' && key === 'iswa') continue;
+  if (family === 'topic' && !topicReadings[key]) continue;
   const order = paths[key as keyof typeof paths];
   test(`resume ${heading} and open its first document`, async ({ page }) => {
     await page.goto('/' + new URL(address).hash);
@@ -28,7 +19,7 @@ for (const { address, heading, family } of citations) {
       expect(await links.evaluateAll(items => items.map(a => a.getAttribute('href'))))
         .toEqual(order.map(work => '/publications/' + work + '/'));
     }
-    const first = order?.[0] ?? topics[key];
+    const first = order?.[0] ?? topicReadings[key];
     await expect(links.first()).toHaveAttribute('href', '/publications/' + first + '/');
     await links.first().click();
     const document = citations.find(row => row.address.endsWith('#series/' + first))!;

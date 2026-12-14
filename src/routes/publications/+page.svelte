@@ -1,5 +1,6 @@
 <script lang="ts">
   import { guides } from '../../lib/guides';
+  import ReaderPaths from './ReaderPaths.svelte';
   import ReadingPage from '../../lib/ReadingPage.svelte';
   import markdown from '../../content/publications.md?raw';
   import type { PageProps } from './$types';
@@ -48,14 +49,7 @@
   </ul>
 </section>
 
-<section>
-  <h2>Reader paths</h2>
-  <ul>
-    {#each data.paths as path}
-      <li><a href="/publications/reader-paths/{path.slug}/">{path.title}</a></li>
-    {/each}
-  </ul>
-</section>
+<ReaderPaths paths={data.paths} />
 
 <section>
   <h2>Topics</h2>
