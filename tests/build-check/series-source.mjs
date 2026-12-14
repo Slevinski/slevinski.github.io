@@ -29,9 +29,30 @@ globalThis.fetch = async (input, options) => {
   }
   if (url.endsWith('/foundations/main/entries/language-without-sound/entry.json')) {
     const data = await response.json();
+    data.slides[0].id = 'network';
+    data.slides[1].id = 'second';
+    data.graph = {
+      start_node: 'intro',
+      nodes: [
+        { id: 'brain', title: 'Network', slide_id: 'network' },
+        { id: 'intro', title: 'Begin here', actions: [{ label: 'Explore', target_node: 'brain' }] },
+        { id: 'more', title: 'Further reading', slide_id: 'second' }
+      ]
+    };
+    data.links = [{ label: 'Notes', href: './field-notes.md', description: 'Supporting material' }];
+    data.slides[0].links = [
+      ...data.links,
+      { label: 'Another label', href: './field-notes.md' },
+      { label: 'Resume', route: '#series/the-science-of-sutton-signwriting/language-without-sound/2' }
+    ];
     data.slides[0].image = 'sample.svg';
     data.slides[0].image_alt = 'Brain illustration';
     return Response.json({ ...data, addendum: 'field-notes.md' });
+  }
+  if (url.endsWith('/formal-signwriting/main/entries/encoding-stewardship-and-stability/entry.json')) {
+    const data = await response.json();
+    data.slides[4].links = [{ label: 'Source', href: 'https://steveslevinski.me/#series/foundations/start-here' }];
+    return Response.json(data);
   }
   if (process.env.OMIT_ENTRY && url.endsWith('/foundations/main/publishing.md')) {
     const rows = (await response.text()).split('\n');

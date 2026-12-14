@@ -57,10 +57,15 @@ def entry(path, series, origin):
             view=view, **identity)
 
     slides = data.get("slides", [])
-    for view, supplied in [("graph", data.get("graph")),
-                           ("links", data.get("links") or any(s.get("links") for s in slides))]:
+    nodes = (data.get("graph") or {}).get("nodes", [])
+    links = [link for item in [data] + slides for link in item.get("links", [])
+             if link.get("href") or link.get("route")]
+    for view, supplied in [("graph", nodes), ("links", links)]:
         if supplied:
-            add(base + "/" + view, origin, view, data["title"], view=view, **identity)
+            for n in [None, *range(len(slides) + 1)]:
+                suffix = "" if n is None else f"/{n}"
+                add(base + "/" + view + suffix, origin, view, data["title"],
+                    view=view, slide=n or 0, **identity)
     for n, slide in enumerate([data] + slides):
         for suffix in [f"presentation/{n}", str(n)] + ([] if n else ["presentation"]):
             add(base + "/" + suffix, origin, "presentation", slide["title"],

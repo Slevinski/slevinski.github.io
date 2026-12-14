@@ -20,6 +20,8 @@
 <nav aria-label="Documents">
   <a href={base} aria-current={!companion ? 'page' : undefined}>Primary · {entry.title}</a>
   · <a href={base + "presentation/0/"}>Presentation</a>
+  {#if entry.graph} · <a href={base + "graph/0/"}>Graph</a>{/if}
+  {#if entry.links.length} · <a href={base + "links/0/"}>Links</a>{/if}
   {#each entry.companions as doc}
     · <a href={base + doc.slug + '/'} aria-current={companion === doc ? 'page' : undefined}>{doc.label}</a>
   {/each}

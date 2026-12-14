@@ -13,7 +13,7 @@ export function isRetired(hash: string) {
 const families = {
   seed: true, story: false, licensing: true, platform: true, topic: false, reader: false,
   collection: true, landing: true, entry: true, primary: true, companion: true,
-  presentation: true, graph: false, links: false, alphabet: false, analyzer: false, search: false
+  presentation: true, graph: true, links: true, alphabet: false, analyzer: false, search: false
 };
 
 type Citation = {
@@ -68,6 +68,7 @@ async function visibleState(page: Page, expected: Citation) {
       document: text('main article h1, main article h2'),
       view: text('main [aria-selected="true"], main [aria-current="page"]'),
       slide: text('main [aria-current="step"]'),
+      context: text('main > p > a'),
       position: text('article .label'),
       summary: text('article > p')?.replace(/\s+/g, ' '),
       fields
@@ -143,14 +144,15 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
         actual.heading === expected.heading && actual.document === expected.heading;
     }
     if (expected.entry && (!actual.seriesLink || actual.heading !== expected.entry)) return false;
+    if (expected.view === 'graph' || expected.view === 'links') {
+      return actual.view?.toLowerCase() === expected.view && !!actual.document &&
+        actual.context?.startsWith(`Slide ${expected.slide ?? 0} · `);
+    }
     if (expected.slide !== undefined) {
       const excerpt = excerpts[expected.entry as keyof typeof excerpts]?.[expected.slide];
       const title = expected.slide === 0 ? actual.heading : actual.document;
       return actual.slide === String(expected.slide) && actual.position === `SLIDE ${expected.slide}` &&
         title === expected.heading && excerpt && actual.summary?.startsWith(excerpt);
-    }
-    if (expected.view === 'graph' || expected.view === 'links') {
-      return actual.view?.toLowerCase() === expected.view;
     }
     if (expected.entry) return !actual.slide && actual.document === expected.heading;
     if (expected.family === 'reader') return actual.view === expected.heading;

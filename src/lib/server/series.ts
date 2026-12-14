@@ -3,7 +3,43 @@ import { seriesSlugs } from '../../params';
 import { platformRecord } from './platform';
 import { publicSource } from './public-source';
 
+type GraphNode = {
+  id: string;
+  title: string;
+  summary?: string;
+  kind?: string;
+  slide_id?: string;
+  actions?: { target_node: string; label: string; effect?: string }[];
+};
+
+function entryGraph(graph: { start_node?: string; nodes?: GraphNode[] } | undefined, slides: Slide[]) {
+  if (!graph?.nodes?.length) return;
+  const nodes = graph.nodes.map((node, index) => {
+    const slide = slides.findIndex(item => item.id && item.id === node.slide_id);
+    const position = slide >= 0 ? slide + 1 : undefined;
+    return { ...node, position, key: position && !graph.nodes?.slice(0, index).some(other => other.slide_id === node.slide_id) ? position : `node-${index}` };
+  });
+  return { nodes, start: nodes.find(node => node.id === graph.start_node) ?? nodes[0] };
+}
+
+type Resource = { label?: string; description?: string; href?: string; route?: string };
+
+function collectLinks(links: Resource[] = [], slides: Slide[]) {
+  const seen = new Set<string>();
+  return [...links, ...slides.flatMap(slide => slide.links ?? [])].flatMap(link => {
+    const href = link.href?.trim() || link.route?.trim();
+    if (!href || (/^[a-z][\w+.-]*:/i.test(href) && !/^(https?|mailto):/i.test(href))) return [];
+    const label = link.label || href;
+    const key = JSON.stringify([label, href]);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ label, href, description: link.description }];
+  });
+}
+
 type Slide = {
+  links?: Resource[];
+  id?: string;
   title: string;
   summary: string;
   bullets: string[];
@@ -128,7 +164,7 @@ async function fetchSeries(release: Release) {
       throw new Error(`Invalid presentation for ${slug}/${folder}`);
     }
     return {
-      slides,
+      slides, links: collectLinks(entry.links, slides), graph: entryGraph(entry.graph, slides),
       cover: {
         image: (entry.cover_image || slides[0]?.image) as string | undefined,
         image_alt: (entry.cover_image_alt || (entry.cover_image ? undefined : slides[0]?.image_alt)) as string | undefined

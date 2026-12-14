@@ -53,25 +53,28 @@ export async function renderDocument({ series, entry, companion }: Selection) {
     async walkTokens(token) {
       if (token.type !== 'image' && token.type !== 'link') return;
       const href = token.href;
-      const fragment = href.match(/^(?:https?:\/\/steveslevinski\.me)?\/?#(.+)$/)?.[1];
-      if (fragment && isLegacyFragment(fragment)) {
-        token.href = '/#' + fragment;
-        return;
-      }
-      if (/^(?:[a-z]+:|\/|#)/i.test(href)) return;
-      const { url, target } = resolveReference(series.slug, path, href, companion?.ref);
-      if (token.type === 'image') {
+      if (token.type === 'link') {
+        token.href = documentLink(series, path, href, companion?.ref);
+      } else if (!/^(?:[a-z]+:|\/|#)/i.test(href)) {
+        const { target } = resolveReference(series.slug, path, href, companion?.ref);
         token.href = await inlineImage(series.slug, target, companion?.ref);
-      } else {
-        const linked = series.entries.find(item => item.path === target || item.companions.some(doc => doc.path === target));
-        const view = linked?.companions.find(doc => doc.path === target);
-        token.href = (linked ? `/publications/${series.slug}/${linked.slug}/${view ? view.slug + "/" : ""}` : `${series.source}/blob/main/${target}`)
-          + url.search + url.hash;
       }
     }
   });
   const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
   return { overview, html, title, preview };
+}
+
+export function documentLink(series: Series, path: string, href: string, ref?: string) {
+  const fragment = href.match(/^(?:https?:\/\/steveslevinski\.me)?\/?#(.+)$/)?.[1];
+  if (fragment && isLegacyFragment(fragment)) return '/#' + fragment;
+  if (/^(?:[a-z]+:|\/|#)/i.test(href)) return href;
+
+  const { url, target } = resolveReference(series.slug, path, href, ref);
+  const linked = series.entries.find(item => item.path === target || item.companions.some(doc => doc.path === target));
+  const view = linked?.companions.find(doc => doc.path === target);
+  return (linked ? `/publications/${series.slug}/${linked.slug}/${view ? view.slug + "/" : ""}` : `${series.source}/blob/main/${target}`)
+    + url.search + url.hash;
 }
 
 export function resolveReference(slug: string, path: string, href: string, ref?: string) {

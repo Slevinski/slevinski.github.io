@@ -25,11 +25,15 @@ function followLegacyLink() {
     const work = entries.get(entry);
     if (!work) return;
     const base = '/publications/' + series + '/' + entry + '/';
-    if (view === 'presentation' || /^\d+$/.test(view)) {
-      if (view !== 'presentation' && slide !== undefined) return;
-      const position = view === 'presentation' ? slide ?? '0' : view;
+    if (/^\d+$/.test(view)) {
+      if (slide !== undefined) return;
+      slide = view;
+      view = 'presentation';
+    }
+    if (view === 'presentation' || (view === 'graph' && work.graph) || (view === 'links' && work.links)) {
+      const position = slide ?? '0';
       if (/^(0|[1-9]\d*)$/.test(position) && Number(position) <= work.slides) {
-        location.replace(base + 'presentation/' + position + '/');
+        location.replace(base + view + '/' + position + '/');
       }
     } else if (slide !== undefined) {
       return;
