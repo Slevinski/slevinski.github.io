@@ -7,4 +7,4 @@
   <script src="/legacy-links.js"></script>
 </svelte:head>
 
-<ReadingPage {markdown} />
+<ReadingPage {markdown} titleSuffix="Sutton SignWriting" />

@@ -1,11 +1,11 @@
-[
-  {
+{
+  "home": {
     "address": "https://steveslevinski.me/#home",
     "origin": "Old site router, home",
     "path": "/",
     "heading": "Steve Slevinski"
   },
-  {
+  "publications": {
     "address": "https://steveslevinski.me/#section/publications",
     "origin": "sutton-signwriting/platform-record README, Read link",
     "path": "/publications/",
@@ -17,4 +17,4 @@
       "source": "https://github.com/sutton-signwriting/platform-record"
     }
   }
-]
+}

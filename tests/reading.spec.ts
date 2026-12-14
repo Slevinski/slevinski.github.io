@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import links from './legacy-links.json' with { type: 'json' };
 
 test.use({ javaScriptEnabled: false });
 
@@ -39,7 +40,7 @@ for (const width of [360, 1280]) {
 
     expect(titles.size).toBe(2);
     expect(previews.size).toBe(2);
-    await expect(page.getByText('10.5281/zenodo.20041043')).toBeVisible();
+    await expect(page.getByText(links.publications.record.doi)).toBeVisible();
     await page.getByRole('link', { name: 'Steve Slevinski' }).click();
     await expect(page).toHaveURL('/');
   });
