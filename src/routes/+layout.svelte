@@ -11,6 +11,7 @@
     <a href="/alphabet/">Alphabet</a>
     <a href="/infrastructure/">Infrastructure</a>
     <a href="/publications/">Publications</a>
+    <a href="/support/">Support</a>
   </nav>
 </header>
 

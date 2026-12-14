@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { marked } from 'marked';
   import { guides } from '../lib/guides';
   import Infrastructure from '../lib/Infrastructure.svelte';
   import ReadingPage from '../lib/ReadingPage.svelte';
   import markdown from '../content/home.md?raw';
+  import support from '../content/home-support.md?raw';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -18,3 +20,6 @@
 
 <ReadingPage {markdown} titleSuffix="Sutton SignWriting" />
 <Infrastructure featured />
+<section>
+  {@html marked.parse(support, { async: false })}
+</section>

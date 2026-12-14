@@ -3,7 +3,38 @@ import links from './legacy-links.json' with { type: 'json' };
 
 test.use({ javaScriptEnabled: false });
 
+const patreon = 'https://www.patreon.com/signwriting';
+
+test('the last main navigation link opens Support from Publications', async ({ page }) => {
+  await page.goto('/publications/');
+  const last = page.getByRole('navigation', { name: 'Main' }).getByRole('link').last();
+  await expect(last).toHaveText('Support');
+  await last.click();
+  await expect(page).toHaveURL('/support/');
+});
+
 for (const width of [360, 1280]) {
+  test(`the home invitation leads to Support and Steve’s Patreon without scripts at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const main = page.getByRole('main');
+    await expect(main).toContainText('Patreon');
+    await main.getByRole('link', { name: /support/i }).click();
+
+    await expect(page).toHaveURL('/support/');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Support');
+    await expect(page).toHaveTitle('Support · Steve Slevinski');
+    const preview = page.locator('meta[property="og:description"]');
+    await expect(preview).toHaveAttribute('content', /Patreon/);
+    await expect(main).toContainText((await preview.getAttribute('content'))!);
+    await expect(main).toContainText(/can’t pay/);
+    await expect(main).toContainText(/higher daily limits/);
+    for (const region of [main, page.getByRole('contentinfo')]) {
+      await expect(region.getByRole('link', { name: /Patreon/ })).toHaveAttribute('href', patreon);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+
   test(`the home teaser and first navigation link open My Story without scripts at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
@@ -48,7 +79,7 @@ for (const width of [360, 1280]) {
         GitHub: 'https://github.com/Slevinski',
         'Sutton SignWriting Office': 'https://office.signwriting.org/',
         'sutton-signwriting.io': 'https://www.sutton-signwriting.io/',
-        Patreon: 'https://www.patreon.com/signwriting'
+        Patreon: patreon
       })) {
         await expect(footer.getByRole('link', { name })).toHaveAttribute('href', href);
       }
