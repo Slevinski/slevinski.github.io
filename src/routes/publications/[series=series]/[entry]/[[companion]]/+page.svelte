@@ -17,14 +17,13 @@
 </nav>
 <p class="label">{companion?.label ?? entry.label} · Steve Slevinski</p>
 {#if document.overview}<h1>{entry.title}</h1>{/if}
-{#if entry.companions.length}
-  <nav aria-label="Documents">
-    <a href={base} aria-current={!companion ? 'page' : undefined}>Primary · {entry.title}</a>
-    {#each entry.companions as doc}
-      · <a href={base + doc.slug + '/'} aria-current={companion === doc ? 'page' : undefined}>{doc.label}</a>
-    {/each}
-  </nav>
-{/if}
+<nav aria-label="Documents">
+  <a href={base} aria-current={!companion ? 'page' : undefined}>Primary · {entry.title}</a>
+  · <a href={base + "presentation/0/"}>Presentation</a>
+  {#each entry.companions as doc}
+    · <a href={base + doc.slug + '/'} aria-current={companion === doc ? 'page' : undefined}>{doc.label}</a>
+  {/each}
+</nav>
 <article class="guide">
   {@html document.html}
 </article>

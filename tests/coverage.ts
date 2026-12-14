@@ -2,6 +2,7 @@ import type { Browser, Page, Response } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import seeds from './legacy-links.json' with { type: 'json' };
+import excerpts from './slides.json' with { type: 'json' };
 import retired from './retired.json' with { type: 'json' };
 
 export function isRetired(hash: string) {
@@ -12,7 +13,7 @@ export function isRetired(hash: string) {
 const families = {
   seed: true, story: false, licensing: true, platform: true, topic: false, reader: false,
   collection: true, landing: true, entry: true, primary: true, companion: true,
-  presentation: false, graph: false, links: false, alphabet: false, analyzer: false, search: false
+  presentation: true, graph: false, links: false, alphabet: false, analyzer: false, search: false
 };
 
 type Citation = {
@@ -66,7 +67,9 @@ async function visibleState(page: Page, expected: Citation) {
       doi: series && document.body.innerText.includes(series.doi!) ? series.doi : undefined,
       document: text('main article h1, main article h2'),
       view: text('main [aria-selected="true"], main [aria-current="page"]'),
-      slide: text('main [aria-current="step"], main [data-slide]'),
+      slide: text('main [aria-current="step"]'),
+      position: text('article .label'),
+      summary: text('article > p')?.replace(/\s+/g, ' '),
       fields
     };
   }, { keys: Object.keys(expected.fields ?? {}), series, collection });
@@ -141,7 +144,10 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     }
     if (expected.entry && (!actual.seriesLink || actual.heading !== expected.entry)) return false;
     if (expected.slide !== undefined) {
-      return actual.slide === `Slide ${expected.slide}\n${expected.heading}`;
+      const excerpt = excerpts[expected.entry as keyof typeof excerpts]?.[expected.slide];
+      const title = expected.slide === 0 ? actual.heading : actual.document;
+      return actual.slide === String(expected.slide) && actual.position === `SLIDE ${expected.slide}` &&
+        title === expected.heading && excerpt && actual.summary?.startsWith(excerpt);
     }
     if (expected.view === 'graph' || expected.view === 'links') {
       return actual.view?.toLowerCase() === expected.view;

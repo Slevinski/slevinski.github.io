@@ -3,6 +3,17 @@ import { seriesSlugs } from '../../params';
 import { platformRecord } from './platform';
 import { publicSource } from './public-source';
 
+type Slide = {
+  title: string;
+  summary: string;
+  bullets: string[];
+  speech?: string;
+  notes?: string;
+  mermaid?: string;
+  image?: string;
+  image_alt?: string;
+};
+
 type Release = {
   slug: string;
   title: string;
@@ -112,7 +123,16 @@ async function fetchSeries(release: Release) {
         artifact.level !== (artifact.doi === doi ? 'Series DOI' : 'Artifact DOI')) {
       throw new Error(`Invalid ${slug} primary artifact ${path}`);
     }
+    const slides: Slide[] = entry.slides ?? [];
+    if (!Array.isArray(slides) || slides.some(slide => !slide.title || !slide.summary)) {
+      throw new Error(`Invalid presentation for ${slug}/${folder}`);
+    }
     return {
+      slides,
+      cover: {
+        image: (entry.cover_image || slides[0]?.image) as string | undefined,
+        image_alt: (entry.cover_image_alt || (entry.cover_image ? undefined : slides[0]?.image_alt)) as string | undefined
+      },
       companions: companions(slug, folder, entry).map(doc => {
         const path = `entries/${folder}/${doc.file}`;
         if (doc.file === file) throw new Error(`Companion ${slug}/${folder}/${doc.slug} points to the primary`);
@@ -121,6 +141,7 @@ async function fetchSeries(release: Release) {
       }),
       slug: folder, title: entry.title as string, path, ...artifact,
       number: entry.number as number, label: (primary?.public_label ?? artifact.designation) as string,
+      synopsis: entry.synopsis as string | undefined, subtitle: entry.subtitle as string,
       summary: entry.summary as string, source: `${source}/blob/main/${path}`
     };
   }));

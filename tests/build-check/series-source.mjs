@@ -20,6 +20,7 @@ globalThis.fetch = async (input, options) => {
   if (url.endsWith('/foundations/main/entries/start-here/entry.json')) {
     return Response.json({
       ...await response.json(),
+      slides: [], cover_image: "sample.svg", cover_image_alt: "Orientation cover",
       companion_documents: [{ file: 'field-notes.md' }],
       evidence_notes: 'field-notes.md',
       addendum: process.env.CONFLICT ? 'other.md' : 'field-notes.md',
@@ -27,7 +28,10 @@ globalThis.fetch = async (input, options) => {
     });
   }
   if (url.endsWith('/foundations/main/entries/language-without-sound/entry.json')) {
-    return Response.json({ ...await response.json(), addendum: 'field-notes.md' });
+    const data = await response.json();
+    data.slides[0].image = 'sample.svg';
+    data.slides[0].image_alt = 'Brain illustration';
+    return Response.json({ ...data, addendum: 'field-notes.md' });
   }
   if (process.env.OMIT_ENTRY && url.endsWith('/foundations/main/publishing.md')) {
     const rows = (await response.text()).split('\n');

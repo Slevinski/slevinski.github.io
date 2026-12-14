@@ -28,6 +28,16 @@ try {
     assert.ok(page.includes('>Field Notes</h1>') && page.includes('src="data:image/svg+xml;base64,'), view);
   }
 
+  /** @param {string} entry @param {number} n */
+  const slide = (entry, n) => readFileSync(join(cwd, 'build/publications/foundations', entry, 'presentation', String(n), 'index.html'), 'utf8');
+  const cover = slide('start-here', 0);
+  assert.doesNotMatch(cover, />Previous<|>Next<|presentation\/1\//);
+  assert.ok(cover.includes('alt="Orientation cover"') && cover.includes('src="data:image/svg+xml;base64,'));
+  for (const n of [0, 1]) {
+    const page = slide('language-without-sound', n);
+    assert.ok(page.includes('alt="Brain illustration"') && page.includes('src="data:image/svg+xml;base64,'));
+  }
+
   const missing = build({ OMIT_ENTRY: '1' });
   assert.notEqual(missing.status, 0);
   assert.match(missing.stderr + missing.stdout, /Missing primary for foundations\/start-here/);

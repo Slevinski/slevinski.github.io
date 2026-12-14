@@ -64,10 +64,7 @@ export async function renderDocument({ series, entry, companion }: Selection) {
       if (!url.href.startsWith(root)) throw new Error(`Invalid reference in ${series.slug}/${path}: ${href}`);
       const target = url.href.slice(root.length).split(/[?#]/)[0];
       if (token.type === 'image') {
-        const response = await fetchSource(series.slug, target, companion?.ref);
-        const type = response.headers.get('content-type');
-        if (!type?.startsWith('image/')) throw new Error(`Invalid image ${series.slug}/${target}`);
-        token.href = `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
+        token.href = await inlineImage(series.slug, target, companion?.ref);
       } else {
         const linked = series.entries.find(item => item.path === target || item.companions.some(doc => doc.path === target));
         const view = linked?.companions.find(doc => doc.path === target);
@@ -78,4 +75,11 @@ export async function renderDocument({ series, entry, companion }: Selection) {
   });
   const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
   return { overview, html, title, preview };
+}
+
+export async function inlineImage(slug: string, target: string, ref?: string) {
+  const response = await fetchSource(slug, target, ref);
+  const type = response.headers.get('content-type');
+  if (!type?.startsWith('image/')) throw new Error(`Invalid image ${slug}/${target}`);
+  return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
 }

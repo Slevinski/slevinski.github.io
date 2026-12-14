@@ -1,0 +1,449 @@
+{
+  "Brazil as the Empirical Center of SignWriting": [
+    "Brazil is the first major empirical anchor of the",
+    "Brazil is the strongest documented empirical center for SignWriting",
+    "The available record establishes a documented floor for Brazilian",
+    "Brazil matters because the evidence is not only individual",
+    "Brazil turns SignWriting from an abstract proposal into a",
+    "Brazil is the strongest documented empirical center, but the"
+  ],
+  "Evidence Boundaries and Adoption Limits": [
+    "The limits of current SignWriting evidence are part of",
+    "Evidence boundaries make the adoption case more credible by",
+    "Current evidence supports existence, documented anchors, technical maturity, and",
+    "The evidence does not yet provide a complete global",
+    "Responsible readers can cite strong anchors while keeping broader"
+  ],
+  "Sutton SignWriting Evidence and Adoption Overview": [
+    "Documented use, institutional anchors, and evidence boundaries show where",
+    "Documented SignWriting use must be separated from broader claims",
+    "The series treats documented use, institutional anchors, and evidence",
+    "Brazil and South Korea do different evidence work and",
+    "Readers can begin with the synthesis, then move to"
+  ],
+  "South Korea as a Current Institutional Case Study": [
+    "South Korea is a current institutional case study for",
+    "South Korea is a current institutional case study, not",
+    "The February 6, 2025 event gives the evidence series",
+    "The dictionary context shows SignWriting operating as public language",
+    "Korea supports a current institutional evidence-point claim, not a"
+  ],
+  "What the Current Evidence Base Shows": [
+    "The current public evidence base supports real-world relevance, identifies",
+    "The current evidence base is strong enough to treat",
+    "The strongest evidence concerns existence, country anchors, institutional anchors,",
+    "Some evidence is real but incomplete, especially around global",
+    "The evidence should be read at three levels: existence,",
+    "The platform can claim real-world relevance, documented anchors, and"
+  ],
+  "Encoding Stewardship and Stability": [
+    "Formal SignWriting is author-stewarded infrastructure. Steve Slevinski stewards the",
+    "Formal SignWriting defines well-formed structures for computation, not good",
+    "Encoding stewardship covers grammar, valid structure, parsing, rendering, search,",
+    "The encoding does not decide spelling quality, local preference,",
+    "FSW and SWU are stable, mature, and no longer",
+    "Open licensing permits use, critique, rejection, alternatives, and forks"
+  ],
+  "Formal SignWriting in Practice": [
+    "The specification matters most when it supports real libraries,",
+    "The technical model becomes durable when it is connected",
+    "A serious technical model should be traceable through real",
+    "The model becomes most valuable when it supports real",
+    "Future builders need a stable model, a legible ecosystem,"
+  ],
+  "Formal SignWriting": [
+    "Formal SignWriting models a sign as a structured word",
+    "Formal SignWriting treats written sign as text that can",
+    "The central explanatory move is simple: a sign is",
+    "Formal SignWriting works because it does not force spatial",
+    "Once the two-part word is clear, the rest of"
+  ],
+  "FSW and SWU": [
+    "Formal SignWriting depends on clear plain-text encodings. FSW and",
+    "FSW and SWU are plain-text encodings of the same",
+    "SWU is not vague Unicode text. It defines exact",
+    "SWU symbol characters are derived systematically from base, fill,",
+    "FSW and SWU use the same bounded numeric space",
+    "Conversion matters because the model remains legible across multiple",
+    "The style string is presentation markup, not part of"
+  ],
+  "Grammar of Formal SignWriting": [
+    "Formal SignWriting becomes reliable technical text when its token",
+    "Grammar defines what counts as well-formed text before search",
+    "Grammar begins by naming the technical roles of the",
+    "Grammar explains how prefix, signbox, symbols, and coordinates fit",
+    "Regular expressions matter because they make the grammar processable"
+  ],
+  "Formal SignWriting Overview": [
+    "Plain-text encodings, grammar, search, layout, rendering, styling, and implementation",
+    "Formal SignWriting defines the text model that lets written",
+    "The series keeps canonical text, layout, rendering, styling, search,",
+    "Readers can move from the core Formal SignWriting model"
+  ],
+  "Rendering Formal SignWriting": [
+    "Formal SignWriting needs a clear distinction between canonical text",
+    "Rendering is a technical consequence of the model rather",
+    "Rendering needs practical output models that preserve copyable text",
+    "Rendering has to solve layout questions that arise from",
+    "A strong rendering architecture preserves canonical text while allowing"
+  ],
+  "Searching Signed Text": [
+    "Formal SignWriting supports serious search because its query language,",
+    "Search is a first-class technical consequence of the model",
+    "Search needs a compact syntax that can express exact,",
+    "Search becomes practical when it can tolerate controlled variation",
+    "Search is a pipeline that turns encoded text into"
+  ],
+  "Sign Text Layout": [
+    "Sign text layout extends the signbox into passages. Vertical",
+    "Passages need rules for writing direction, lanes, centering, and",
+    "A shared center gives layout tools a stable reference",
+    "Vertical writing uses left, middle, and right lanes; horizontal",
+    "Hybrid centering rules and SW1-SW4 profiles provide shared implementation",
+    "Layout defines passage structure; rendering produces visible output through"
+  ],
+  "Styling Signs": [
+    "The style string is optional light markup for customizing",
+    "The style string belongs to the presentation layer rather",
+    "The style string can describe whole-sign appearance without redefining",
+    "The style string can also target particular symbols inside",
+    "Separating styling from encoding and rendering keeps the technical"
+  ],
+  "The Shape of a Sign": [
+    "A Formal SignWriting word is not complete until its",
+    "The signbox is where Formal SignWriting becomes visibly spatial",
+    "Symbol classes matter because they support different jobs in",
+    "Coordinates, tight bounding boxes, and maximum coordinates make the",
+    "Normalization is one of the strongest technical moves in"
+  ],
+  "Language Without Sound": [
+    "Language is not tied to sound. Spoken, signed, tactile,",
+    "Language is not sound. It is a brain system.",
+    "Spoken language begins with sensory preprocessing before meaning.",
+    "Sign language shows that language does not require sound.",
+    "Braille and tactile signing show that language and literacy",
+    "Early development organizes language through accessible input, not through",
+    "The central issue is not only what language exists",
+    "Literacy adds durable symbolic input and output to an",
+    "A small set of cases clarifies where language pathways",
+    "The missing issue is not language itself, but durable",
+    "Durable written sign lets language function as text across",
+    "Established science makes the topic credible; open questions make",
+    "The ecosystem already exists; continuity, stewardship, and accountable structure",
+    "One shared SignWriting text infrastructure can serve many disciplines",
+    "Language, literacy, and writable sign lead to a concrete"
+  ],
+  "Start Here": [
+    "Sutton SignWriting is a writing system for signed languages.",
+    "Sutton SignWriting is a writing system for signed languages",
+    "Signed languages are full human languages, and they need",
+    "The platform uses durable signed text, infrastructure, and pathways",
+    "Different audiences need different documents, and the platform works",
+    "The main public series move from concept to research,",
+    "One short sequence carries a reader from the public",
+    "Different readers can enter through the path that matches",
+    "The platform clarifies the ideas, documents the reality, and",
+    "The best first move is to read the two"
+  ],
+  "The Shape of Writing": [
+    "Most people think writing is a line because most",
+    "Writing systems differ in how they organize language in",
+    "Point, line, and plane are a simple way to",
+    "Point-like writing compresses structure into a bounded unit, even",
+    "Line-based writing depends on order, while most layout is",
+    "Plane-based writing makes position, relation, and simultaneity part of",
+    "Signed languages are fully linguistic, but they have often",
+    "Different literacy pathways make the signed-language writing gap easier",
+    "SignWriting's plane-based form depends on a shared symbol inventory",
+    "ISWA 2010 stabilizes symbol identity, and Formal SignWriting preserves",
+    "Once plane-based writing has a stable alphabet and processable",
+    "The shape-of-writing claim is strong, while the reading, educational,",
+    "Signed-language plane writing belongs in the broader science of"
+  ],
+  "Country Ambassadors": [
+    "Country ambassadors give Sutton SignWriting trusted local help with",
+    "Local context matters, and international outreach cannot be centralized",
+    "Ambassadors are local connectors, not legal, financial, or institutional",
+    "Start with a small pilot, shared materials, visible recognition,",
+    "If funding becomes available, stipends should be modest, transparent,"
+  ],
+  "Executive Brief": [
+    "Sutton SignWriting is a documented international system with real",
+    "Sutton SignWriting is existing research infrastructure with real assets",
+    "The asset base is substantial; the gap is stable",
+    "A first-stage stewardship structure would fund maintenance, documentation, translation,",
+    "A PI, host structure, consortium, or fiscal sponsor could"
+  ],
+  "Host Structure and Stewardship Requirements": [
+    "Sutton SignWriting requires a durable stewardship structure, but the",
+    "A host structure should steward existing value rather than",
+    "Minimum host functions include technical stewardship, data stewardship, documentation,",
+    "A host does not need to solve every research,",
+    "The strongest model is a host, consortium, or fiscal-sponsor"
+  ],
+  "Infrastructure and Stewardship": [
+    "Sutton SignWriting is existing infrastructure with real assets, active",
+    "Sutton SignWriting already includes domains, servers, code, data, fonts,",
+    "Real international use already creates maintenance, scaling, documentation, and",
+    "The main risks are practical: service interruptions, loss of",
+    "A host structure would make responsibility, maintenance, research use,"
+  ],
+  "Infrastructure Core and Philanthropy": [
+    "Grants are essential for research, but they often leave",
+    "A small infrastructure core would make standards, software, data,",
+    "The core handles functions that grants often depend on",
+    "Philanthropy fits as a continuity pathway that complements grants",
+    "The first promise is not universal adoption; it is"
+  ],
+  "International Shared Support": [
+    "Sutton SignWriting already supports international education, research, public language",
+    "Sutton SignWriting has international dependence, so its stewardship model",
+    "The model combines an accountable host or fiscal-sponsor structure,",
+    "Partners can strengthen the case through evidence, introductions, proposals,",
+    "The practical next step is to collect bounded evidence,"
+  ],
+  "Sutton SignWriting Infrastructure and Program Overview": [
+    "Continuity, stewardship functions, host structure, international coordination, and program",
+    "Existing SignWriting infrastructure needs a stewardship structure that keeps",
+    "The series names concrete continuity functions instead of treating",
+    "Readers can start with the executive brief, then move",
+    "Stewardship can be organized through a host, consortium, fiscal"
+  ],
+  "Relevant Precedents for SignWriting Infrastructure": [
+    "Sutton SignWriting is unusual, but the institutional pattern it",
+    "SignWriting is unusual, but the infrastructure pattern it needs",
+    "Archive, language documentation, corpus, and data-infrastructure examples show how",
+    "The shared pattern is mature assets first, institutional anchoring",
+    "Precedents should support host conversations without implying that any"
+  ],
+  "SignWriting, AI, and Layered Stewardship": [
+    "SignWriting can help sign-language AI governance by separating layers",
+    "Sign-language AI governance often collapses signs, records, media, datasets,",
+    "Individual written signs are reusable linguistic forms; records around",
+    "Authored passages, corpora, videos, and dataset exports require distinct",
+    "FSW and SWU define computational validity; they do not",
+    "Affected signers, signing communities, educators, readers, local stakeholders, and"
+  ],
+  "Sutton SignWriting Language and Literacy Research Overview": [
+    "Language pathways, literacy layering, reading questions, and study design",
+    "Signed-language writing opens a research program about language pathways,",
+    "The series distinguishes conceptual possibility, documented use, research design,",
+    "The series moves from language pathways into research-program design",
+    "The series defines a research space without treating documented"
+  ],
+  "Reading Signed Text": [
+    "The next hard-science question after The Four Language Pathways",
+    "Reading signed text is not only decoding symbols; it",
+    "Signed-text reading raises questions about unit recognition, near-neighbor competition,",
+    "Reading signed text also depends on passage layout, syntactic",
+    "The paper leads to lexical recognition studies, short-passage reading",
+    "The current record supports research readiness, not large-scale claims"
+  ],
+  "Research Program for Literacy Without Sound": [
+    "The pathway model and reading-signed-text agenda become a practical",
+    "The pathway model and reading agenda need practical studies,",
+    "The program begins with reading and literacy studies, Brazil-grounded",
+    "Phase-one work should include institutional mapping, materials audits, reader-experience",
+    "The program depends on community involvement, accessible consent, data",
+    "Phase one should produce durable research assets: an institutional"
+  ],
+  "The Four Language Pathways": [
+    "Language input, language output, literacy input, and literacy output",
+    "Language development, literacy, and signed-language writing need a model",
+    "The model distinguishes language input, language output, literacy input,",
+    "The model creates testable expectations about early access, direct",
+    "The pathway model leads into reading, recognition, syntax, spatial",
+    "The pathway model defines a research space; it does"
+  ],
+  "A Layer-Based Evaluation of Signed Language Writing Systems": [
+    "The review framework is demonstrated across a bounded core",
+    "The paper applies the framework to Filhol, Grushkin, Thiessen,",
+    "Each case sees a real part of the problem,",
+    "The comparison shows why semantic representation, literacy design, symbol",
+    "Layer-level and full-path judgments preserve valid insights while preventing"
+  ],
+  "A Review of Filhol (2020)": [
+    "Filhol is right about the limits of video and",
+    "Filhol is right that video is not writing and",
+    "The paper extends too far when it treats SignWriting",
+    "Through the framework, Filhol is valuable as semantic-layer prompting,",
+    "The review clarifies why semantic representation, signed writing, and"
+  ],
+  "From Critique to Construction: Priorities for Signed-Language Writing Infrastructure": [
+    "The critical review series points toward constructive priorities rather",
+    "The review series should lead from diagnosis toward infrastructure",
+    "The review series clarified that signed writing must be",
+    "The next priorities are evidence, corpora, tooling, interoperability, data",
+    "Construction should sound disciplined, collaborative, and evidence-building rather than"
+  ],
+  "Full-Path Critique Framework for Signed-Language Writing and Text Infrastructure": [
+    "The shared evaluative framework distinguishes system layers from adjacent-purpose",
+    "Signed-language writing proposals are often misread when system layers,",
+    "The method depends on separating writing from encoding and",
+    "The framework evaluates system layers, adjacent-purpose categories, claim scope,",
+    "The framework separates layer-level judgment from full-path judgment, then",
+    "The goal is constructive critique: preserve what each source"
+  ],
+  "A Review of Grushkin (2017)": [
+    "Grushkin is right about the need for signed writing",
+    "Grushkin is strong on the need for signed writing",
+    "The argument narrows too quickly when a plausible alphabetic-transfer",
+    "Through the framework, Grushkin is strong on need, plausible",
+    "The durable contribution is the need for signed writing;"
+  ],
+  "A Review of Martin (2000)": [
+    "Martin's 2000 paper is an important sympathetic comparison rather",
+    "Martin is an important SignWriting-positive comparison that recognizes signed",
+    "The paper sometimes overstates what SignWriting had already proven",
+    "Through the framework, Martin is strong on the writing",
+    "Martin's durable value is that it sees SignWriting as"
+  ],
+  "A Review of Meletis and Dürscheid (2022)": [
+    "Writing Systems and Their Use is one of the",
+    "Writing Systems and Their Use is treated as a",
+    "The book provides useful ground for discussing autonomy, graphetics,",
+    "The framework still appears incomplete when signed language writing",
+    "The review connects general grapholinguistic theory to the platform's"
+  ],
+  "A Review of Official Unicode SignWriting": [
+    "The accepted Unicode SignWriting design and later assumptions around",
+    "Official Unicode SignWriting solved a real character-inventory problem but",
+    "Unicode can encode characters and script identity without automatically",
+    "The unresolved issue is how to preserve symbol identity,",
+    "The Unicode record should be preserved as partial standardization,"
+  ],
+  "Signed Language Writing Critical Review Series Overview": [
+    "The review series asks what problem each source actually",
+    "Writing, notation, encoding, standards, tools, datasets, and infrastructure claims",
+    "The review method separates writing, notation, encoding, rendering, infrastructure,",
+    "Readers can enter through the method, internal baseline, core",
+    "The series credits real strengths, names limits, separates layer-level"
+  ],
+  "Sutton SignWriting and Formal SignWriting Through the Framework": [
+    "The review framework also clarifies Sutton SignWriting and Formal",
+    "The framework is applied to SignWriting and Formal SignWriting",
+    "SignWriting is the human writing system; Formal SignWriting is",
+    "The combined system is strongest for durable signed text",
+    "SignWriting and Formal SignWriting establish a coherent full-path model,"
+  ],
+  "A Review of Thiessen (2011)": [
+    "Thiessen is one of the stronger early engagements with",
+    "Thiessen is one of the stronger early engagements with",
+    "The thesis correctly identifies structure but locates too much",
+    "Through the framework, Thiessen is strong on spatial organization",
+    "The thesis establishes that SignWriting has describable internal structure,"
+  ],
+  "Chronology and Record": [
+    "The main Unicode proposals, support letters, collation responses, design",
+    "The current position comes from a real document trail",
+    "Early Unicode discussions proceeded under a two-stage expectation: first",
+    "The official block was approved, but production-level symbol identity",
+    "Later design presentations and options clarified the problem further,",
+    "The documentary trail supports a compatibility critique, not the"
+  ],
+  "Developer Notes": [
+    "Developers need clear boundaries around what to store, what",
+    "Use FSW as canonical production text and SWU as",
+    "A healthy codebase makes canonical, interchange, compatibility, and experimental",
+    "Developers need more than named characters and fonts. They",
+    "Do not migrate existing data unless the compatibility questions",
+    "The computational question is now more about dataset quality",
+    "Bridge packages are useful, but they should be described"
+  ],
+  "Facial Orthography Boundary": [
+    "This practitioner guide helps readers choose Sutton SignWriting text",
+    "The official Unicode SignWriting block should not be used",
+    "Sutton SignWriting production facial writing must preserve selected symbols",
+    "HEAD plus facial marks is not a partial Sutton",
+    "A higher-level production model may preserve SignWriting, but that",
+    "A conformance suite can prove failure, but it cannot",
+    "The official Unicode block is not the symbol layer,"
+  ],
+  "Unicode and SignWriting Overview": [
+    "Unicode history, current production encodings, compatibility limits, developer guidance,",
+    "Unicode history, compatibility issues, current production encodings, and SignWriting",
+    "Official Unicode encoding and production-preserving Sutton SignWriting text models",
+    "Readers can move from the overview into the production",
+    "The series critiques production-compatibility limits in the current official"
+  ],
+  "Unicode Overview": [
+    "The official Unicode SignWriting block can name much of",
+    "Unicode can name SignWriting characters, but the current official",
+    "People often treat a Unicode block as proof that",
+    "Naming characters, preserving production-level facial authorship, and encoding complete",
+    "In the facial system, the official model shifts part",
+    "The current ecosystem still relies on FSW and SWU",
+    "Any realistic next step begins with honest acknowledgment of"
+  ],
+  "Wikimedia Brief": [
+    "Wikimedia and other public-platform readers need to understand why",
+    "The Unicode issue is still practical for Wikimedia projects",
+    "Wikimedia projects usually encounter the problem first as custom",
+    "The real gap is not only missing fonts. It",
+    "Current Sutton SignWriting workflows rely on FSW and SWU",
+    "Public discussion is most useful when it starts from"
+  ],
+  "Handwriting and Spatial Script Practice": [
+    "A writing system is not only a formal model,",
+    "A writing system is not only a formal model",
+    "Block printing, shorthand, and cursive traditions are important but",
+    "Handwriting introduces variation, but variation is normal in writing",
+    "The handwriting record should become more visible through documentation,",
+    "The paper treats handwriting as real writing practice while"
+  ],
+  "Human Writing and Machine Encoding": [
+    "SignWriting is first a human writing system and only",
+    "SignWriting is first a human writing system and only",
+    "A spatial written sign can be serialized for machines",
+    "The paper separates human written signs, symbol inventory, signbox,",
+    "Formal SignWriting shows how authored plane-based signs can remain",
+    "The paper warns against treating symbols alone as writing,"
+  ],
+  "Iconicity, Convention, and Legibility": [
+    "Iconicity is not the opposite of writing. Visually motivated",
+    "Iconicity is often mistaken for evidence that a system",
+    "SignWriting uses iconic resources, but it is not free",
+    "Convention turns motivated visual form into repeatable, teachable, contrastive",
+    "The paper connects plane-based writing and authored space to",
+    "Convention makes iconic form writable, but it does not"
+  ],
+  "Kinematography and the Limits of Writing-System Typology": [
+    "Kinematography is a candidate analytic term for writing whose",
+    "Kinematography is proposed as a bounded pressure-test term for",
+    "The term names a representational axis, not the same",
+    "The paper defines minimum criteria and failure conditions so",
+    "The value of the term is that it reveals",
+    "The term should be rejected or revised if it"
+  ],
+  "Other Sign Language Scripts and Their Conceptions": [
+    "ASL-phabet, HamNoSys, and ASLwrite represent distinct answers to different",
+    "Other sign-language scripts clarify the field and prevent SignWriting",
+    "ASL-phabet, HamNoSys, ASLwrite, and SignWriting imply different ideas about",
+    "SignWriting is unusually complete because it links script design,",
+    "Other scripts are relevant because they sharpen the question:",
+    "The comparison is not a ranking of scripts; it"
+  ],
+  "Writing and Representation in Sutton SignWriting Overview": [
+    "Plane-based composition, authored space, convention, handwriting, machine encoding, and",
+    "SignWriting raises writing-systems questions about spatial authorship, plane-based composition,",
+    "The series distinguishes plane-based organization, authored space, iconicity, convention,",
+    "Readers can move from typology into authored space, legibility,",
+    "The series extends writing-systems vocabulary without making typology, evidence,"
+  ],
+  "Perspective and Authored Space": [
+    "Authored viewpoint, spatial relation, symbol placement, and passage orientation",
+    "If signed writing inhabits a plane, the next question",
+    "SignWriting uses learned viewpoint conventions rather than uncontrolled visual",
+    "Symbol placement and relation are part of the written",
+    "If authored space matters, the technical model must preserve",
+    "Authored space means learned written viewpoint and placement, not"
+  ],
+  "Plane-Based Writing and Script Typology": [
+    "SignWriting is best understood through a two-axis typological account:",
+    "SignWriting strains familiar writing-system categories because its written unit",
+    "A two-axis account separates what writing represents from how",
+    "The paper distinguishes SignWriting from pictorial drawing, featural script,",
+    "SignWriting contributes a clearer case for plane-based writing and",
+    "Plane-based writing names an organizational axis; it does not"
+  ]
+}
