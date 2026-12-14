@@ -45,7 +45,11 @@
     {#if font}
       <div class="rendering">
         {#each result.units as unit}
-          {@html unit.kind === 'sign' ? font.signSvg(unit.geometry) : font.symbolSvg(unit.geometry)}
+          {#if unit.geometry}
+            {@html unit.kind === 'sign' ? font.signSvg(unit.geometry) : font.symbolSvg(unit.geometry)}
+          {:else}
+            <span>No spatial symbols to render.</span>
+          {/if}
         {/each}
       </div>
     {/if}

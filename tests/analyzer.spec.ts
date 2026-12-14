@@ -50,3 +50,17 @@ test('unfamiliar text survives one decode and an explicit empty input stays empt
   await page.goto(legacy + '/text/');
   await expect(input).toHaveValue('');
 });
+
+test('adjacent SWU signs form a passage without inserting spaces', async ({ page }) => {
+  await page.goto(legacy + '/swu/' + unicode.repeat(2));
+  await expect(page.getByRole('status')).toHaveText('SWU passage');
+  await expect(page.getByLabel('Equivalent FSW')).toHaveText(sign.repeat(2));
+  await expect(page.locator('main svg .sym-line')).toHaveCount(2);
+});
+
+test('a sorting sequence without spatial symbols still converts', async ({ page }) => {
+  await page.goto(legacy + '/fsw/AS10000M500x500');
+  await expect(page.getByRole('status')).toHaveText('FSW sign');
+  await expect(page.getByLabel('Equivalent SWU')).toHaveText('𝠀񀀁𝠃𝤆𝤆');
+  await expect(page.getByText('No spatial symbols to render.')).toBeVisible();
+});

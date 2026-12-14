@@ -1,13 +1,14 @@
+import { parse as parseSwu } from '@sutton-signwriting/core/swu';
 import { compose, parse } from '@sutton-signwriting/core/fsw';
 import { fsw2swu, key2swu, swu2fsw } from '@sutton-signwriting/core/convert';
 
-function unit(input: string) {
+function parseUnit(input: string) {
   const fsw = swu2fsw(input);
   const sign = parse.sign(fsw);
   const symbol = parse.symbol(fsw);
   let kind: 'sign' | 'symbol';
   let swu: string;
-  if (sign.spatials?.length && compose.sign(sign) === fsw) {
+  if (sign.box && compose.sign(sign) === fsw) {
     kind = 'sign';
     swu = fsw2swu(fsw);
   } else if (symbol.symbol && compose.symbol(symbol) === fsw) {
@@ -17,20 +18,28 @@ function unit(input: string) {
 
   if (swu === fsw || swu2fsw(swu) !== fsw) return;
   // Only send the parsed SignWriting geometry to the SVG renderer.
-  const geometry = fsw.split('-')[0];
+  const geometry = kind === 'sign' && !sign.spatials?.length ? null : fsw.split('-')[0];
   if (input === fsw) return { kind, geometry, encoding: 'FSW', equivalent: swu };
   if (input === swu) return { kind, geometry, encoding: 'SWU', equivalent: fsw };
+}
+
+function splitPassage(part: string) {
+  // The package can skip unfamiliar text. Only split when it accounts for every character.
+  const signs = parse.text(part);
+  if (signs.length > 1 && signs.join('') === part) return signs;
+  const unicode = parseSwu.text(part);
+  return unicode.length > 1 && unicode.join('') === part ? unicode : [part];
 }
 
 export function analyze(input: string) {
   const units = [];
   let equivalent = '';
-  for (const part of input.split(/(\s+)/)) {
+  for (const part of input.split(/(\s+)/).flatMap(splitPassage)) {
     if (!part.trim()) {
       equivalent += part;
       continue;
     }
-    const item = unit(part);
+    const item = parseUnit(part);
     if (!item || (units.length && item.encoding !== units[0].encoding)) return;
     units.push(item);
     equivalent += item.equivalent;
