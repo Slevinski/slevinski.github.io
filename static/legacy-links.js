@@ -6,6 +6,11 @@ const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
   .map(([slug, entries]) => [slug, new Map(entries)]));
 
 function followLegacyLink() {
+  const analyzer = /^#page\/formal-signwriting-analyzer(?:\/(fsw|swu|text)\/(.*))?$/.exec(location.hash);
+  if (analyzer) {
+    location.replace('/analyzer/' + (analyzer[1] ? '#' + analyzer[1] + '/' + analyzer[2] : ''));
+    return;
+  }
   const reading = /^#page\/iswa-(about|reference)(\/.*)?$/.exec(location.hash);
   if (reading) {
     const args = reading[2] ? "#" + reading[2].slice(1) : "";

@@ -13,8 +13,8 @@ test('the public index covers the reading pages and each published document once
   const routes = new Map(records.map(record => [record.route, record]));
   expect(routes.size).toBe(records.length);
   expect(counts).toEqual({
-    section: 7, page: 17, series: 8, entry: 57, 'primary-document': 57,
-    'companion-document': 27, total: 173
+    section: 7, page: 18, series: 8, entry: 57, 'primary-document': 57,
+    'companion-document': 27, total: 174
   });
   expect(records).toHaveLength(counts.total);
   for (const [kind, total] of Object.entries(counts)) {

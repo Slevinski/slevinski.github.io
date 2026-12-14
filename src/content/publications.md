@@ -7,3 +7,5 @@ Use the platform DOI to cite the complete release. For a claim from a particular
 The living guides below follow the current public source and can change after a release. When quoting a guide, link to its source and include the date you read it.
 
 [Search the site](/search/)
+
+[Formal SignWriting Analyzer](/analyzer/)
