@@ -1,0 +1,46 @@
+{
+  "shared-core": [
+    "foundations/language-without-sound",
+    "foundations/the-shape-of-writing",
+    "language-and-literacy-research/the-four-language-pathways",
+    "evidence-and-adoption/brazil-as-the-empirical-center-of-signwriting",
+    "evidence-and-adoption/evidence-boundaries-and-adoption-limits",
+    "formal-signwriting/the-shape-of-a-sign"
+  ],
+  "new-reader": [
+    "foundations/start-here",
+    "foundations/language-without-sound",
+    "foundations/the-shape-of-writing",
+    "evidence-and-adoption/what-the-current-evidence-base-shows",
+    "formal-signwriting/the-shape-of-a-sign"
+  ],
+  "ai-technical": [
+    "formal-signwriting/the-shape-of-a-sign",
+    "formal-signwriting/overview",
+    "formal-signwriting/fsw-and-swu",
+    "formal-signwriting/searching-signed-text",
+    "infrastructure-and-program/signwriting-ai-and-layered-stewardship"
+  ],
+  "researcher": [
+    "foundations/language-without-sound",
+    "language-and-literacy-research/the-four-language-pathways",
+    "language-and-literacy-research/reading-signed-text",
+    "language-and-literacy-research/research-program-for-literacy-without-sound",
+    "evidence-and-adoption/brazil-as-the-empirical-center-of-signwriting",
+    "evidence-and-adoption/evidence-boundaries-and-adoption-limits"
+  ],
+  "stewardship-funder": [
+    "infrastructure-and-program/executive-brief",
+    "infrastructure-and-program/infrastructure-and-stewardship",
+    "infrastructure-and-program/host-structure-and-stewardship-requirements",
+    "infrastructure-and-program/infrastructure-core-and-philanthropy",
+    "infrastructure-and-program/international-shared-support"
+  ],
+  "standards": [
+    "unicode-and-signwriting/unicode-overview",
+    "unicode-and-signwriting/developer-notes",
+    "unicode-and-signwriting/chronology-and-record",
+    "unicode-and-signwriting/facial-orthography-boundary",
+    "signed-language-writing-critical-review/official-unicode-signwriting-the-character-problem-and-the-written-sign-problem"
+  ]
+}

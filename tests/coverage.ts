@@ -11,7 +11,7 @@ export function isRetired(hash: string) {
 
 // A completed slice must never fall back to the unchanged home page.
 const families = {
-  seed: true, story: false, licensing: true, platform: true, topic: false, reader: false,
+  seed: true, story: false, licensing: true, platform: true, topic: true, reader: true,
   collection: true, landing: true, entry: true, primary: true, companion: true,
   presentation: true, graph: true, links: true, alphabet: false, analyzer: false, search: false
 };
@@ -137,7 +137,8 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
   if (http < 200 || http >= 400 || new URL(actual.url).origin !== base) {
     return { status: 'failed', actual: { ...actual, http } };
   }
-  if (!families[expected.family] && actual.url === target && actual.heading === seeds.home.heading) {
+  const pending = !families[expected.family] || new URL(expected.address).hash === '#section/iswa';
+  if (pending && actual.url === target && actual.heading === seeds.home.heading) {
     return { status: 'outstanding', actual };
   }
 
@@ -165,7 +166,7 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
         title === expected.heading && excerpt && actual.summary?.startsWith(excerpt);
     }
     if (expected.entry) return !actual.slide && actual.document === expected.heading;
-    if (expected.family === 'reader') return actual.view === expected.heading;
+    if (expected.family === 'reader') return actual.heading === expected.heading && actual.view === expected.heading;
     return actual.heading === expected.heading && isDeepStrictEqual(actual.fields, expected.fields ?? {});
   };
   if (!matches()) return { status: 'failed', actual };

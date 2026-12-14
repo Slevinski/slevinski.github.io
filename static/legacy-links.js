@@ -1,3 +1,4 @@
+const sections = JSON.parse(document.currentScript.dataset.sections);
 const entryAliases = JSON.parse(document.currentScript.dataset.aliases);
 const publicationPages = new Set(['licensing', ...document.currentScript.dataset.guides.split(' ')]);
 
@@ -5,6 +6,10 @@ const seriesEntries = new Map(JSON.parse(document.currentScript.dataset.series)
   .map(([slug, entries]) => [slug, new Map(entries)]));
 
 function followLegacyLink() {
+  if (sections[location.hash]) {
+    location.replace(sections[location.hash]);
+    return;
+  }
   if (location.hash === '#section/publications') {
     location.replace('/publications/');
   } else if (location.hash === '#series') {

@@ -47,3 +47,21 @@
     {/each}
   </ul>
 </section>
+
+<section>
+  <h2>Reader paths</h2>
+  <ul>
+    {#each data.paths as path}
+      <li><a href="/publications/reader-paths/{path.slug}/">{path.title}</a></li>
+    {/each}
+  </ul>
+</section>
+
+<section>
+  <h2>Topics</h2>
+  <ul>
+    {#each data.topics as topic}
+      <li><a href="/publications/topics/{topic.slug}/">{topic.title}</a></li>
+    {/each}
+  </ul>
+</section>
