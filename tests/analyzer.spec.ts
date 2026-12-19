@@ -1,3 +1,4 @@
+import { homeSigns } from './home-signs';
 import { expect, test } from '@playwright/test';
 
 const legacy = '/#page/formal-signwriting-analyzer';
@@ -63,4 +64,16 @@ test('a sorting sequence without spatial symbols still converts', async ({ page 
   await expect(page.getByRole('status')).toHaveText('FSW sign');
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('𝠀񀀁𝠃𝤆𝤆');
   await expect(page.getByText('No spatial symbols to render.')).toBeVisible();
+});
+
+test('both home signs open their standard FSW spellings in the analyzer', async ({ page }) => {
+  for (const [caption, spelling] of Object.entries(homeSigns)) {
+    await page.goto('/');
+    const figure = page.getByRole('figure').filter({ hasText: caption });
+    const inspect = figure.getByRole('link', { name: new RegExp(caption + '.*Analyzer') });
+    await expect(inspect).toHaveAttribute('href', '/analyzer/#fsw/' + spelling);
+    await inspect.press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(spelling);
+    await expect(page.getByRole('status')).toHaveText('FSW sign');
+  }
 });

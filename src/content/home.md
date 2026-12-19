@@ -1,3 +1,5 @@
-# Steve Slevinski
+# Sutton SignWriting
 
-I build tools for Sutton SignWriting so you can write in your own sign language online. See the arrows in SIGN? They show how your index fingers move.
+I’m a developer, researcher, and steward of Sutton SignWriting infrastructure. I developed two encodings for written signs and maintain SignPuddle. My work helps people read, write, search, and preserve text in signed languages.
+
+[Institutional Stewardship](#institutional-stewardship) [Research publications](#research)

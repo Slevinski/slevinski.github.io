@@ -1,4 +1,4 @@
-{"address": "https://steveslevinski.me/#home", "family": "seed", "heading": "Steve Slevinski", "path": "/", "origins": ["Old site router, home"]}
+{"address": "https://steveslevinski.me/#home", "family": "seed", "heading": "Sutton SignWriting", "path": "/", "origins": ["Old site router, home"]}
 {"address": "https://steveslevinski.me/#page/about", "family": "story", "heading": "About", "origins": ["PagePanel", "site-index.json", "site.ts"]}
 {"address": "https://steveslevinski.me/#page/ai-orientation", "family": "platform", "heading": "AI Orientation to Sutton SignWriting and Formal SignWriting", "origins": ["platform-record/main", "site-index.json", "site.ts"]}
 {"address": "https://steveslevinski.me/#page/claims-and-evidence-map", "family": "platform", "heading": "Claims and Evidence Map", "origins": ["platform-record/main", "site-index.json", "site.ts"]}

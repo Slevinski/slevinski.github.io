@@ -15,10 +15,10 @@ async function forthcomingArticle(page: Page) {
   return listing.innerText();
 }
 
-test('the prerendered home introduction and Legacy Link open the same Forthcoming listing', async ({ page, browser }) => {
+test('the prerendered home navigation and Legacy Link open the same Forthcoming listing', async ({ page, browser }) => {
   const home = await browser.newPage({ javaScriptEnabled: false });
   await home.goto('/');
-  await home.getByRole('main').getByRole('link', { name: 'Publications' }).click();
+  await home.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Publications' }).click();
   const article = await forthcomingArticle(home);
   await home.close();
 

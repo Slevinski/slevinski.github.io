@@ -18,47 +18,70 @@ async function openHome(page: Page, width: number) {
   await page.goto('/');
 }
 
-for (const width of [360, 1280]) {
-  test(`home pairs the two written signs with their captions without scripts at ${width}px`, async ({ page }) => {
+for (const width of [360, 768, 1280]) {
+  test(`the signed opening adapts to ${width}px without scripts`, async ({ page }) => {
     await openHome(page, width);
-    const figures = page.getByRole('figure');
-    const captions = ['SIGN', 'WRITING'];
-    await expect(figures.locator('figcaption')).toHaveText(captions);
-    for (const caption of captions) {
-      const sign = figures.filter({ hasText: caption }).locator('svg');
-      await expect(sign).toBeInViewport({ ratio: 1 });
-      const bounds = await sign.evaluate((svg: SVGSVGElement) => {
-        const { width, height } = svg.getBBox();
-        return { width, height };
-      });
-      expect(bounds.width).toBeGreaterThan(0);
-      expect(bounds.height).toBeGreaterThan(0);
-      // In the selected dictionary spellings, SIGN is taller and WRITING is wider.
-      expect(bounds.height > bounds.width).toBe(caption === 'SIGN');
-    }
-  });
-
-  test(`home introduces Steve and offers both starting links without scripts at ${width}px`, async ({ page }) => {
-    await openHome(page, width);
-    const main = page.getByRole('main');
+    await page.evaluate(() => document.fonts.ready);
     const portrait = page.getByRole('banner').getByRole('link', { name: 'Steve Slevinski' }).locator('img');
-    await expect(portrait).toBeInViewport({ ratio: 1 });
+    await expect(portrait).toBeVisible();
     expect(await portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(main.getByRole('paragraph').first()).toContainText(/I .*Sutton SignWriting/);
-    await expect(main.getByRole('link', { name: /About/ })).toBeInViewport({ ratio: 1 });
-    const alphabet = main.getByRole('link', { name: /Alphabet/ });
-    await expect(alphabet).toBeInViewport({ ratio: 1 });
-    await alphabet.click();
-    await expect(page).toHaveURL('/alphabet/');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Alphabet');
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toHaveText('Sutton SignWriting');
+    const figures = page.getByRole('figure');
+    await expect(figures.locator('figcaption')).toHaveText([/^SIGN/, /^WRITING/]);
+    for (const figure of await figures.all()) {
+      const link = figure.getByRole('link');
+      await expect(link).toHaveAttribute('href', /^\/analyzer\/#fsw\//);
+      const sign = link.locator('svg');
+      await expect(sign).toBeVisible();
+      expect(await sign.evaluate((svg: SVGSVGElement) => {
+        const { width, height } = svg.getBBox();
+        return width > 0 && height > 0;
+      })).toBe(true);
+    }
+    const [left, right] = await figures.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()));
+    expect(left.top).toBeCloseTo(right.top);
+    expect(left.right).toBeLessThan(right.left);
+    const mission = (await page.getByRole('main').getByRole('paragraph').first().boundingBox())!;
+    if (width === 360) {
+      expect(left.top).toBeGreaterThan(mission.y + mission.height);
+    } else {
+      expect(left.right).toBeLessThan(mission.x);
+      expect(right.left).toBeGreaterThan(mission.x + mission.width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
+}
 
-  test(`the home invitation leads to Support and Steve’s Patreon without scripts at ${width}px`, async ({ page }) => {
+for (const width of [360, 1280]) {
+  test(`institutional and individual support, evidence and contact are available without scripts at ${width}px`, async ({ page }) => {
     await openHome(page, width);
     const main = page.getByRole('main');
-    await expect(main).toContainText('Patreon');
-    await main.getByRole('link', { name: /support/i }).click();
+    const evidence = main.getByRole('region', { name: 'International Use and Research' });
+    const sources = await evidence.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    expect(sources).toEqual([
+      '/publications/evidence-and-adoption/brazil-as-the-empirical-center-of-signwriting/',
+      '/publications/evidence-and-adoption/south-korea-as-a-current-institutional-case-study/',
+      '/publications/evidence-and-adoption/evidence-boundaries-and-adoption-limits/'
+    ]);
 
+    await main.getByRole('link', { name: 'Institutional Stewardship' }).click();
+    const support = main.getByRole('region', { name: 'Stewardship and Support' });
+    await expect(support.getByRole('heading', { name: 'Institutional Stewardship' })).toBeInViewport();
+    await expect(support.getByRole('link', { name: 'Executive Brief' }))
+      .toHaveAttribute('href', '/publications/infrastructure-and-program/executive-brief/');
+    await expect(support.getByRole('link', { name: /Stewardship \/ Funder/ }))
+      .toHaveAttribute('href', '/publications/reader-paths/stewardship-funder/');
+    await expect(support.getByRole('link', { name: /Email/ }))
+      .toHaveAttribute('href', 'mailto:slevinski@signwriting.org?subject=Institutional%20Stewardship');
+    await expect(support.getByRole('link', { name: /Patreon/ })).toHaveAttribute('href', patreon);
+
+    await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click();
+    const contact = page.getByRole('contentinfo');
+    await expect(contact.getByRole('heading', { name: 'Contact' })).toBeInViewport();
+    await contact.getByRole('link', { name: 'Back to top' }).click();
+    await expect(page.getByRole('banner')).toBeInViewport();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Support' }).click();
     await expect(page).toHaveURL('/support/');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Support');
     await expect(page).toHaveTitle('Support · Steve Slevinski');
@@ -91,7 +114,7 @@ for (const width of [360, 1280]) {
     await banner.getByRole('link', { name: 'Steve Slevinski' }).click();
     await expect(page).toHaveURL('/');
     await expect(main).not.toContainText(/my son|Baby Signs/);
-    await main.getByRole('link', { name: /About/ }).click();
+    await banner.getByRole('link', { name: 'About' }).click();
     await expect(page).toHaveURL('/my-story/');
     await banner.getByRole('link', { name: 'Contact' }).click();
     await expect(page).toHaveURL('/#contact');
@@ -183,8 +206,8 @@ for (const width of [360, 1280]) {
     const destinations = ['About', 'Publications', 'Infrastructure', 'Support'];
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link')).toHaveText(destinations);
-    for (const heading of ['Steve Slevinski', ...destinations]) {
-      if (heading !== 'Steve Slevinski') await nav.getByRole('link', { name: heading }).click();
+    for (const heading of [links.home.heading, ...destinations]) {
+      if (heading !== links.home.heading) await nav.getByRole('link', { name: heading }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
       const title = await page.title();
       expect(title).toContain(heading);

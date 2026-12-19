@@ -1,3 +1,1 @@
-## [Publications](/publications/)
-
-How do you look up a sign by the shape of a hand? In my papers I explain how to write a sign, save it as text and find it again.
+In eight publication series, I examine how people write signed languages, where they use SignWriting, and how software preserves their work. The complete release identifies the archived version of each series.

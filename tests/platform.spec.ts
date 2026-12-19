@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import links from './legacy-links.json' with { type: 'json' };
 import { citations } from './coverage';
 
 const source = 'https://github.com/sutton-signwriting/platform-record';
@@ -52,3 +53,40 @@ test('Publications links to attribution and reuse terms', async ({ page }) => {
   await expect(page.getByRole('link', { name: /CC BY 4.0/ }))
     .toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
 });
+
+for (const width of [360, 768, 1280]) {
+  test(`home pairs Current Work with the complete published directory at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/publications/');
+    const published = await page.locator('#series a').evaluateAll(links =>
+      links.map(link => [link.textContent, link.getAttribute('href')]));
+    expect(published).toHaveLength(8);
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Research publications' }).click();
+    const directory = page.getByRole('region', { name: 'Sutton SignWriting Platform' });
+    await expect(directory.getByRole('heading')).toBeInViewport();
+    const work = (await page.getByRole('complementary', { name: 'Current Work' }).boundingBox())!;
+    const research = (await directory.boundingBox())!;
+    if (width === 1280) {
+      expect(work.x + work.width).toBeLessThan(research.x);
+      expect(work.y).toBeCloseTo(research.y);
+      expect(work.width).toBeLessThan(research.width);
+    } else {
+      expect(work.y + work.height).toBeLessThanOrEqual(research.y);
+    }
+
+    const rows = directory.getByRole('listitem');
+    const numbers = (await rows.allInnerTexts()).map(text => text.trim().slice(0, 2));
+    expect(numbers).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
+    expect(await rows.getByRole('link').evaluateAll(links =>
+      links.map(link => [link.textContent, link.getAttribute('href')]))).toEqual(published);
+    await expect(rows.getByRole('paragraph')).toHaveText(published.map(() => /\S/));
+    const { version, doi } = links.publications.record;
+    await expect(directory).toContainText(version);
+    await expect(directory.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', source + '/tree/' + version);
+    await expect(directory.getByRole('link', { name: 'Zenodo' })).toHaveAttribute('href', 'https://doi.org/' + doi);
+    await directory.getByRole('link', { name: 'Executive Brief' }).click();
+    await expect(page).toHaveURL('/publications/infrastructure-and-program/executive-brief/');
+  });
+}

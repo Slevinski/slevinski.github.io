@@ -1,11 +1,12 @@
 <script lang="ts">
   import { marked } from 'marked';
   import { guides } from '../lib/guides';
-  import Infrastructure from '../lib/Infrastructure.svelte';
-  import ReadingPage from '../lib/ReadingPage.svelte';
-  import markdown from '../content/home.md?raw';
-  import startingLinks from '../content/home-links.md?raw';
-  import publications from '../content/home-publications.md?raw';
+  import CurrentWork from '../lib/CurrentWork.svelte';
+  import HomeOpening from './HomeOpening.svelte';
+  import ResearchDirectory from './ResearchDirectory.svelte';
+  import ToolLinks from '../lib/ToolLinks.svelte';
+  import software from '../content/home-software.md?raw';
+  import evidence from '../content/home-evidence.md?raw';
   import support from '../content/home-support.md?raw';
   import type { PageProps } from './$types';
 
@@ -20,132 +21,92 @@
     data-guides={guides.map(guide => guide.slug).join(' ')}></script>
 </svelte:head>
 
-<div class="welcome">
-  <div class="intro">
-    <ReadingPage {markdown} titleSuffix="Sutton SignWriting" />
-  </div>
-  <div class="signs" role="group" aria-label="American Sign Language in Sutton SignWriting">
-    {#each data.heroSigns as sign}
-      <figure>
-        <div aria-hidden="true">{@html sign.svg}</div>
-        <figcaption class="label">{sign.caption}</figcaption>
-      </figure>
-    {/each}
-  </div>
-  <div class="starting-links">
-    {@html marked.parse(startingLinks, { async: false })}
-  </div>
+<HomeOpening signs={data.heroSigns} />
+<div class="directory">
+  <CurrentWork />
+  <ResearchDirectory release={data.release} />
 </div>
-<Infrastructure featured />
-<div class="more">
-  {#each [publications, support] as introduction}
-    <section>
-      {@html marked.parse(introduction, { async: false })}
-    </section>
-  {/each}
-</div>
+<section aria-labelledby="software">
+  <h2 id="software">Software and Infrastructure</h2>
+  {@html marked.parse(software, { async: false })}
+  <nav aria-label="Interactive tools">
+    <strong class="label">Tools</strong>
+    <ToolLinks />
+  </nav>
+</section>
+<section aria-labelledby="international">
+  <h2 id="international">International Use and Research</h2>
+  {@html marked.parse(evidence, { async: false })}
+</section>
+<section id="institutional-stewardship" aria-labelledby="support">
+  <h2 id="support">Stewardship and Support</h2>
+  {@html marked.parse(support, { async: false })}
+</section>
 
 <style>
-  :global(main):has(.welcome) {
-    max-width: none;
-    padding-block: clamp(1.5rem, 5vw, 4rem);
+  :global(main):has(.directory) { max-width: none; padding-bottom: 0; }
+  .directory :global(h2), h2 {
+    font: 510 clamp(1.75rem, 2.6vw, 2.5rem)/1.05 var(--serif);
+    letter-spacing: -.04em;
+    text-wrap: balance;
   }
 
-  .welcome {
-    padding-bottom: 2.25rem;
-    border-bottom: 1px solid var(--line);
+  @media (width > 53.125rem) {
+    .directory {
+      display: grid;
+      grid-template-columns: 37% 1fr;
+      column-gap: 4%;
+    }
   }
 
-  .signs {
+  @media (min-width: 65rem) {
+    .directory { grid-template-columns: 32% 1fr; column-gap: 5%; }
+  }
+
+  section {
+    margin: 0;
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+    font-size: .9375rem;
+  }
+
+  section :global(ul) {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    gap: 1.375rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+
+  section :global(h3) { margin: 0; font: 660 1.125rem/1.35 var(--sans); letter-spacing: -.025em; }
+  section :global(p) { margin: .75em 0 0; }
+  section :global(a) { font-weight: 550; }
+  nav {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    margin-top: 1rem;
-    padding: 1.25rem 0;
+    gap: .625rem 1.5rem;
+    margin-top: 1.875rem;
+    padding: 1rem 1.375rem;
     background: var(--tint);
   }
 
-  figure {
-    margin: 0;
-    text-align: center;
+  @media (width > 53.125rem) {
+    section :global(ul) { grid-template-columns: repeat(3, 1fr); }
   }
 
-  figure + figure { border-left: 1px solid var(--line); }
-
-  figure div {
-    display: grid;
-    place-items: center;
-    height: 6.5rem;
-    margin-bottom: .8rem;
+  @media (width > 40rem) {
+    #institutional-stewardship :global(ul) { grid-template-columns: 1.6fr 1fr; }
   }
 
-  figure :global(svg) {
-    scale: 1.5;
+  @media (min-width: 65rem) {
+    section { display: grid; grid-template-columns: 26% 1fr; column-gap: 5%; }
+    section :global(ul) { margin: 0; }
   }
 
-  .intro :global(h1) {
-    font-size: clamp(2.1rem, 5vw, 4rem);
-  }
-
-  .intro :global(p) {
-    margin: 1rem 0 0;
-    font-size: clamp(1.1rem, 1.8vw, 1.35rem);
-  }
-
-  .starting-links :global(p:last-child) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    margin-bottom: 0;
-  }
-
-  .starting-links :global(a) {
-    padding: .65rem 1rem;
-    border: 1px solid var(--accent);
-    border-radius: .35rem;
-    text-align: center;
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  .starting-links :global(a:first-child) {
-    background: var(--accent);
-    color: white;
-  }
-
-  .starting-links :global(a:hover), .starting-links :global(a:focus-visible) {
-    text-decoration: underline;
-  }
-
-  @media (max-width: 30rem) {
-    .starting-links :global(a) {
-      flex-grow: 1;
-      padding-inline: .4rem;
-      font-size: .95rem;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    figure div { height: 9rem; }
-    figure :global(svg) { scale: 2; }
-
-    .more {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3rem;
-    }
-  }
-
-  @media (min-width: 60rem) {
-    .welcome {
-      display: grid;
-      grid-template-columns: 3fr 2fr;
-      column-gap: 3rem;
-    }
-
-    .signs {
-      grid-area: 1 / 2 / 3;
-      margin: 0;
-    }
+  @media (max-width: 53.125rem) {
+    nav { display: grid; }
+    section { padding-block: 1.875rem; }
   }
 </style>

@@ -1,0 +1,10 @@
+{
+  "foundations": "How a two-dimensional script can represent signed languages directly.",
+  "evidence-and-adoption": "What school, university, and public records establish about the use of SignWriting.",
+  "signed-language-writing-critical-review": "A framework for evaluating research, standards, tools, and datasets against their stated aims.",
+  "writing-and-representation": "How perspective, symbol placement, and writing conventions shape the legibility of a sign.",
+  "formal-signwriting": "How software encodes signs as plain text, searches by symbol, and renders the written form.",
+  "language-and-literacy-research": "Proposed studies of how people read signed text and develop literacy.",
+  "infrastructure-and-program": "How institutions could sustain public services, preserve dictionaries, and support research.",
+  "unicode-and-signwriting": "SignWriting in the Unicode Standard and compatibility guidance for developers and standards bodies."
+}

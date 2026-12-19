@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 
 test.use({ javaScriptEnabled: false });
 
@@ -64,24 +63,26 @@ test('readers can choose by purpose and see Steve’s role beside each project',
 });
 
 for (const width of [360, 1280]) {
-  test(`home features the same four linked projects and roles at ${width}px`, async ({ page }) => {
+  test(`home links to working software, the dictionary export and three tools at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    const featured = page.getByRole('region', { name: 'Infrastructure' });
-    const rows = featured.getByRole('listitem');
-    const names = Object.values(projects).map(([first]) => first.name);
-    await expect(rows.getByRole('link')).toHaveText(names);
-    const items = await rows.allInnerTexts();
-    const links = await rows.getByRole('link').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await featured.getByRole('link', { name: 'Infrastructure' }).click();
-    await expect(page).toHaveURL('/infrastructure/');
-    const directory = page.getByRole('main').getByRole('listitem');
-    for (const [i, href] of links.entries()) {
-      const match = directory.filter({ has: page.locator(`a[href="${href}"]`) });
-      await expect(match).toHaveText(items[i], { useInnerText: true });
+    const software = page.getByRole('region', { name: 'Software and Infrastructure' });
+    for (const href of [
+      'https://signbank.org/sp20/', 'https://signbank.org/sp20/export.php?ui=1&sgn=4',
+      '/publications/formal-signwriting/fsw-and-swu/',
+      'https://github.com/sutton-signwriting/font-ttf', 'https://github.com/sutton-signwriting/core'
+    ]) {
+      await expect(software.locator(`a[href="${href}"]`)).toBeVisible();
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const tools = software.getByRole('navigation');
+    await expect(tools.getByRole('link')).toHaveText([
+      'Alphabet Viewer', 'Browse All Base Symbols', 'Formal SignWriting Analyzer'
+    ]);
+    expect(await tools.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href'))))
+      .toEqual(['/alphabet/', '/alphabet/reference/', '/analyzer/']);
+    await tools.getByRole('link', { name: 'Alphabet Viewer' }).click();
+    await expect(page).toHaveURL('/alphabet/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alphabet');
   });
 }
 
@@ -89,15 +90,26 @@ test('home and Infrastructure show the same dated Current Work without scripts',
   await page.goto('/');
   const box = page.getByRole('complementary', { name: 'Current Work' });
   await expect(box).toBeVisible();
-  const date = readFileSync('src/content/current-work.md', 'utf8').split(/\s/)[0];
+  const date = (await box.locator('time').getAttribute('datetime'))!;
   expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  await expect(box.locator('time')).toHaveAttribute('datetime', date);
+  expect(Date.parse(date)).toBeGreaterThanOrEqual(Date.parse('2026-12-19'));
   const visibleDate = await box.locator('time').innerText();
   expect(Date.parse(visibleDate + ' UTC')).toBe(Date.parse(date));
-  const update = await box.innerText();
-  for (const topic of ['login', 'SignPuddle', 'nexus server']) expect(update).toContain(topic);
+  await expect(box.getByRole('heading', { level: 3 })).toHaveCount(4);
+  const update = await box.textContent();
+  for (const topic of ['Flagship', 'Legacy', 'Nexus', 'SignWriting Platform V3', 'ISWA 2027', 'FSW', 'SWU']) {
+    expect(update).toContain(topic);
+  }
+  const destinations = () => box.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  const links = await destinations();
+  expect(links).toEqual(expect.arrayContaining([
+    '/infrastructure/', '/alphabet/', 'mailto:slevinski@signwriting.org?subject=Testing%20SignPuddle',
+    ...['signpuddle', 'core', 'font-ttf', 'font-db', 'sgnw-components'].map(repo => 'https://github.com/sutton-signwriting/' + repo)
+  ]));
 
-  await page.goto('/infrastructure/');
-  await expect(box).toHaveText(update, { useInnerText: true });
+  await box.getByRole('link', { name: /services/i }).click();
+  await expect(page).toHaveURL('/infrastructure/');
+  await expect(box).toHaveText(update!);
   await expect(box.locator('time')).toHaveAttribute('datetime', date);
+  expect(await destinations()).toEqual(links);
 });

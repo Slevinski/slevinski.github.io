@@ -1,3 +1,4 @@
+import { homeSigns } from './home-signs';
 import alphabet from '../src/lib/iswa/inventory.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -108,6 +109,7 @@ test('static reading pages have previews, readable bodies and local targets', as
     if (!hash) continue;
     expect.soft(isRetired(hash), message).toBe(false);
     if (file === 'alphabet/index.html' && representatives.has(hash)) continue;
+    if (file === 'analyzer/index.html' && Object.values(homeSigns).some(sign => hash === '#fsw/' + sign)) continue;
     if (known.has(hash) && file === 'index.html') continue;
     expect.soft(ids.get(file), message).toContain(decodeURIComponent(hash.slice(1)));
   }
