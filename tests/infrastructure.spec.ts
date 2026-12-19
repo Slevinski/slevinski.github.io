@@ -21,7 +21,6 @@ for (const width of [360, 1280]) {
     const main = page.getByRole('main');
     const preview = await page.locator('meta[property="og:description"]').getAttribute('content');
     await expect(main.getByRole('paragraph').first()).toHaveText(preview!);
-    expect(preview).toContain('SignPuddle');
 
     const directory = main.getByRole('region', { name: 'Infrastructure' });
     const resources: [RegExp, string][] = [

@@ -4,7 +4,7 @@
 
   The SignWriting Flagship and Legacy servers both reached the end of support. I’ve moved all Flagship services to the SignWriting Nexus server. I’m now moving the remaining Legacy services to Nexus.
 
-  [Services I maintain](/infrastructure/#services)
+  [Writing and dictionary services](/infrastructure/#services)
 
 - ### SignPuddle rewrite
 

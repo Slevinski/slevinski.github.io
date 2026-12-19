@@ -48,11 +48,6 @@
 
 <style>
   :global(main):has(.directory) { max-width: none; padding-bottom: 0; }
-  .directory :global(h2) {
-    font: 510 clamp(1.75rem, 2.6vw, 2.5rem)/1.05 var(--serif);
-    letter-spacing: -.04em;
-    text-wrap: balance;
-  }
 
   @media (width > 53.125rem) {
     .directory {
