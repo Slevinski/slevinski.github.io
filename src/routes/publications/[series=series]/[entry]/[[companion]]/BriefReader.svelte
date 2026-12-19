@@ -4,7 +4,12 @@
   import type { Snippet } from 'svelte';
   import type { PageData } from './$types';
 
-  let { data, related, breadcrumbs }: { data: PageData; related: Snippet; breadcrumbs: Snippet } = $props();
+  let { data, creator, doi, related }: {
+    data: PageData;
+    creator: string;
+    doi: Snippet;
+    related: Snippet;
+  } = $props();
   const { entry, document } = $derived(data);
 </script>
 
@@ -16,12 +21,11 @@
   </ol>
 {/snippet}
 
-<div class="context">{@render breadcrumbs()}</div>
 <article class="guide brief" id="primary">
   <h1 id={document.titleId}>{document.title}</h1>
-  <section aria-label="Citation" class="citation">
-    <div><strong>{data.creator}</strong> <span>{entry.designation} · {data.version}</span></div>
-    <div>{entry.level} <a href="https://doi.org/{entry.doi}">{entry.doi}</a></div>
+  <section aria-label="Citation" class="citation" data-search-exclude>
+    <div><strong>{creator}</strong> <span>{entry.designation} · {data.version}</span></div>
+    <div>{@render doi()}</div>
     <div><a href={entry.source}>GitHub source <span aria-hidden="true">↗</span></a> {data.license}</div>
   </section>
   <div class="reader">

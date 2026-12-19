@@ -13,11 +13,10 @@
 <ReadingHead title={`${companion ? document.title : entry.title} · ${data.title}`}
   preview={companion ? document.preview : entry.summary} />
 
-{#snippet breadcrumbs()}
-  <nav aria-label="Publication">
-    <a href="/publications/">Publications</a> /
-    <a href="/publications/{data.slug}/">{data.title}</a>
-  </nav>
+{#snippet doi()}
+  {#if citation}
+    {citation.level} <a href="https://doi.org/{citation.doi}">{citation.doi}</a>
+  {/if}
 {/snippet}
 
 {#snippet related()}
@@ -27,17 +26,23 @@
   {/each}
 {/snippet}
 
-{#if data.brief}
-  <BriefReader {data} {breadcrumbs} {related} />
-{:else}
-  <div class="context">
-    {@render breadcrumbs()}
-    <p class="label">{companion?.label ?? entry.label} · {data.creator}</p>
+<div class="context">
+  <nav aria-label="Publication">
+    <a href="/publications/">Publications</a> {data.brief ? '/' : '·'}
+    <a href="/publications/{data.slug}/">{data.title}</a>
+  </nav>
+  {#if !data.brief}
+    <p class="label">{companion?.label ?? entry.label} · Steve Slevinski</p>
     <nav aria-label="Documents">
       <a href={base} aria-current={!companion ? 'page' : undefined}>Primary · {entry.title}</a>
       · {@render related()}
     </nav>
-  </div>
+  {/if}
+</div>
+
+{#if data.brief}
+  <BriefReader {data} creator={data.brief.creator} {doi} {related} />
+{:else}
   {#if document.overview}<h1>{entry.title}</h1>{/if}
   <article class="guide" id={companion ? "companion" : "primary"}>
     {@html document.html}
@@ -46,7 +51,7 @@
     <h2>Citation</h2>
     {#if citation}
       <p>{citation.designation} · {data.version} · {data.license}</p>
-      <p>{citation.level} <a href="https://doi.org/{citation.doi}">{citation.doi}</a></p>
+      <p>{@render doi()}</p>
     {:else}
       <p>{companion?.designation ?? 'Living companion'}</p>
     {/if}

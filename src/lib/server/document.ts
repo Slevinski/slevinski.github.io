@@ -31,7 +31,10 @@ export function companionMarkdown(series: Series, companion: Companion) {
 
 type Selection = Awaited<ReturnType<typeof selectDocument>>;
 
-export async function renderDocument({ series, entry, companion }: Selection, indexed = false) {
+export async function renderDocument(
+  { series, entry, companion }: Selection,
+  { extractOutline }: { extractOutline: boolean }
+) {
   const { path } = companion ?? entry;
   const markdown = companion ? await companionMarkdown(series, companion) : await (await fetchSource(series.slug, path)).text();
   const [heading, ...body] = markdown.trim().split(/\r?\n/);
@@ -48,11 +51,11 @@ export async function renderDocument({ series, entry, companion }: Selection, in
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
     const id = slugger.slug(text.replace(/<[^>]+>/g, ''));
-    if (indexed && depth === 1 && titleId === undefined) {
+    if (extractOutline && depth === 1 && titleId === undefined) {
       titleId = id;
       return '';
     }
-    if (indexed && depth === 2) {
+    if (extractOutline && depth === 2) {
       sections.push({ id, label: this.parser.parseInline(tokens, this.parser.textRenderer) });
     }
     return `<h${depth} id="${id}">${text}</h${depth}>\n`;

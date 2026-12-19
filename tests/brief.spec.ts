@@ -51,13 +51,14 @@ for (const width of [360, 1280]) {
         await expect(page.locator(':target')).toHaveAttribute('id', 'primary');
         await expect(article).toBeInViewport();
         await expect(article).toContainText('integration with machine learning and computational');
-        const jump = page.getByRole('link', { name: 'The continuity gap' });
+        const sections = page.getByRole('navigation', { name: 'Sections' });
+        const jump = sections.getByRole('link', { name: 'The continuity gap' });
         if (width === 360) {
           await expect(jump).toBeHidden();
-          await page.locator('summary').press('Enter');
+          await sections.getByText('In this brief', { exact: true }).filter({ visible: true }).press('Enter');
         }
         await expect(jump).toBeVisible();
-        await expect(article.getByRole('list').filter({ has: jump }).getByRole('link')).toHaveCount(11);
+        await expect(sections.getByRole('link')).toHaveCount(11);
         await jump.click();
         await expect(page).toHaveURL(brief + '#the-continuity-gap');
         const section = page.getByRole('heading', { name: 'The continuity gap' });
