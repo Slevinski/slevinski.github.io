@@ -26,6 +26,8 @@ Run `node tests/build-check/series.mjs` to exercise five isolated builds with co
 
 Each presentation is static HTML at `/publications/<series>/<entry>/presentation/<n>/`. Slide 0 uses the entry synopsis or summary and the cover image or first slide image when supplied. Body slides follow the order in `entry.json`. The build renders Mermaid flowcharts as inline SVG. The browser checks the active step, position, title and opening words of the visible summary against the citation inventory and `tests/slides.json`. The excerpts are the first nine words of each synopsis or slide summary from the reviewed main snapshots, grouped by entry title.
 
+Graph and collected links appear when the entry supplies nodes or resources. The collection includes links from individual slides. These views keep the presentation position and link to the same `entry.json` on GitHub. The primary work has its own Markdown source and citation. Edit reading guidance for the three views in `src/content/view-guidance.json`.
+
 Run `npm run dev` for local editing. The first heading and opening paragraph of each reading page in `src/content/` supply the page heading and preview. Keep the opening paragraph in plain text. Preserve the Markdown formatting in archived companions. Their previews use the opening paragraph with emphasis and code markers removed.
 
 Edit the introduction and jumps in `src/content/home.md` and the other home sections in `src/content/home-*.md`. The publication directory takes its titles and order from the validated release. Edit annotations by Series slug in `src/content/series-annotations.json`. A missing or empty annotation stops the build.

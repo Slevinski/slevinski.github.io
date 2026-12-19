@@ -93,7 +93,7 @@ async function visibleState(page: Page, expected: Citation) {
       document: text('main article h1, main article h2'),
       view: text('main [aria-selected="true"], main [aria-current="page"]'),
       slide: text('main [aria-current="step"]'),
-      context: text('main > p > a'),
+      context: text('main aside > a[href*="/presentation/"]'),
       resources: text('main [aria-current="page"]') === 'Links'
         ? Array.from(document.querySelectorAll<HTMLElement>('article a'))
             .filter(a => a.checkVisibility()).map(a => a.innerText.trim())
@@ -184,7 +184,8 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     if (expected.slide !== undefined) {
       const excerpt = excerpts[expected.entry as keyof typeof excerpts]?.[expected.slide];
       const title = expected.slide === 0 ? actual.heading : actual.document;
-      return actual.slide === String(expected.slide) && actual.position === `SLIDE ${expected.slide}` &&
+      const step = expected.slide === 0 ? 'Cover 0' : String(expected.slide);
+      return actual.view === 'Presentation' && actual.slide === step && actual.position === `SLIDE ${expected.slide}` &&
         title === expected.heading && excerpt && actual.summary?.startsWith(excerpt);
     }
     if (expected.entry) return !actual.slide && actual.document === expected.heading;

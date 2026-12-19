@@ -39,7 +39,7 @@ for (const width of [360, 1280]) {
       await page.getByRole('link', { name: 'Presentation' }).click();
       await expect(page).toHaveURL(brief + 'presentation/0/');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Executive Brief');
-      await expect(page.getByRole('link', { name: '0', exact: true })).toHaveAttribute('aria-current', 'step');
+      await expect(page.getByRole('link', { name: 'Cover 0', exact: true })).toHaveAttribute('aria-current', 'step');
     });
 
     test.describe('without scripts', () => {

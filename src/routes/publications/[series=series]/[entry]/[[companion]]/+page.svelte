@@ -45,7 +45,7 @@
         <a href={base + doc.slug + '/'}>{doc.label}</a>
       {/if}
     {/each}
-    <div><EntryViews {base} {entry} /></div>
+    <EntryViews {base} {entry} />
   {/snippet}
   {#snippet next()}
     {#if brief}

@@ -47,9 +47,10 @@ The value is <math><mn>${'1234567890'.repeat(10)}</mn></math>.
     data.graph = {
       start_node: 'intro',
       nodes: [
-        { id: 'brain', title: 'Network', slide_id: 'network' },
-        { id: 'intro', title: 'Begin here', actions: [{ label: 'Explore', target_node: 'brain' }] },
+        { id: 'brain', title: 'Network', slide_id: 'network', kind: 'Model', summary: 'Network overview' },
+        { id: 'intro', title: 'Begin here', actions: [{ label: 'Explore', target_node: 'brain', effect: 'Follow the pathway' }] },
         { id: 'alternate', title: 'Another perspective', slide_id: 'network' },
+        { id: 'wide', title: 'Diagram-' + '1234567890'.repeat(9) },
         { id: 'more', title: 'Further reading', slide_id: 'second' }
       ]
     };

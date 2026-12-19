@@ -53,7 +53,7 @@ try {
       await expect(page.locator('main h1')).toHaveText('Start Here');
       await expect(page.locator('article')).toContainText('Slide 0');
       await expect(page.getByAltText('Orientation cover')).toBeVisible();
-      await expect(page.getByRole('navigation', { name: 'Slides' }).getByRole('link')).toHaveText(['0']);
+      await expect(page.getByRole('navigation', { name: 'Slides' }).getByRole('link')).toHaveText(['Cover 0']);
     }
     await expect(page.getByRole('link', { name: /^(Graph|Links)$/ })).toHaveCount(0);
     for (const slug of ['encoding-authority-and-stability', 'encoding-stewardship-and-stability']) {
@@ -85,30 +85,73 @@ try {
         }
       }
     }
+    await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(science + 'graph');
     await expect(page.locator('article h2')).toHaveText('Begin here', { timeout: 800 });
+    await expect(page.getByRole('article')).toContainText('Follow the pathway');
     await page.getByRole('link', { name: 'Explore', exact: true }).click();
-    await expect(page.locator('article h2')).toHaveText('Network');
-    await page.getByRole('link', { name: 'Open slide' }).click();
+    async function checkNetwork() {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Language Without Sound');
+      await expect(page.locator('main [aria-current=page]')).toHaveText('Graph');
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText('Network');
+      await expect(page.getByRole('article')).toContainText('Model');
+      await expect(page.getByRole('link', { name: 'Slide 1 · Language in the Brain' })).toBeVisible();
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /Network overview/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    }
+    await page.reload();
+    await checkNetwork();
+    await page.getByText('Graph nodes', { exact: true }).press('Enter');
+    await page.getByRole('link', { name: /^Diagram-/ }).press('Enter');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Diagram-' + '1234567890'.repeat(9));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByRole('link', { name: 'Graph', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(/^Diagram-/);
+    await page.goBack();
+    await checkNetwork();
+    await page.getByRole('link', { name: 'Slide 1 · Language in the Brain' }).click();
     await expect(page.locator('article')).toContainText('Language is a distributed network');
     await page.getByRole('link', { name: 'Graph', exact: true }).click();
     await expect(page.locator('article h2')).toHaveText('Network');
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByRole('link', { name: 'Another perspective' }).click();
-    await page.getByRole('link', { name: 'Open slide' }).click();
+    await page.getByRole('link', { name: 'Slide 1 · Language in the Brain' }).click();
     await expect(page.locator('article')).toContainText('Language is a distributed network');
     await page.getByRole('link', { name: 'Graph', exact: true }).click();
     await expect(page.locator('article h2')).toHaveText('Another perspective');
+    await page.getByRole('link', { name: 'Links', exact: true }).click();
+    await expect(page).toHaveTitle(/Another perspective/);
+    await page.getByRole('link', { name: 'Graph', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Another perspective');
+    await page.setViewportSize({ width: 360, height: 780 });
     await page.goto(science + 'links/2');
+    async function checkLinks() {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Language Without Sound');
+      await expect(page.locator('main [aria-current=page]')).toHaveText('Links');
+      await expect(page.getByRole('link', { name: 'Slide 2 · Spoken Language Pathway (Established Science)' })).toBeVisible();
+      await expect(page.getByRole('article').getByRole('link')).toHaveText(['Notes', 'Another label', 'Pathway', 'Call', 'Resume']);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /Another label/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    }
+    await expect(page.locator('main [aria-current=page]')).toHaveText('Links');
+    await page.reload();
+    await checkLinks();
     await page.getByRole('link', { name: 'Pathway', exact: true }).click();
     await expect(page.locator('article h2:target')).toHaveText('A pathway model');
-    await page.goto(science + 'links/2');
-    await expect(page.locator('article a')).toHaveText(['Notes', 'Another label', 'Pathway', 'Call', 'Resume'], { timeout: 800 });
+    await page.goBack();
+    await checkLinks();
     await expect(page.locator('article')).toContainText('Supporting material');
     await page.getByRole('link', { name: 'Notes', exact: true }).click();
     await expect(page.locator('article h1')).toHaveText('Field Notes');
     await page.goto(science + 'links');
     await page.getByRole('link', { name: 'Resume' }).click();
-    await expect(page.locator('article .label')).toHaveText('Slide 2');
+    await expect(page.locator('main [aria-current=step]')).toHaveText('2');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Spoken Language Pathway (Established Science)');
+    await page.goBack();
+    await expect(page.locator('main [aria-current=page]')).toHaveText('Links');
+    await expect(page.getByRole('link', { name: 'Slide 0 · Language Without Sound' })).toBeVisible();
+    await page.getByRole('link', { name: /Primary work/ }).click();
+    await expect(page).toHaveURL('http://static.test/publications/foundations/language-without-sound/');
   } finally {
     await browser.close();
   }
