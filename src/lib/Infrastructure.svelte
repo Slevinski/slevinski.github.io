@@ -20,7 +20,7 @@
       {@html marked.parse(highlights, { async: false })}
     </section>
   {:else}
-    <ReadingPage {markdown} />
+    <ReadingPage context="site" {markdown} />
   {/if}
 </div>
 <CurrentWork />

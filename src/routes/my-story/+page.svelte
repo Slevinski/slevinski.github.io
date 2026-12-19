@@ -3,5 +3,4 @@
   import markdown from '../../content/about.md?raw';
 </script>
 
-<div class="context">Sutton SignWriting</div>
-<ReadingPage {markdown} />
+<ReadingPage context="site" {markdown} />

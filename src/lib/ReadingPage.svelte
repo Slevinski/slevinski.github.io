@@ -2,9 +2,10 @@
   import ReadingHead from './ReadingHead.svelte';
   import { marked } from 'marked';
 
-  let { markdown, preview, titleSuffix = 'Steve Slevinski' }: {
+  let { markdown, preview, context, titleSuffix = 'Steve Slevinski' }: {
     markdown: string;
     preview?: string;
+    context?: 'site' | 'publications';
     titleSuffix?: string;
   } = $props();
 
@@ -14,4 +15,9 @@
 
 <ReadingHead {title} preview={preview ?? description} />
 
+{#if context === 'site'}
+  <div class="context">Sutton SignWriting</div>
+{:else if context === 'publications'}
+  <div class="context"><a href="/publications/">Publications</a></div>
+{/if}
 {@html marked.parse(markdown, { async: false })}

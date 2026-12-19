@@ -158,6 +158,23 @@ for (const width of [360, 1280]) {
     await expect(page).toHaveURL('/');
   });
 
+  test(`tabbing beyond Tools keeps the next page links unobstructed at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/alphabet/');
+    await page.getByRole('button', { name: 'Tools' }).press('Enter');
+    await page.getByRole('banner').getByRole('link', { name: 'Contact' }).press('Tab');
+    const alphabet = page.getByRole('navigation', { name: 'Alphabet' });
+    const viewer = alphabet.getByRole('link', { name: 'Alphabet Viewer' });
+    await expect(viewer).toBeFocused();
+    await page.keyboard.press('Tab');
+    const browse = alphabet.getByRole('link', { name: 'Browse All Base Symbols' });
+    await expect(browse).toBeFocused();
+    expect(await browse.evaluate(el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })).toBe(true);
+  });
+
   test(`reading and navigation without scripts at ${width}px`, async ({ page }) => {
     await openHome(page, width);
     const previews = new Set();

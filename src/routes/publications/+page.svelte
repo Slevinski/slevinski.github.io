@@ -8,8 +8,7 @@
   let { data }: PageProps = $props();
 </script>
 
-<div class="context">Sutton SignWriting</div>
-<ReadingPage {markdown} />
+<ReadingPage context="site" {markdown} />
 
 <article>
   <p class="label">Platform record · Archived release</p>

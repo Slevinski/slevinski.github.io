@@ -31,6 +31,8 @@ a:hover { color: var(--navy); }
 }
 
 header {
+  --tools-height: 9.25rem;
+  --tools-top: 5rem;
   color: white;
   background: var(--navy);
 }
@@ -105,7 +107,16 @@ header {
   transform: translateY(-.1em) rotate(45deg);
 }
 
+/* The native popover stays open when Tab moves into the page. Reserve its
+   height so that later links remain visible, even with scripts disabled. */
+header:has(#tools:popover-open) { padding-bottom: var(--tools-height); }
+
 #tools {
+  position: absolute;
+  inset: var(--tools-top) 0 auto;
+  margin: 0 auto;
+  box-sizing: border-box;
+  max-height: var(--tools-height);
   border: 1px solid var(--line);
   background: white;
   color: var(--ink);
@@ -132,6 +143,7 @@ header {
 }
 
 @media (max-width: 55rem) {
+  header { --tools-top: 7.25rem; }
   .masthead { padding-block: 1rem .5rem; row-gap: .3rem; }
   .masthead nav { order: 1; width: 100%; justify-content: space-between; gap: 0 .3rem; }
   .utilities { padding: 0; border: none; gap: .5rem; }

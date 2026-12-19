@@ -5,8 +5,7 @@
   let { data }: PageProps = $props();
 </script>
 
-<div class="context"><a href="/publications/">Publications</a></div>
-<ReadingPage markdown={`# ${data.title}\n\n${data.description}`} />
+<ReadingPage context="publications" markdown={`# ${data.title}\n\n${data.description}`} />
 
 <ol data-series={data.slug}>
   {#each data.entries as entry}

@@ -8,8 +8,7 @@
   <script defer src="/search.js"></script>
 </svelte:head>
 
-<div class="context">Sutton SignWriting</div>
-<ReadingPage {markdown} />
+<ReadingPage context="site" {markdown} />
 <search>
   <label>Search the site
     <input type="search" name="query" autocomplete="off" />
