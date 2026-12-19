@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readerSource } from './reader-source';
 import { citations } from './coverage';
 import primaries from './primaries.json' with { type: 'json' };
 
@@ -57,7 +58,7 @@ test.describe('static Series readers', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const [slug, entries] of Object.entries(primaries)) {
-    test(`${slug} lists each primary in reading order with its own text and citation`, async ({ page, request }) => {
+    test(`${slug} lists each primary in reading order with its own text and citation`, async ({ page }) => {
       const path = `/publications/${slug}/`;
       const source = `https://github.com/sutton-signwriting/${slug}`;
       const landing = citations.find(row => row.family === 'landing' && row.series === slug)!;
@@ -103,9 +104,7 @@ test.describe('static Series readers', () => {
         }
         await expect(page.locator('article')).toContainText(excerpt, { timeout: 500 });
         const citation = page.getByRole('region', { name: 'Citation' });
-        const href = await citation.getByRole('link', { name: 'Markdown' }).getAttribute('href');
-        const markdown = await (await request.get(new URL(href!, page.url()).href)).text();
-        expect(markdown).toContain('# ' + row.heading);
+        const markdown = await readerSource(page, row.heading);
         expect(markdown.replace(/\s+/g, ' ')).toContain(excerpt);
         await expect(citation).toContainText('v1.0.0');
         await expect(citation).toContainText('CC BY 4.0');

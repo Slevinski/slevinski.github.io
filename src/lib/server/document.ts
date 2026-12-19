@@ -7,6 +7,7 @@ import { error } from '@sveltejs/kit';
 import { fetchSource, raw, loadSeries } from './series';
 
 type Series = Awaited<ReturnType<typeof loadSeries>>;
+type DocumentSource = { path: string; series?: Series; ref?: string };
 
 export async function selectDocument(params: { series: string; entry: string; companion?: string }) {
   const series = await loadSeries(params.series);
@@ -43,12 +44,11 @@ export async function renderDocument(selection: Selection) {
   }
 
   const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
-  const rendered = await renderReading(markdown, path, series, companion?.ref, overview);
+  const rendered = await renderReading(markdown, { path, series, ref: companion?.ref }, overview);
   return { ...rendered, title: companion ? title : entry.title, preview: companion ? preview : entry.summary };
 }
 
-export async function renderReading(markdown: string, path: string, series?: Series, ref?: string, overview = false) {
-  const slug = series?.slug ?? 'platform-record';
+export async function renderReading(markdown: string, source: DocumentSource, overview = false) {
   const slugger = new GithubSlugger();
   const sections: { id: string; label: string }[] = [];
   let titleId: string | undefined;
@@ -73,22 +73,22 @@ export async function renderReading(markdown: string, path: string, series?: Ser
       if (token.type !== 'image' && token.type !== 'link') return;
       const href = token.href;
       if (token.type === 'link') {
-        token.href = documentLink(series, path, href, ref);
+        token.href = documentLink(source, href);
       } else if (!/^(?:[a-z]+:|\/|#)/i.test(href)) {
-        const { target } = resolveReference(slug, path, href, ref);
-        token.href = await inlineImage(slug, target, ref);
+        token.href = await inlineImage(source, href);
       }
     }
   });
   return { html, titleId, sections };
 }
 
-export function documentLink(series: Series | undefined, path: string, href: string, ref?: string) {
+export function documentLink(source: DocumentSource, href: string) {
   const fragment = href.match(/^(?:https?:\/\/steveslevinski\.me)?\/?#(.+)$/)?.[1];
   if (fragment && isLegacyFragment(fragment)) return '/#' + fragment;
   if (/^(?:[a-z]+:|\/)/i.test(href)) return href;
 
-  const { url, target } = resolveReference(series?.slug ?? 'platform-record', path, href, ref);
+  const { series, ref } = source;
+  const { url, target } = resolveReference(source, href);
   if (!series) {
     const guide = guides.find(item => item.slug + '.md' === target);
     return (guide ? `/publications/${guide.slug}/` : `${platformSource}/blob/main/${target}`) + url.search + url.hash;
@@ -99,15 +99,17 @@ export function documentLink(series: Series | undefined, path: string, href: str
     + url.search + url.hash;
 }
 
-export function resolveReference(slug: string, path: string, href: string, ref?: string) {
+function resolveReference({ series, path, ref }: DocumentSource, href: string) {
+  const slug = series?.slug ?? 'platform-record';
   const root = raw(slug, ref);
   const url = new URL(href, root + path);
   if (!url.href.startsWith(root)) throw new Error(`Invalid reference in ${slug}/${path}: ${href}`);
-  return { url, target: url.href.slice(root.length).split(/[?#]/)[0] };
+  return { slug, url, target: url.href.slice(root.length).split(/[?#]/)[0] };
 }
 
-export async function inlineImage(slug: string, target: string, ref?: string) {
-  const response = await fetchSource(slug, target, ref);
+export async function inlineImage(source: DocumentSource, href: string) {
+  const { slug, target } = resolveReference(source, href);
+  const response = await fetchSource(slug, target, source.ref);
   const type = response.headers.get('content-type');
   if (!type?.startsWith('image/')) throw new Error(`Invalid image ${slug}/${target}`);
   return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;

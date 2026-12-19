@@ -18,6 +18,10 @@ globalThis.fetch = async (input, options) => {
 <figcaption>Timeline</figcaption>
 </figure>
 
+<svg width="900" height="40" aria-label="Distance"><path d="M0 20H900" stroke="black"/></svg>
+
+The value is <math><mn>${'1234567890'.repeat(10)}</mn></math>.
+
 <math display="block"><mi>x</mi><mo>=</mo><mn>1</mn></math>`);
   }
   const response = await original(input, options);

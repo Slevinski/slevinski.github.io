@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readerSource } from './reader-source';
 import { citations, companionPath } from './coverage';
 import excerpts from './companions.json' with { type: 'json' };
 
@@ -38,7 +39,7 @@ test('print retains the historical text and source without navigation', async ({
 test.describe('prerendered companions', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('each companion has its own title, text and Markdown', async ({ page, request }) => {
+  test('each companion has its own title, text and Markdown', async ({ page }) => {
     for (const row of citations.filter(row => row.family === 'companion')) {
       const path = companionPath(row.address);
       const excerpt = excerpts[path as keyof typeof excerpts];
@@ -59,10 +60,7 @@ test.describe('prerendered companions', () => {
         await expect(citation.getByRole('link', { name: series.doi! }))
           .toHaveAttribute('href', 'https://doi.org/' + series.doi);
       }
-      const href = await page.getByRole('link', { name: 'Markdown', exact: true }).getAttribute('href', { timeout: 500 });
-      const source = await request.get(new URL(href!, page.url()).href);
-      expect(await source.text()).toContain('# ' + row.heading);
-      expect(await source.text()).toContain(excerpt);
+      expect(await readerSource(page, row.heading)).toContain(excerpt);
     }
   });
 });

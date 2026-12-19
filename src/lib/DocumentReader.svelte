@@ -12,10 +12,11 @@
     related: Snippet;
     next?: Snippet;
   } = $props();
+  const numberedHeadings = $derived(document.sections.some(section => /^(?:[A-Z]+|\d+)\.\s/.test(section.label)));
 </script>
 
 {#snippet contents()}
-  <ol>
+  <ol class:numberedHeadings>
     {#each document.sections as section}
       <li><a href="#{section.id}">{section.label}</a></li>
     {/each}
@@ -96,6 +97,7 @@
   }
   .label { font-size: .75rem; }
   ol { margin: .875rem 0; padding-left: 1.75em; list-style: decimal-leading-zero; }
+  .numberedHeadings { list-style: none; padding-left: 0; }
   li { padding: .3125rem 0 .3125rem .25rem; }
   li::marker { color: var(--accent); font: .75rem monospace; }
   li a { color: inherit; text-decoration: none; }
@@ -141,13 +143,14 @@
   .text :global(ul) { padding-left: 1.2em; margin-block: .65em; }
   .text :global(li) { margin-block: .28em; padding-left: .25em; }
   .text :global(li::marker) { color: var(--accent); }
-  .text :global(figure), .text :global(table), .text :global(math[display="block"]) {
-    max-width: 100%;
-    margin: 1rem 0;
-    overflow-x: auto;
+  .text :global(table) { margin-block: 1rem; font-family: var(--sans); }
+  .text :global(th) { background: var(--tint); }
+  @media screen {
+    .text :global(figure) { margin: 1rem 0; }
+    .text :global(figure), .text :global(table), .text :global(p:has(svg, math)) { overflow-x: auto; }
+    .text :global(table) { display: block; }
+    .text :global(th) { min-width: 8rem; }
   }
-  .text :global(table) { display: block; font-family: var(--sans); }
-  .text :global(th) { background: var(--tint); min-width: 8rem; }
   .text :global(pre) { padding: 1rem; background: var(--tint); line-height: 1.4; }
   .text :global(code) { font-size: .86em; }
 
@@ -175,5 +178,7 @@
     aside, .next { display: none; }
     .reader { display: block; }
     .text { font-size: 12pt; }
+    .text :global(table) { overflow-wrap: anywhere; }
+    .text :global(pre) { white-space: pre-wrap; }
   }
 </style>

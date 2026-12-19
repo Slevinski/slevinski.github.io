@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readerSource } from './reader-source';
 
 const series = '/publications/unicode-and-signwriting/';
 const paper = series + 'facial-orthography-boundary/';
@@ -38,7 +39,7 @@ test.describe('script-free reading on a phone', () => {
     const sections = page.getByRole('navigation', { name: 'Sections' });
     const link = sections.getByRole('link', { name: 'The Evidence Posture' });
     await expect(link).toBeHidden();
-    await sections.locator('summary').press('Enter');
+    await sections.getByText('In this guide', { exact: true }).filter({ visible: true }).press('Enter');
     await link.click();
     await expect(page).toHaveURL(guide + '#the-evidence-posture');
     await page.reload();
@@ -52,20 +53,21 @@ test.describe('script-free reading on a phone', () => {
   test('a wide matrix and an encoded example scroll within their pages', async ({ page }) => {
     const notes = '/publications/formal-signwriting/the-shape-of-a-sign/technical-notes/';
     for (const [url, content] of [
-      [paper + 'compatibility-matrix/#companion', page.getByRole('table')],
-      [notes + '#minimal-spatial-example', page.locator('pre').filter({ hasText: 'M525x535S2e748483x510' })]
+      [paper + 'compatibility-matrix/#companion', page.getByRole('columnheader', { name: 'Question' })],
+      [notes + '#minimal-spatial-example', page.getByText('M525x535S2e748483x510')]
     ] as const) {
       await page.goto(url);
       await expect(page.locator(':target')).toBeInViewport();
-      expect(await content.first().evaluate(el => {
-        el.scrollLeft = 40;
-        return el.scrollLeft;
-      })).toBeGreaterThan(0);
+      await content.hover({ position: { x: 8, y: 8 } });
+      const left = async () => (await content.boundingBox())!.x;
+      const before = await left();
+      await page.mouse.wheel(100, 0);
+      await expect.poll(left).toBeLessThan(before);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     }
   });
 
-  test('the preserved Wikimedia companions link to each other and the primary source', async ({ page, request }) => {
+  test('the preserved Wikimedia companions link to each other and the primary source', async ({ page }) => {
     const brief = series + 'wikimedia-brief/';
     await page.goto(brief + 'wiki-writing/#a-proposed-contribution-workflow');
     await expect(page.locator(':target')).toBeInViewport();
@@ -77,8 +79,14 @@ test.describe('script-free reading on a phone', () => {
     await expect(page.locator(':target')).toHaveText('Integration and hosting');
     await page.getByRole('navigation', { name: 'Publication' }).getByRole('link', { name: 'Wikimedia Brief' }).click();
     await expect(page).toHaveURL(brief);
-    const href = await citation.getByRole('link', { name: 'Markdown' }).getAttribute('href', { timeout: 1000 });
-    const source = await request.get(new URL(href!, page.url()).href);
-    expect(await source.text()).toContain('# Wikimedia Brief');
+    await readerSource(page, 'Wikimedia Brief');
   });
+});
+
+test('the printed Sign Text Layout table fits its last column on the page', async ({ page }) => {
+  await page.setViewportSize({ width: 698, height: 1024 });
+  await page.emulateMedia({ media: 'print' });
+  await page.goto('/publications/formal-signwriting/sign-text-layout/');
+  await page.getByRole('columnheader', { name: 'Level', exact: true }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('columnheader', { name: 'Punctuation Bottom' })).toBeInViewport({ ratio: 1 });
 });

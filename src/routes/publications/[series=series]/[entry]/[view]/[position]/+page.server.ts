@@ -1,10 +1,11 @@
 import { renderMermaidSVG } from 'beautiful-mermaid';
 import { error } from '@sveltejs/kit';
-import { documentLink, inlineImage, resolveReference, selectDocument } from '../../../../../../lib/server/document';
+import { documentLink, inlineImage, selectDocument } from '../../../../../../lib/server/document';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
   const { series, entry } = await selectDocument(params);
+  const source = { series, path: entry.path };
   const { view } = params;
   const graph = entry.graph;
   const selected = graph?.nodes.find(node => node.routeKey === params.position);
@@ -18,15 +19,14 @@ export const load: PageServerLoad = async ({ params }) => {
   }
   if (selected && !selected.position) error(404, 'Node has no slide');
   if (view === 'links' && entry.links.length) {
-    const links = entry.links.map(link => ({ ...link, href: documentLink(series, entry.path, link.href) }));
+    const links = entry.links.map(link => ({ ...link, href: documentLink(source, link.href) }));
     return { ...common, view: 'links' as const, links };
   }
   if (view !== 'presentation') error(404, 'Unknown view');
   const media = position === 0 ? entry.cover : entry.slides[position - 1];
   let image;
   if (media.image) {
-    const { target } = resolveReference(series.slug, entry.path, media.image);
-    image = { src: await inlineImage(series.slug, target), alt: media.image_alt || entry.title };
+    image = { src: await inlineImage(source, media.image), alt: media.image_alt || entry.title };
   }
   const diagram = entry.slides[position - 1]?.mermaid;
   // The renderer treats semicolon-terminated class assignments as extra nodes.

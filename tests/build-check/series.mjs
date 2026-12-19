@@ -43,7 +43,8 @@ try {
     await page.goto('http://static.test/publications/foundations/start-here/evidence-notes/');
     await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
     await expect(page.getByRole('figure')).toContainText('Timeline');
-    await expect(page.locator('article math')).toHaveText('x=1');
+    await expect(page.getByLabel('Distance')).toBeVisible();
+    await expect(page.locator('article math')).toHaveText(['1234567890'.repeat(10), 'x=1']);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
     await page.setViewportSize({ width: 1280, height: 800 });
 

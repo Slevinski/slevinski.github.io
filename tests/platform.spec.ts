@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readerSource } from './reader-source';
 import links from './legacy-links.json' with { type: 'json' };
 import { citations } from './coverage';
 
@@ -33,15 +34,14 @@ const endings: Record<string, string> = {
 
 for (const { address, heading } of citations.filter(row => row.family === 'platform')) {
   const slug = address.split('/').at(-1)!;
-  test(heading, async ({ page, request }) => {
+  test(heading, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/publications/');
     await page.getByRole('link', { name: heading, exact: true }).click();
     await expect(page.locator('main h1')).toHaveText(heading);
     await expect(page).toHaveTitle(new RegExp(heading));
     await expect(page.locator('article')).toContainText(endings[slug]);
-    const href = await page.getByRole('link', { name: 'Markdown' }).getAttribute('href');
-    expect(await (await request.get(new URL(href!, page.url()).href)).text()).toContain('# ' + heading);
+    await readerSource(page, heading);
     for (const media of ['screen', 'print'] as const) {
       await page.emulateMedia({ media });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
