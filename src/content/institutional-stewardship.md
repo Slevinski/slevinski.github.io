@@ -12,7 +12,7 @@ I maintain the [services, fonts, and software libraries](/infrastructure/) behin
 
 ## Hosting, preservation, and succession
 
-A university could host and monitor SignPuddle. A library or archive could preserve dictionary exports and test whether another team can restore them. I’d like to work with other maintainers to document how to run the services and train people to take over that work.
+A university could host and monitor SignPuddle. A library or archive could preserve dictionary exports and test whether another team can restore them. A host could also help plan for succession by documenting how to run the services and identifying who could take over if a maintainer leaves.
 
 ## Research and funding
 
