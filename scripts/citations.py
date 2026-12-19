@@ -114,7 +114,7 @@ for route, row in list(rows.items()):
                 **{k: row[k] for k in ["series", "entry", "view", "slide", "slideTitle", "node", "resources"] if k in row})
 
 add("#series", "route.ts", "collection", "Publications")
-add("#page/about", "PagePanel", "story", "My Story")
+add("#page/about", "PagePanel", "story", "About")
 add("#page/licensing", "PagePanel", "licensing", "Licensing and Reuse")
 for key in ["ai-orientation", "how-to-read-the-platform", "layer-aware-evaluation",
             "technical-claim-routing", "claims-and-evidence-map", "the-inevitable-text"]:

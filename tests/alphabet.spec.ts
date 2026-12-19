@@ -4,7 +4,9 @@ for (const width of [360, 1280]) {
   test(`Alphabet opens the Index hand at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Main' }).getByText('Alphabet').click({ timeout: 2000 });
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await nav.getByRole('button', { name: 'Tools' }).click();
+    await nav.getByRole('link', { name: 'Alphabet Viewer' }).click();
     const selected = page.getByRole('region', { name: 'Selected symbol' });
     await expect(selected.getByRole('heading')).toHaveText('Index');
     await expect(selected.locator('svg')).toBeVisible();
@@ -116,7 +118,7 @@ test('the Alphabet explanation leads to the complete reference without scripts',
   await page.getByRole('link', { name: 'About ISWA 2010' }).click({ timeout: 1500 });
   await expect(page).toHaveTitle(/About ISWA 2010/);
   await expect(page.getByRole('main')).toContainText('S10000');
-  await page.getByRole('link', { name: 'Base Symbol Reference' }).click();
+  await page.getByRole('link', { name: 'Browse All Base Symbols' }).click();
   await expect(page).toHaveTitle(/Base Symbol Reference/);
   await expect(page.getByRole('listitem')).toHaveCount(652);
   await expect(page.getByRole('link', { name: /Index on Circle/ }).first()).toHaveAttribute('href', '/alphabet/#key/hands/S100/S10110');
@@ -127,7 +129,7 @@ test('find a hand from the explanation and open its representative on a narrow s
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/#page/iswa-about');
   await expect(page.locator('h1')).toHaveText('About ISWA 2010');
-  await page.getByRole('link', { name: 'Base Symbol Reference' }).click();
+  await page.getByRole('link', { name: 'Browse All Base Symbols' }).click();
   await page.getByLabel('Category').selectOption('hands', { timeout: 2000 });
   await expect(page.getByRole('listitem')).toHaveCount(261);
   await page.getByLabel('Group').selectOption('S100');

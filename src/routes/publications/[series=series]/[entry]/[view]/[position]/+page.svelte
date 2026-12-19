@@ -17,7 +17,7 @@
 <ReadingHead title={`${entry.title} · ${label} · ${data.series}`}
   preview={`${entry.title} · ${label} · ${summary}`} />
 
-<nav aria-label="Publication">
+<nav class="context" aria-label="Publication">
   <a href="/publications/{data.slug}/">{data.series}</a> · <a href={base}>Primary</a>
   <EntryViews {base} {entry} view={data.view} routeKey={data.routeKey} />
 </nav>
@@ -89,14 +89,13 @@
 {/if}
 
 <style>
-  h1 { margin: 1rem 0; font-size: clamp(1.8rem, 5vw, 3rem); }
   nav:not([aria-label="Publication"]) { display: flex; gap: .3rem; flex-wrap: wrap; }
   nav:not([aria-label="Publication"]) a { padding: .4rem .65rem; }
-  nav :global([aria-current]) { background: #086762; color: white; }
+  nav :global([aria-current]) { background: var(--accent); color: white; }
   article { margin-top: 1.5rem; }
   img { max-width: 100%; height: auto; }
   figure { margin: 1rem 0; overflow-x: auto; }
   figure :global(svg) { display: block; margin: auto; }
-  summary { cursor: pointer; color: #086762; font-weight: bold; }
+  summary { cursor: pointer; color: var(--accent); font-weight: bold; }
   details p { white-space: pre-line; }
 </style>

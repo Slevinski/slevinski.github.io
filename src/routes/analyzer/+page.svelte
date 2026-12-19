@@ -25,6 +25,7 @@
 </script>
 
 <svelte:window onhashchange={restore} />
+<div class="context">Tools / <a href="/alphabet/">ISWA 2010</a></div>
 <ReadingPage {markdown} />
 <label>Input
   <textarea name="input" rows="3" bind:value={input} oninput={() => source = 'text'} spellcheck="false"></textarea>
@@ -72,7 +73,7 @@
     width: 100%;
     padding: 1rem;
     background: white;
-    border: 1px solid #b8c6bd;
+    border: 1px solid var(--line);
     border-radius: .25rem;
   }
   textarea { display: block; margin: .4rem 0 1rem; resize: vertical; }

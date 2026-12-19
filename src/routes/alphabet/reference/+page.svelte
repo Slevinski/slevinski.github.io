@@ -99,11 +99,11 @@
 <style>
   search { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .75rem; margin-bottom: 1rem; }
   input, select { display: block; box-sizing: border-box; width: 100%; padding: .5rem; font: inherit; color: inherit; }
-  summary { margin-left: 5rem; cursor: pointer; color: #086762; }
+  summary { margin-left: 5rem; cursor: pointer; color: var(--accent); }
   details div { display: flex; flex-wrap: wrap; background: white; }
   img { width: 5rem; height: 5rem; object-fit: contain; }
   ul { list-style: none; padding: 0; }
-  li { border-top: 1px solid #b8c6bd; padding: .75rem 0; }
+  li { border-top: 1px solid var(--line); padding: .75rem 0; }
   li a { display: grid; grid-template-columns: 5rem 1fr; align-items: center; }
   a :global(fsw-symbol) { grid-row: span 2; justify-self: center; font-size: 30px; max-width: 90%; }
   small { display: block; margin-left: 5rem; }

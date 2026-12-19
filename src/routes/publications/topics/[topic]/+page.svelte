@@ -5,5 +5,5 @@
   let { data }: PageProps = $props();
 </script>
 
-<a href="/publications/">Publications</a>
+<div class="context"><a href="/publications/">Publications</a></div>
 <ReadingPage markdown={data.markdown} titleSuffix="Publication Topics" />

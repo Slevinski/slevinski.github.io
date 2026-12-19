@@ -3,4 +3,5 @@
   import markdown from '../../../content/licensing.md?raw';
 </script>
 
+<div class="context"><a href="/publications/">Publications</a></div>
 <ReadingPage {markdown} />

@@ -154,15 +154,15 @@
   form { margin-bottom: 1rem; }
   .search { display: flex; gap: .5rem; }
   .search input { flex: 1; min-width: 0; padding: .5rem; font: inherit; }
-  button { padding: .5rem 1rem; border: 0; color: white; background: #086762; font: inherit; cursor: pointer; }
+  button { padding: .5rem 1rem; border: 0; color: white; background: var(--accent); font: inherit; cursor: pointer; }
   .matches { max-height: 10rem; overflow: auto; }
-  .matches button { display: block; width: 100%; text-align: left; color: #086762; background: white; }
-  .label { margin: 1.5rem 0 .5rem; font: bold .85rem system-ui; }
+  .matches button { display: block; width: 100%; text-align: left; color: var(--accent); background: white; }
+  .label { margin: 1.5rem 0 .5rem; font: bold .85rem var(--sans); }
   .bases { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .4rem; max-height: 15rem; overflow: auto; }
   .bases button { display: grid; justify-items: center; align-content: center; gap: .5rem; background: white; color: inherit; font-size: 30px; }
   .bases span { font-size: .85rem; }
-  .bases [aria-pressed=true] { box-shadow: inset 0 0 0 3px #086762; }
-  button:hover, button:focus-visible { color: white; background: #973719; }
+  .bases [aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--accent); }
+  button:hover, button:focus-visible { color: white; background: var(--navy); }
   select { display: block; width: 100%; padding: .5rem; font: inherit; color: inherit; }
   section { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 2rem 0; }
   .preview { display: flex; align-items: center; justify-content: center; background: white; width: 16rem; min-height: 9rem; font-size: 60px; gap: 1rem; }
@@ -175,6 +175,6 @@
   td label:not(:has(:global(.sym-line))) { visibility: hidden; }
   .preview:has(:global(svg)):not(:has(:global(.sym-line)))::before { content: 'No glyph'; font-size: 1rem; }
   td input { appearance: none; position: absolute; inset: 0; margin: 0; cursor: pointer; }
-  input:checked { box-shadow: inset 0 0 0 3px #086762; background: #08676222; }
-  td input:hover { outline: 2px solid #973719; }
+  input:checked { box-shadow: inset 0 0 0 3px var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  td input:hover { outline: 2px solid var(--navy); }
 </style>

@@ -4,7 +4,7 @@
   import Infrastructure from '../lib/Infrastructure.svelte';
   import ReadingPage from '../lib/ReadingPage.svelte';
   import markdown from '../content/home.md?raw';
-  import story from '../content/home-story.md?raw';
+  import startingLinks from '../content/home-links.md?raw';
   import publications from '../content/home-publications.md?raw';
   import support from '../content/home-support.md?raw';
   import type { PageProps } from './$types';
@@ -22,7 +22,6 @@
 
 <div class="welcome">
   <div class="intro">
-    <img src="/steve-slevinski.jpg" width="460" height="460" alt="Steve Slevinski" />
     <ReadingPage {markdown} titleSuffix="Sutton SignWriting" />
   </div>
   <div class="signs" role="group" aria-label="American Sign Language in Sutton SignWriting">
@@ -33,8 +32,8 @@
       </figure>
     {/each}
   </div>
-  <div class="story">
-    {@html marked.parse(story, { async: false })}
+  <div class="starting-links">
+    {@html marked.parse(startingLinks, { async: false })}
   </div>
 </div>
 <Infrastructure featured />
@@ -54,7 +53,7 @@
 
   .welcome {
     padding-bottom: 2.25rem;
-    border-bottom: 1px solid #b8c6bd;
+    border-bottom: 1px solid var(--line);
   }
 
   .signs {
@@ -63,7 +62,7 @@
     align-items: center;
     margin-top: 1rem;
     padding: 1.25rem 0;
-    background: #edf3ed;
+    background: var(--tint);
   }
 
   figure {
@@ -71,7 +70,7 @@
     text-align: center;
   }
 
-  figure + figure { border-left: 1px solid #b8c6bd; }
+  figure + figure { border-left: 1px solid var(--line); }
 
   figure div {
     display: grid;
@@ -84,56 +83,42 @@
     scale: 1.5;
   }
 
-  .intro {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .intro img {
-    width: clamp(4.5rem, 10vw, 7rem);
-    height: auto;
-    border-radius: 50%;
-  }
-
   .intro :global(h1) {
     font-size: clamp(2.1rem, 5vw, 4rem);
   }
 
   .intro :global(p) {
-    grid-column: 1 / -1;
-    margin: 0;
+    margin: 1rem 0 0;
     font-size: clamp(1.1rem, 1.8vw, 1.35rem);
   }
 
-  .story :global(p:last-child) {
+  .starting-links :global(p:last-child) {
     display: flex;
     flex-wrap: wrap;
     gap: .75rem;
     margin-bottom: 0;
   }
 
-  .story :global(a) {
+  .starting-links :global(a) {
     padding: .65rem 1rem;
-    border: 1px solid #086762;
+    border: 1px solid var(--accent);
     border-radius: .35rem;
     text-align: center;
     text-decoration: none;
     font-weight: 600;
   }
 
-  .story :global(a:first-child) {
-    background: #086762;
+  .starting-links :global(a:first-child) {
+    background: var(--accent);
     color: white;
   }
 
-  .story :global(a:hover), .story :global(a:focus-visible) {
+  .starting-links :global(a:hover), .starting-links :global(a:focus-visible) {
     text-decoration: underline;
   }
 
   @media (max-width: 30rem) {
-    .story :global(a) {
+    .starting-links :global(a) {
       flex-grow: 1;
       padding-inline: .4rem;
       font-size: .95rem;

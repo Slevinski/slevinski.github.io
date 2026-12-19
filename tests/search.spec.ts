@@ -21,7 +21,7 @@ test('the public index covers the reading pages and each published document once
     if (kind !== 'total') expect(records.filter(record => record.kind === kind), kind).toHaveLength(total);
   }
   expect(routes.get('/')?.kind).toBe('page');
-  expect(routes.get('/my-story/')).toMatchObject({ kind: 'page', title: 'My Story' });
+  expect(routes.get('/my-story/')).toMatchObject({ kind: 'page', title: 'About' });
   expect(routes.get('/infrastructure/')).toMatchObject({ kind: 'page', title: 'Infrastructure' });
   expect(routes.get('/support/')).toMatchObject({ kind: 'page', title: 'Support' });
   expect(routes.get('/publications/')?.kind).toBe('section');

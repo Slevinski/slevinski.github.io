@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 
 test.use({ javaScriptEnabled: false });
 
-test('Infrastructure opens between Alphabet and Publications from a reading page', async ({ page }) => {
+test('Infrastructure opens after Publications from a reading page', async ({ page }) => {
   await page.goto('/my-story/');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  expect((await nav.getByRole('link').allTextContents()).slice(1, 4))
-    .toEqual(['Alphabet', 'Infrastructure', 'Publications']);
+  expect((await nav.getByRole('link').allTextContents()).slice(1, 3))
+    .toEqual(['Publications', 'Infrastructure']);
   await nav.getByRole('link', { name: 'Infrastructure' }).click();
   await expect(page).toHaveURL('/infrastructure/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Infrastructure');

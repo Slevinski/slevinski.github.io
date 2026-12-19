@@ -4,12 +4,12 @@
   let { children } = $props();
   const destinations = [
     ['/alphabet/', 'Alphabet Viewer'],
-    ['/alphabet/reference/', 'Base Symbol Reference'],
+    ['/alphabet/reference/', 'Browse All Base Symbols'],
     ['/alphabet/about/', 'About ISWA 2010']
   ];
 </script>
 
-<nav aria-label="Alphabet">
+<nav class="context" aria-label="Alphabet">
   {#each destinations as [path, title]}
     <a href={path} aria-current={page.url.pathname === path ? 'page' : undefined}>{title}</a>
   {/each}
@@ -17,6 +17,6 @@
 {@render children()}
 
 <style>
-  nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: 1.5rem; }
+  nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
   [aria-current] { color: inherit; font-weight: bold; text-decoration: none; }
 </style>

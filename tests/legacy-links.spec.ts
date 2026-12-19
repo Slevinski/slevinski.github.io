@@ -31,12 +31,12 @@ test('changing the fragment replaces only the Legacy Link in history', async ({ 
   await expect(page.locator('footer:target')).toBeVisible();
 });
 
-test('changing the home fragment to #page/about opens My Story and preserves Back', async ({ page }) => {
+test('changing the home fragment to #page/about opens About and preserves Back', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => { location.hash = 'page/about'; });
   await expect(page).toHaveURL('/my-story/');
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My Story');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About');
   await expect(page.getByRole('main')).toContainText('Baby Signs');
   await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
   await page.goBack();

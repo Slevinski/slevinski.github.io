@@ -8,6 +8,7 @@
   <script defer src="/search.js"></script>
 </svelte:head>
 
+<div class="context">Sutton SignWriting</div>
 <ReadingPage {markdown} />
 <search>
   <label>Search the site
@@ -36,11 +37,11 @@
     font-weight: normal;
     color: inherit;
     padding: 0.5rem;
-    border: 1px solid #64847f;
+    border: 1px solid #64758d;
     border-radius: 0.25rem;
     background: white;
   }
   ul { padding: 0; list-style: none; }
-  ul :global(li) { padding: 0.8rem 0; border-top: 1px solid #b8c6bd; }
-  ul :global(a) { display: block; font: 1.35rem/1.4 Georgia, serif; }
+  ul :global(li) { padding: 0.8rem 0; border-top: 1px solid var(--line); }
+  ul :global(a) { display: block; font: 1.35rem/1.4 var(--serif); }
 </style>

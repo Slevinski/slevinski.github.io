@@ -57,8 +57,8 @@
     margin-left: 0.35rem;
     padding: 0.05rem 0.5rem;
     border-radius: 0.35rem;
-    background: #dfede6;
-    color: #17554f;
+    background: var(--tint);
+    color: var(--accent);
     font-size: 0.85rem;
   }
 </style>

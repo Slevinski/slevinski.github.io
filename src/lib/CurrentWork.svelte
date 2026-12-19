@@ -15,15 +15,15 @@
 <style>
   aside {
     margin-top: 2.5rem;
-    border-left: 4px solid #086762;
+    border-left: 4px solid var(--accent);
     padding: clamp(1rem, 3vw, 1.5rem);
-    background: #edf3ed;
+    background: var(--tint);
   }
 
   time {
     display: block;
     margin-top: 0.5rem;
-    color: #17554f;
+    color: var(--accent);
     font-weight: 600;
   }
 
