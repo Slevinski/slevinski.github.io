@@ -1,5 +1,6 @@
 <script lang="ts">
   import { marked } from 'marked';
+  import brief from '../content/home-brief.md?raw';
   import introduction from '../content/home-publications.md?raw';
   import type { PageData } from './$types';
 
@@ -15,7 +16,7 @@
       <a href={release.github}>GitHub <span aria-hidden="true">↗</span></a>
       <a href={release.zenodo}>Zenodo <span aria-hidden="true">↗</span></a>
     </div>
-    <span><a href="/publications/infrastructure-and-program/executive-brief/">Executive Brief</a> for institutions and funders</span>
+    <span>{@html marked.parseInline(brief.trim(), { async: false })}</span>
   </div>
   <ol>
     {#each release.series as series, index}
@@ -41,7 +42,7 @@
   }
 
   strong { display: block; margin-bottom: .25rem; }
-  .sources a { font-weight: 550; }
+  .sources :global(a) { font-weight: 550; }
   .sources a + a { margin-left: .875rem; }
 
   ol {

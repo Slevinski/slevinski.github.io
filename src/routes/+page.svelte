@@ -26,7 +26,7 @@
   <CurrentWork />
   <ResearchDirectory release={data.release} />
 </div>
-<section aria-labelledby="software">
+<section id="infrastructure" aria-labelledby="software">
   <h2 id="software">Software and Infrastructure</h2>
   {@html marked.parse(software, { async: false })}
   <nav aria-label="Interactive tools">

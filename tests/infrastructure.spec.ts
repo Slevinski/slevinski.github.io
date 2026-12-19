@@ -65,8 +65,9 @@ test('readers can choose by purpose and see Steve’s role beside each project',
 for (const width of [360, 1280]) {
   test(`home links to working software, the dictionary export and three tools at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await page.goto('/#infrastructure');
     const software = page.getByRole('region', { name: 'Software and Infrastructure' });
+    await expect(software.getByRole('heading', { level: 2 })).toBeInViewport();
     for (const href of [
       'https://signbank.org/sp20/', 'https://signbank.org/sp20/export.php?ui=1&sgn=4',
       '/publications/formal-signwriting/fsw-and-swu/',

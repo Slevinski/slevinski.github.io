@@ -54,12 +54,15 @@ test('Publications links to attribution and reuse terms', async ({ page }) => {
     .toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
 });
 
+function titlesAndDestinations(anchors: Element[]) {
+  return anchors.map(link => [link.textContent, link.getAttribute('href')]);
+}
+
 for (const width of [360, 768, 1280]) {
   test(`home pairs Current Work with the complete published directory at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/publications/');
-    const published = await page.locator('#series a').evaluateAll(links =>
-      links.map(link => [link.textContent, link.getAttribute('href')]));
+    const published = await page.locator('#series a').evaluateAll(titlesAndDestinations);
     expect(published).toHaveLength(8);
 
     await page.goto('/');
@@ -79,8 +82,7 @@ for (const width of [360, 768, 1280]) {
     const rows = directory.getByRole('listitem');
     const numbers = (await rows.allInnerTexts()).map(text => text.trim().slice(0, 2));
     expect(numbers).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
-    expect(await rows.getByRole('link').evaluateAll(links =>
-      links.map(link => [link.textContent, link.getAttribute('href')]))).toEqual(published);
+    expect(await rows.getByRole('link').evaluateAll(titlesAndDestinations)).toEqual(published);
     await expect(rows.getByRole('paragraph')).toHaveText(published.map(() => /\S/));
     const { version, doi } = links.publications.record;
     await expect(directory).toContainText(version);
