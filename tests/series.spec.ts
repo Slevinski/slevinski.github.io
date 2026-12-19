@@ -80,19 +80,19 @@ test.describe('static Series readers', () => {
 
       const works = page.getByRole('main').getByRole('listitem');
       await expect(works).toHaveCount(entries.length);
-      for (const [index, [entry, , doi]] of entries.entries()) {
+      for (const [index, [entry, excerpt, doi]] of entries.entries()) {
         const work = works.nth(index);
         const row = citations.find(item => item.address.endsWith(`#series/${slug}/${entry}`))!;
-        await expect(work.getByRole('link', { name: row.entry!, exact: true })).toHaveAttribute('href', path + entry + '/');
-        await expect(work).toContainText(doi === landing.doi ? 'Series DOI' : 'Artifact DOI');
-        if (doi !== landing.doi) {
+        const level = doi === landing.doi ? 'Series DOI' : 'Artifact DOI';
+        const reader = work.getByRole('link', { name: row.entry!, exact: true });
+        await expect(reader).toHaveAttribute('href', path + entry + '/');
+        await expect(work).toContainText(level);
+        if (level === 'Artifact DOI') {
           await expect(work.getByRole('link', { name: doi })).toHaveAttribute('href', 'https://doi.org/' + doi);
         }
-      }
 
-      for (const [entry, excerpt, doi] of entries) {
-        const row = citations.find(item => item.address.endsWith(`#series/${slug}/${entry}`))!;
-        await page.goto(path + entry + '/');
+        await reader.click();
+        await expect(page).toHaveURL(path + entry + '/');
         await expect(page).toHaveTitle(row.entry + ' · ' + landing.heading);
         await expect(page.locator('main h1')).toHaveText(row.entry!, { timeout: 500 });
         await expect(page.locator('article h1, article h2').first()).toHaveText(row.heading);
@@ -105,11 +105,12 @@ test.describe('static Series readers', () => {
         const citation = page.locator('main section');
         await expect(citation).toContainText('v1.0.0');
         await expect(citation).toContainText('CC BY 4.0');
-        await expect(citation).toContainText(doi === landing.doi ? 'Series DOI' : 'Artifact DOI');
+        await expect(citation).toContainText(level);
         await expect(citation.getByRole('link', { name: doi })).toHaveAttribute('href', 'https://doi.org/' + doi);
         const file = entry === 'start-here' ? 'orientation.md' : 'essay.md';
         await expect(citation.getByRole('link', { name: 'GitHub source' }))
           .toHaveAttribute('href', `${source}/blob/main/entries/${entry}/${file}`);
+        await page.goBack();
       }
     });
   }
