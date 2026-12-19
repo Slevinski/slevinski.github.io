@@ -31,7 +31,7 @@ export function companionMarkdown(series: Series, companion: Companion) {
 
 type Selection = Awaited<ReturnType<typeof selectDocument>>;
 
-export async function renderDocument({ series, entry, companion }: Selection) {
+export async function renderDocument({ series, entry, companion }: Selection, indexed = false) {
   const { path } = companion ?? entry;
   const markdown = companion ? await companionMarkdown(series, companion) : await (await fetchSource(series.slug, path)).text();
   const [heading, ...body] = markdown.trim().split(/\r?\n/);
@@ -42,10 +42,19 @@ export async function renderDocument({ series, entry, companion }: Selection) {
   }
 
   const slugger = new GithubSlugger();
+  const sections: { id: string; label: string }[] = [];
+  let titleId: string | undefined;
   const renderer = new marked.Renderer();
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
     const id = slugger.slug(text.replace(/<[^>]+>/g, ''));
+    if (indexed && depth === 1 && titleId === undefined) {
+      titleId = id;
+      return '';
+    }
+    if (indexed && depth === 2) {
+      sections.push({ id, label: this.parser.parseInline(tokens, this.parser.textRenderer) });
+    }
     return `<h${depth} id="${id}">${text}</h${depth}>\n`;
   };
   const html = await marked.parse(overview ? '#' + markdown.trim() : markdown, {
@@ -62,7 +71,7 @@ export async function renderDocument({ series, entry, companion }: Selection) {
     }
   });
   const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
-  return { overview, html, title, preview };
+  return { overview, html, title, titleId, sections, preview };
 }
 
 export function documentLink(series: Series, path: string, href: string, ref?: string) {

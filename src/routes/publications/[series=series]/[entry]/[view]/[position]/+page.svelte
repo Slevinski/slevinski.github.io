@@ -19,7 +19,7 @@
 
 <nav class="context" aria-label="Publication">
   <a href="/publications/{data.slug}/">{data.series}</a> · <a href={base}>Primary</a>
-  <EntryViews {base} {entry} view={data.view} routeKey={data.routeKey} />
+  · <EntryViews {base} {entry} view={data.view} routeKey={data.routeKey} />
 </nav>
 <h1>{entry.title}</h1>
 {#if data.view !== 'presentation'}

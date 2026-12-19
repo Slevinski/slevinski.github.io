@@ -16,7 +16,7 @@ for (const file of globSync('**/index.html', { cwd: 'build' }).sort()) {
   const html = parse(readFileSync('build/' + file, 'utf8'));
   const main = html.querySelector('main');
   const title = main.querySelector('h1').text.trim();
-  main.querySelectorAll('nav, script, style').forEach(node => node.remove());
+  main.querySelectorAll('nav, script, style, section[aria-label="Citation"]').forEach(node => node.remove());
 
   const primary = main.querySelector('article#primary');
   if (primary) {

@@ -66,7 +66,8 @@ test.describe('static Series readers', () => {
         }
         await expect(page.locator('article')).toContainText(excerpt, { timeout: 500 });
         const citation = page.locator('main section');
-        await expect(citation).toContainText('v1.0.0 · CC BY 4.0');
+        await expect(citation).toContainText('v1.0.0');
+        await expect(citation).toContainText('CC BY 4.0');
         await expect(citation).toContainText(doi === landing.doi ? 'Series DOI' : 'Artifact DOI');
         await expect(citation.getByRole('link', { name: doi })).toHaveAttribute('href', 'https://doi.org/' + doi);
         const file = entry === 'start-here' ? 'orientation.md' : 'essay.md';

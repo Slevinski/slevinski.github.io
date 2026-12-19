@@ -10,7 +10,7 @@
   } = $props();
 </script>
 
-· <a href={base + 'presentation/' + routeKey + '/'} aria-current={view === 'presentation' ? 'page' : undefined}>Presentation</a>
+<a href={base + 'presentation/' + routeKey + '/'} aria-current={view === 'presentation' ? 'page' : undefined}>Presentation</a>
 {#if entry.graph}
   · <a href={base + 'graph/' + routeKey + '/'} aria-current={view === 'graph' ? 'page' : undefined}>Graph</a>
 {/if}
