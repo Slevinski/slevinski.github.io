@@ -53,7 +53,18 @@ async function fetchRecord() {
       }
     }
     if (record.version !== release) throw new Error(`Expected ${release}, found ${record.version}`);
-    return record;
+    return {
+      title: record.title as string,
+      subtitle: record.subtitle as string,
+      version: release,
+      creator: record.creator as string,
+      date: record.publication_date as string,
+      license: record.license as string,
+      doi: record.doi as string,
+      github: `${source}/tree/${release}`,
+      zenodo: `https://doi.org/${record.doi}`,
+      series: record.series
+    };
   } catch (cause) {
     throw new Error(`Cannot load the Sutton SignWriting platform record from ${manifest}`, { cause });
   }

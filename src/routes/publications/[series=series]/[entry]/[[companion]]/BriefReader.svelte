@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CitationStrip from '../../../../../lib/CitationStrip.svelte';
   import { marked } from 'marked';
   import readingPath from '../../../../../content/brief-reading-path.md?raw';
   import type { Snippet } from 'svelte';
@@ -23,11 +24,12 @@
 
 <article class="guide brief" id="primary">
   <h1 id={document.titleId}>{document.title}</h1>
-  <section aria-label="Citation" class="citation" data-search-exclude>
-    <div><strong>{creator}</strong> <span>{entry.designation} · {data.version}</span></div>
-    <div>{@render doi()}</div>
-    <div><a href={entry.source}>GitHub source <span aria-hidden="true">↗</span></a> {data.license}</div>
-  </section>
+  <div data-search-exclude>
+    <CitationStrip {creator} designation={entry.designation} version={data.version}
+      source={entry.source} license={data.license}>
+      {@render doi()}
+    </CitationStrip>
+  </div>
   <div class="reader">
     <aside>
       <nav aria-label="Sections">
@@ -55,28 +57,18 @@
 <style>
   :global(main):has(.brief) { max-width: none; }
   .brief h1 { margin-bottom: 0; }
-  .citation, .citation div, .next {
+  .next {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: .375rem .75rem;
-  }
-  .next, .citation { justify-content: space-between; }
-  .next {
+    justify-content: space-between;
     margin-top: 2.5rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--line);
     font: 550 .875rem/1.5 var(--sans);
     color: var(--accent);
   }
-  .citation {
-    margin: 0;
-    padding-block: 1.125rem;
-    border-bottom: 1px solid var(--line);
-    color: #43506a;
-    font: 430 .875rem/1.5 var(--sans);
-  }
-  .citation strong { color: var(--ink); font-weight: 650; }
   .reader {
     display: grid;
     grid-template-columns: 26% minmax(0, 43.125rem);
@@ -137,7 +129,6 @@
   .text :global(code) { font-size: .86em; }
 
   @media (max-width: 55rem) {
-    .citation { font-size: .8125rem; padding-block: .875rem; }
     .reader { display: block; max-width: 43.125rem; margin-inline: auto; padding-top: 1rem; }
     aside {
       position: static;

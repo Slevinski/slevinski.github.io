@@ -6,7 +6,7 @@
 </script>
 
 <section>
-  <h2>Reader paths</h2>
+  <h2 id="reading">Reader paths</h2>
   <ul>
     {#each paths as path}
       <li><a href="/publications/reader-paths/{path.slug}/"

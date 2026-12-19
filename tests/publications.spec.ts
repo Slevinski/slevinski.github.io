@@ -25,3 +25,13 @@ test('the prerendered home navigation and Legacy Link open the same Forthcoming 
   await page.goto('/#section/publications');
   expect(await forthcomingArticle(page)).toBe(article);
 });
+
+test('the reading path jump reaches the paths on a phone without scripts', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 640 } });
+  await page.goto('/publications/');
+  await page.getByRole('link', { name: /reading path/i }).click();
+  await expect(page.getByRole('link', { name: 'Standards Reader' })).toBeInViewport();
+  await page.getByRole('link', { name: 'Standards Reader' }).click();
+  await expect(page).toHaveURL('/publications/reader-paths/standards/');
+  await page.close();
+});

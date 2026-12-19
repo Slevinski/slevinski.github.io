@@ -40,6 +40,8 @@ test('the public index covers the reading pages and each published document once
   for (const [series, entries] of Object.entries(primaries)) {
     const base = '/publications/' + series + '/';
     expect(routes.get(base)?.kind).toBe('series');
+    const landing = citations.find(row => row.family === 'landing' && row.series === series)!;
+    expect(routes.get(base)?.text, base).toContain(landing.doi);
     for (const [slug, excerpt] of entries) {
       const path = base + slug + '/';
       expect(routes.get(path)?.kind).toBe('entry');

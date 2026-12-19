@@ -1,0 +1,1 @@
+I outline what it would take to keep SignWriting services running and preserve the dictionaries people have built. The Executive Brief introduces the roles a host institution and funders could take on.

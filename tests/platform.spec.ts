@@ -9,7 +9,13 @@ test.use({ javaScriptEnabled: false });
 test('Publications identifies the archived release and its sources', async ({ page }) => {
   await page.goto('/publications/');
   const record = page.locator('article');
-  expect(await record.innerText()).toContain('2026-05-15');
+  const { title, version, doi } = links.publications.record;
+  await expect(record.getByRole('heading', { name: title })).toBeVisible();
+  await expect(record.getByRole('link', { name: 'GitHub', exact: true }))
+    .toHaveAttribute('href', source + '/tree/' + version);
+  await expect(record.getByRole('link', { name: 'Zenodo', exact: true }))
+    .toHaveAttribute('href', 'https://doi.org/' + doi);
+  await expect(record).toContainText('2026-05-15');
   await expect(record).toContainText('Steve Slevinski');
   await expect(record).toContainText('CC BY 4.0');
   await expect(record.getByRole('link', { name: 'Release manifest' }))

@@ -13,7 +13,7 @@ test('Publications and the Series citation open the ordered Foundations overview
   await expect(page).toHaveURL(path);
   await expect(page.locator('main h1')).toHaveText(series);
   await expect(page.locator('main')).toContainText('writing is not inherently linear');
-  await expect(page.locator('main ol a')).toHaveText(['Start Here', 'Language Without Sound', 'The Shape of Writing']);
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 }).getByRole('link')).toHaveText(['Start Here', 'Language Without Sound', 'The Shape of Writing']);
   await expect(page.locator('main')).toContainText('CC BY 4.0');
   await expect(page.locator('main')).toContainText('v1.0.0');
   await expect(page.getByRole('link', { name: '10.5281/zenodo.20041560' }))

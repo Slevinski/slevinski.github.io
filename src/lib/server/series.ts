@@ -1,3 +1,4 @@
+import annotations from '../../content/series-annotations.json';
 import { companions } from './companions';
 import { seriesSlugs } from '../../params';
 import { platformRecord } from './platform';
@@ -83,6 +84,17 @@ let pending: ReturnType<typeof fetchCollection> | undefined;
 
 export function collection() {
   return pending ??= fetchCollection();
+}
+
+export async function publicationCatalog() {
+  const record = await platformRecord();
+  const notes: Record<string, string> = annotations;
+  const series = (await collection()).map(({ slug, title }) => {
+    const annotation = notes[slug]?.trim();
+    if (!annotation) throw new Error(`Missing Series annotation for ${slug}`);
+    return { slug, title, annotation };
+  });
+  return { ...record, series };
 }
 
 async function fetchCollection() {
