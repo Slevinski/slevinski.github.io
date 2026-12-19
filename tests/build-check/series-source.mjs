@@ -51,7 +51,9 @@ The value is <math><mn>${'1234567890'.repeat(10)}</mn></math>.
         { id: 'intro', title: 'Begin here', actions: [{ label: 'Explore', target_node: 'brain', effect: 'Follow the pathway' }] },
         { id: 'alternate', title: 'Another perspective', slide_id: 'network' },
         { id: 'wide', title: 'Diagram-' + '1234567890'.repeat(9) },
-        { id: 'more', title: 'Further reading', slide_id: 'second' }
+        { id: 'more', title: 'Further reading', slide_id: 'second' },
+        { id: 'one', title: 'Overview' },
+        { id: 'two', title: 'Overview' }
       ]
     };
     data.links = [{ label: 'Notes', href: './field-notes.md', description: 'Supporting material' }];

@@ -82,8 +82,10 @@ async function visibleState(page: Page, expected: Citation) {
       const control = document.querySelector<HTMLInputElement>(`main [name="${key}"]:checked, main [name="${key}"]:not([type=radio])`);
       return [key, control?.checkVisibility() ? control.value : null];
     }));
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
-      .filter(a => a.checkVisibility()).map(a => a.innerText.trim());
+    const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
+      .filter(a => a.checkVisibility({ visibilityProperty: true }));
+    const links = anchors.map(a => a.innerText.trim());
+    const slideLink = anchors[links.findIndex(label => /^Slide \d+ · /.test(label))];
     return {
       url: location.href,
       heading: text('main h1') ?? text('h1'),
@@ -93,7 +95,8 @@ async function visibleState(page: Page, expected: Citation) {
       document: text('main article h1, main article h2'),
       view: text('main [aria-selected="true"], main [aria-current="page"]'),
       slide: text('main [aria-current="step"]'),
-      context: text('main aside > a[href*="/presentation/"]'),
+      context: slideLink?.innerText.trim(),
+      presentation: slideLink?.href,
       resources: text('main [aria-current="page"]') === 'Links'
         ? Array.from(document.querySelectorAll<HTMLElement>('article a'))
             .filter(a => a.checkVisibility()).map(a => a.innerText.trim())
@@ -175,7 +178,9 @@ async function visit(browser: Browser, page: Page, base: string, expected: Citat
     }
     if (expected.entry && (!actual.seriesLink || actual.heading !== expected.entry)) return false;
     if (expected.view === 'graph' || expected.view === 'links') {
+      const presentation = new URL(`../../presentation/${expected.slide}/`, actual.url);
       if (actual.view?.toLowerCase() !== expected.view ||
+          actual.presentation !== presentation.href ||
           actual.context !== `Slide ${expected.slide} · ${expected.slideTitle}`) return false;
       return expected.view === 'graph'
         ? !!expected.node && actual.document === expected.node

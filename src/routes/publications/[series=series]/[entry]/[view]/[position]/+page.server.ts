@@ -1,5 +1,6 @@
 import { renderMermaidSVG } from 'beautiful-mermaid';
 import { error } from '@sveltejs/kit';
+import guidance from '../../../../../../content/view-guidance.json';
 import { documentLink, inlineImage, selectDocument } from '../../../../../../lib/server/document';
 import type { PageServerLoad } from './$types';
 
@@ -14,18 +15,21 @@ export const load: PageServerLoad = async ({ params }) => {
   const routeKey = selected?.position ? selected.routeKey : String(position);
   const slide = entry.slides[position - 1];
   const slideLabel = slide ? `Slide ${position} · ${slide.title}` : 'Cover · Slide 0';
-  const context = selected && routeKey !== String(position) ? `${slideLabel} · ${selected.title}` : slideLabel;
+  const node = selected ?? graph?.start;
+  const nodeLabel = graph && node ? `Node ${graph.nodes.indexOf(node) + 1} · ${node.title}` : '';
   const entrySource = `${series.source}/blob/main/entries/${entry.slug}/entry.json`;
   const common = { entry, entrySource, series: series.title, slug: series.slug, position, routeKey };
-  if (view === 'graph' && graph) {
-    const node = selected ?? graph.start;
-    const label = 'Graph · ' + node.title + (selected && !selected.position ? '' : ' · ' + slideLabel);
-    return { ...common, view: 'graph' as const, graph, node, key: params.position, label };
+  if (view === 'graph' && graph && node) {
+    const label = 'Graph · ' + nodeLabel + (selected && !selected.position ? '' : ' · ' + slideLabel);
+    const preview = node.summary || guidance.graph;
+    return { ...common, view: 'graph' as const, graph, node, key: params.position, label, preview };
   }
   if (selected && !selected.position) error(404, 'Node has no slide');
+  const context = routeKey === String(position) ? slideLabel : `${slideLabel} · ${nodeLabel}`;
   if (view === 'links' && entry.links.length) {
     const links = entry.links.map(link => ({ ...link, href: documentLink(source, link.href) }));
-    return { ...common, view: 'links' as const, links, label: 'Collected links · ' + context };
+    const preview = links.slice(0, 3).map(link => link.label).join(' · ');
+    return { ...common, view: 'links' as const, links, label: 'Collected links · ' + context, preview };
   }
   if (view !== 'presentation') error(404, 'Unknown view');
   const media = slide ?? entry.cover;
@@ -37,5 +41,6 @@ export const load: PageServerLoad = async ({ params }) => {
   // The renderer treats semicolon-terminated class assignments as extra nodes.
   // Keep the diagram self-contained by dropping the generated web font import.
   const svg = diagram && renderMermaidSVG(diagram.replace(/;$/gm, '')).replace(/@import [^)]*\);/g, '');
-  return { ...common, view: 'presentation' as const, image, svg, label: context };
+  const summary = slide?.summary || entry.synopsis || entry.summary;
+  return { ...common, view: 'presentation' as const, image, svg, label: context, summary, preview: summary };
 };

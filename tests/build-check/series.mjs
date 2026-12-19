@@ -109,20 +109,30 @@ try {
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(/^Diagram-/);
     await page.goBack();
     await checkNetwork();
-    await page.getByRole('link', { name: 'Slide 1 · Language in the Brain' }).click();
-    await expect(page.locator('article')).toContainText('Language is a distributed network');
-    await page.getByRole('link', { name: 'Graph', exact: true }).click();
-    await expect(page.locator('article h2')).toHaveText('Network');
+    /** @param {string} node */
+    async function visitSlideAndReturn(node) {
+      await page.getByRole('link', { name: 'Slide 1 · Language in the Brain' }).click();
+      await expect(page.getByRole('article')).toContainText('Language is a distributed network');
+      await page.getByRole('link', { name: 'Graph', exact: true }).click();
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(node);
+    }
+    await visitSlideAndReturn('Network');
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByRole('link', { name: 'Another perspective' }).click();
-    await page.getByRole('link', { name: 'Slide 1 · Language in the Brain' }).click();
-    await expect(page.locator('article')).toContainText('Language is a distributed network');
-    await page.getByRole('link', { name: 'Graph', exact: true }).click();
-    await expect(page.locator('article h2')).toHaveText('Another perspective');
+    await visitSlideAndReturn('Another perspective');
     await page.getByRole('link', { name: 'Links', exact: true }).click();
     await expect(page).toHaveTitle(/Another perspective/);
     await page.getByRole('link', { name: 'Graph', exact: true }).click();
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Another perspective');
+    const overviews = page.getByRole('link', { name: 'Overview', exact: true });
+    await overviews.first().click();
+    const firstTitle = await page.title();
+    const description = page.locator('meta[property="og:description"]');
+    const firstPreview = await description.getAttribute('content');
+    await overviews.last().click();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Overview');
+    assert.notEqual(await page.title(), firstTitle);
+    assert.notEqual(await description.getAttribute('content'), firstPreview);
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto(science + 'links/2');
     async function checkLinks() {

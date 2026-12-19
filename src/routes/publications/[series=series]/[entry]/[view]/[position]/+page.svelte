@@ -9,14 +9,10 @@
   const slide = $derived(entry.slides[position - 1]);
   const base = $derived(`/publications/${data.slug}/${entry.slug}/`);
   const href = (n: number) => base + 'presentation/' + (n === position ? data.routeKey : n) + '/';
-  const summary = $derived(slide?.summary || entry.synopsis || entry.summary);
-  const preview = $derived(data.view === 'graph' ? data.node.summary || guidance.graph
-    : data.view === 'links' ? data.links.slice(0, 3).map(link => link.label).join(' · ')
-    : summary);
 </script>
 
 <ReadingHead title={`${label} · ${entry.title} · ${data.series}`}
-  preview={`${entry.title} · ${label} · ${preview}`} />
+  preview={`${entry.title} · ${label} · ${data.preview}`} />
 
 <nav class="context" aria-label="Publication">
   <a href="/publications/">Publications</a> / <a href="/publications/{data.slug}/">{data.series}</a>
@@ -106,7 +102,7 @@
       <div class="label">Slide {position}</div>
       {#if slide || entry.subtitle}<h2>{slide?.title ?? entry.subtitle}</h2>{/if}
       {#if data.image}<img src={data.image.src} alt={data.image.alt} />{/if}
-      <p>{summary}</p>
+      <p>{data.summary}</p>
       {#if slide}
         <ul>
           {#each slide.bullets as bullet}<li>{bullet}</li>{/each}
