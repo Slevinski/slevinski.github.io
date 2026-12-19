@@ -1,4 +1,4 @@
-- ### Institutional Stewardship
+- ### [Institutional Stewardship](/support/institutional-stewardship/)
 
   The [Executive Brief](/publications/infrastructure-and-program/executive-brief/) explains how reliance on a few maintainers puts public services and data at risk. I’m seeking institutional partners to help host services, preserve SignPuddle dictionaries, and plan for succession. I welcome discussions about funding this work, collaborating on research, and developing grant proposals.
 

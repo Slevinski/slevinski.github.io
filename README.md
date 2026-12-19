@@ -32,6 +32,8 @@ Edit About in `src/content/about.md`. Its direct address remains `/my-story/` an
 
 Edit the Infrastructure directory in `src/content/infrastructure.md`. Each `<section>` groups resources by purpose. Keep the blank lines around its Markdown and preserve the `services` and `software` IDs for links from Current Work. Update Current Work for both home and Infrastructure in `src/content/current-work.md`. Put the date (`YYYY-MM-DD`) on the first line and leave a blank line before the Markdown list of initiatives. Run `npm run build` and `npx playwright test reading.spec.ts infrastructure.spec.ts platform.spec.ts analyzer.spec.ts` to check the reading pages, directory and interactive sign links.
 
+Edit Support in `src/content/support.md` and its Institutional Stewardship page in `src/content/institutional-stewardship.md`. The opening link on home jumps to `#institutional-stewardship`. The linked heading in `src/content/home-support.md` opens `/support/institutional-stewardship/`. Review invitations against ADR 0006 and the published Executive Brief. Rebuild and run `npx playwright test reading.spec.ts search.spec.ts` after changes.
+
 Pull requests and pushes to main run checks. Deployment requires a manual run on main with **Publish the tested build to GitHub Pages** selected. At launch, configure GitHub Pages to use GitHub Actions and set the custom domain to steveslevinski.me. The workflow deploys the same directory that passed the browser tests.
 
 ## Check Legacy Links

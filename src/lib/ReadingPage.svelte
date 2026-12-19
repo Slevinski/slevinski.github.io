@@ -5,7 +5,7 @@
   let { markdown, preview, context, titleSuffix = 'Steve Slevinski' }: {
     markdown: string;
     preview?: string;
-    context?: 'site' | 'publications';
+    context?: 'site' | 'publications' | 'support';
     titleSuffix?: string;
   } = $props();
 
@@ -19,5 +19,7 @@
   <div class="context">Sutton SignWriting</div>
 {:else if context === 'publications'}
   <div class="context"><a href="/publications/">Publications</a></div>
+{:else if context === 'support'}
+  <div class="context"><a href="/support/">Support</a></div>
 {/if}
 {@html marked.parse(markdown, { async: false })}

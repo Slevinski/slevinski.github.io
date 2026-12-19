@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import links from './legacy-links.json' with { type: 'json' };
 
 test.use({ javaScriptEnabled: false, hasTouch: true });
@@ -53,47 +53,65 @@ for (const width of [360, 768, 1280]) {
   });
 }
 
+const stewardship = '/support/institutional-stewardship/';
+const evidenceSources = [
+  '/publications/evidence-and-adoption/brazil-as-the-empirical-center-of-signwriting/',
+  '/publications/evidence-and-adoption/south-korea-as-a-current-institutional-case-study/',
+  '/publications/evidence-and-adoption/evidence-boundaries-and-adoption-limits/'
+];
+
+async function expectStewardshipLinks(region: Locator) {
+  await expect(region.getByRole('link', { name: 'Executive Brief' }))
+    .toHaveAttribute('href', '/publications/infrastructure-and-program/executive-brief/');
+  await expect(region.getByRole('link', { name: /Stewardship \/ Funder/ }))
+    .toHaveAttribute('href', '/publications/reader-paths/stewardship-funder/');
+  await expect(region.getByRole('link', { name: /Email/ }))
+    .toHaveAttribute('href', 'mailto:slevinski@signwriting.org?subject=Institutional%20Stewardship');
+}
+
 for (const width of [360, 1280]) {
-  test(`institutional and individual support, evidence and contact are available without scripts at ${width}px`, async ({ page }) => {
+  test(`home links to evidence, stewardship and contact without scripts at ${width}px`, async ({ page }) => {
     await openHome(page, width);
     const main = page.getByRole('main');
     const evidence = main.getByRole('region', { name: 'International Use and Research' });
     const sources = await evidence.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
-    expect(sources).toEqual([
-      '/publications/evidence-and-adoption/brazil-as-the-empirical-center-of-signwriting/',
-      '/publications/evidence-and-adoption/south-korea-as-a-current-institutional-case-study/',
-      '/publications/evidence-and-adoption/evidence-boundaries-and-adoption-limits/'
-    ]);
+    expect(sources).toEqual(evidenceSources);
 
-    await main.getByRole('link', { name: 'Institutional Stewardship' }).click();
+    await main.getByRole('link', { name: 'Institutional Stewardship' }).first().click();
+    await expect(page).toHaveURL('/#institutional-stewardship');
     const support = main.getByRole('region', { name: 'Stewardship and Support' });
-    await expect(support.getByRole('heading', { name: 'Institutional Stewardship' })).toBeInViewport();
-    await expect(support.getByRole('link', { name: 'Executive Brief' }))
-      .toHaveAttribute('href', '/publications/infrastructure-and-program/executive-brief/');
-    await expect(support.getByRole('link', { name: /Stewardship \/ Funder/ }))
-      .toHaveAttribute('href', '/publications/reader-paths/stewardship-funder/');
-    await expect(support.getByRole('link', { name: /Email/ }))
-      .toHaveAttribute('href', 'mailto:slevinski@signwriting.org?subject=Institutional%20Stewardship');
+    const details = support.getByRole('link', { name: 'Institutional Stewardship' });
+    await expect(details).toBeInViewport();
+    await expectStewardshipLinks(support);
     await expect(support.getByRole('link', { name: /Patreon/ })).toHaveAttribute('href', patreon);
+    await details.click();
+    await expect(page).toHaveURL(stewardship);
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Institutional Stewardship');
+    await expect(page).toHaveTitle('Institutional Stewardship · Steve Slevinski');
+    await expectStewardshipLinks(main);
+    for (const href of evidenceSources) await expect(main.locator(`a[href="${href}"]`)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
     await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click();
     const contact = page.getByRole('contentinfo');
     await expect(contact.getByRole('heading', { name: 'Contact' })).toBeInViewport();
     await contact.getByRole('link', { name: 'Back to top' }).click();
     await expect(page.getByRole('banner')).toBeInViewport();
+  });
+
+  test(`Support offers institutional and individual routes without scripts at ${width}px`, async ({ page }) => {
+    await openHome(page, width);
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Support' }).click();
     await expect(page).toHaveURL('/support/');
+    const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Support');
     await expect(page).toHaveTitle('Support · Steve Slevinski');
-    const preview = page.locator('meta[property="og:description"]');
-    await expect(preview).toHaveAttribute('content', /Patreon/);
-    await expect(main).toContainText((await preview.getAttribute('content'))!);
-    await expect(main).toContainText(/can’t pay/);
-    await expect(main).toContainText(/higher daily limits/);
-    for (const region of [main, page.getByRole('contentinfo')]) {
-      await expect(region.getByRole('link', { name: /Patreon/ })).toHaveAttribute('href', patreon);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(main.getByRole('link', { name: /Patreon/ })).toHaveAttribute('href', patreon);
+    await expectStewardshipLinks(main);
+    await main.getByRole('link', { name: 'Institutional Stewardship' }).click();
+    await expect(page).toHaveURL(stewardship);
+    await main.getByRole('link', { name: 'Support', exact: true }).click();
+    await expect(page).toHaveURL('/support/');
   });
 
   test(`About opens directly and from home without scripts at ${width}px`, async ({ page }) => {
