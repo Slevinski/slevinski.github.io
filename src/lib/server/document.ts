@@ -1,13 +1,12 @@
 import GithubSlugger from 'github-slugger';
 import { marked } from 'marked';
+import { guides } from '../guides';
+import { source as platformSource } from './platform';
 import { isLegacyFragment } from '../legacy';
 import { error } from '@sveltejs/kit';
 import { fetchSource, raw, loadSeries } from './series';
 
 type Series = Awaited<ReturnType<typeof loadSeries>>;
-
-type Entry = Series['entries'][number];
-type Companion = Entry['companions'][number];
 
 export async function selectDocument(params: { series: string; entry: string; companion?: string }) {
   const series = await loadSeries(params.series);
@@ -20,23 +19,22 @@ export async function selectDocument(params: { series: string; entry: string; co
 
 const sources = new Map<string, Promise<string>>();
 
-export function companionMarkdown(series: Series, companion: Companion) {
-  if (companion.markdown) return companion.markdown;
-  const key = companion.source!;
-  if (!sources.has(key)) {
-    sources.set(key, fetchSource(series.slug, companion.path, companion.ref).then(response => response.text()));
-  }
-  return sources.get(key)!;
-}
-
 type Selection = Awaited<ReturnType<typeof selectDocument>>;
 
-export async function renderDocument(
-  { series, entry, companion }: Selection,
-  { extractOutline }: { extractOutline: boolean }
-) {
+export function documentMarkdown({ series, entry, companion }: Selection) {
+  if (companion?.markdown) return companion.markdown;
+  const { path, source } = companion ?? entry;
+  if (!source) throw new Error(`Missing source for ${series.slug}/${path}`);
+  if (!sources.has(source)) {
+    sources.set(source, fetchSource(series.slug, path, companion?.ref).then(response => response.text()));
+  }
+  return sources.get(source)!;
+}
+
+export async function renderDocument(selection: Selection) {
+  const { series, entry, companion } = selection;
   const { path } = companion ?? entry;
-  const markdown = companion ? await companionMarkdown(series, companion) : await (await fetchSource(series.slug, path)).text();
+  const markdown = await documentMarkdown(selection);
   const [heading, ...body] = markdown.trim().split(/\r?\n/);
   const overview = !companion && entry.slug === 'overview' && heading === '# ' + series.title;
   const title = heading.slice(2);
@@ -44,6 +42,13 @@ export async function renderDocument(
     throw new Error(`Unexpected title or missing body in ${series.slug} ${path}`);
   }
 
+  const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
+  const rendered = await renderReading(markdown, path, series, companion?.ref, overview);
+  return { ...rendered, title: companion ? title : entry.title, preview: companion ? preview : entry.summary };
+}
+
+export async function renderReading(markdown: string, path: string, series?: Series, ref?: string, overview = false) {
+  const slug = series?.slug ?? 'platform-record';
   const slugger = new GithubSlugger();
   const sections: { id: string; label: string }[] = [];
   let titleId: string | undefined;
@@ -51,41 +56,46 @@ export async function renderDocument(
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
     const id = slugger.slug(text.replace(/<[^>]+>/g, ''));
-    if (extractOutline && depth === 1 && titleId === undefined) {
+    // Some overviews open with the Series name instead of the catalog title.
+    if (depth === 1 && overview) return `<h2 id="${id}">${text}</h2>\n`;
+    if (depth === 1 && titleId === undefined) {
       titleId = id;
       return '';
     }
-    if (extractOutline && depth === 2) {
+    if (depth === 2) {
       sections.push({ id, label: this.parser.parseInline(tokens, this.parser.textRenderer) });
     }
     return `<h${depth} id="${id}">${text}</h${depth}>\n`;
   };
-  const html = await marked.parse(overview ? '#' + markdown.trim() : markdown, {
+  const html = await marked.parse(markdown, {
     async: true, renderer,
     async walkTokens(token) {
       if (token.type !== 'image' && token.type !== 'link') return;
       const href = token.href;
       if (token.type === 'link') {
-        token.href = documentLink(series, path, href, companion?.ref);
+        token.href = documentLink(series, path, href, ref);
       } else if (!/^(?:[a-z]+:|\/|#)/i.test(href)) {
-        const { target } = resolveReference(series.slug, path, href, companion?.ref);
-        token.href = await inlineImage(series.slug, target, companion?.ref);
+        const { target } = resolveReference(slug, path, href, ref);
+        token.href = await inlineImage(slug, target, ref);
       }
     }
   });
-  const preview = body.join('\n').trim().split(/\n\s*\n/)[0].replace(/[*`]/g, '').replace(/\s+/g, ' ');
-  return { overview, html, title, titleId, sections, preview };
+  return { html, titleId, sections };
 }
 
-export function documentLink(series: Series, path: string, href: string, ref?: string) {
+export function documentLink(series: Series | undefined, path: string, href: string, ref?: string) {
   const fragment = href.match(/^(?:https?:\/\/steveslevinski\.me)?\/?#(.+)$/)?.[1];
   if (fragment && isLegacyFragment(fragment)) return '/#' + fragment;
   if (/^(?:[a-z]+:|\/)/i.test(href)) return href;
 
-  const { url, target } = resolveReference(series.slug, path, href, ref);
+  const { url, target } = resolveReference(series?.slug ?? 'platform-record', path, href, ref);
+  if (!series) {
+    const guide = guides.find(item => item.slug + '.md' === target);
+    return (guide ? `/publications/${guide.slug}/` : `${platformSource}/blob/main/${target}`) + url.search + url.hash;
+  }
   const linked = series.entries.find(item => item.path === target || item.companions.some(doc => doc.path === target));
   const view = linked?.companions.find(doc => doc.path === target);
-  return (linked ? `/publications/${series.slug}/${linked.slug}/${view ? view.slug + "/" : ""}` : `${series.source}/blob/main/${target}`)
+  return (linked ? `/publications/${series.slug}/${linked.slug}/${view ? view.slug + "/" : ""}` : `${series.source}/blob/${ref ?? 'main'}/${target}`)
     + url.search + url.hash;
 }
 

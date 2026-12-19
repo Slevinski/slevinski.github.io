@@ -1,19 +1,26 @@
 <script lang="ts">
-  import ReadingPage from '../../../lib/ReadingPage.svelte';
+  import CitationStrip from '../../../lib/CitationStrip.svelte';
+  import DocumentReader from '../../../lib/DocumentReader.svelte';
+  import ReadingHead from '../../../lib/ReadingHead.svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
+  const { document } = $derived(data);
 </script>
 
-<div class="context">
-  <p class="label">Living guide · Steve Slevinski</p>
-  <nav aria-label="Guide">
-    <a href="/publications/">Publications</a> ·
-    <a href="source.md">Markdown</a> ·
-    <a href="/publications/licensing/">Licensing and Reuse</a> ·
-    <a href={data.source}>GitHub source</a>
-  </nav>
-</div>
-<article class="guide">
-  <ReadingPage markdown={data.markdown} preview={data.preview} />
-</article>
+<ReadingHead title={`${document.title} · Living guide · ${data.creator}`} preview={document.preview} />
+
+<nav class="context" aria-label="Publication">
+  <a href="/publications/">Publications</a> / Living guides
+</nav>
+
+<DocumentReader {document} indexLabel="In this guide" citationKind="guide">
+  {#snippet citationStrip()}
+    <CitationStrip creator={data.creator} designation="Living guide" source={data.source} license={data.license}>
+      <a href="source.md">Markdown</a>
+    </CitationStrip>
+  {/snippet}
+  {#snippet related()}
+    <a href="/publications/licensing/">Licensing and Reuse</a>
+  {/snippet}
+</DocumentReader>

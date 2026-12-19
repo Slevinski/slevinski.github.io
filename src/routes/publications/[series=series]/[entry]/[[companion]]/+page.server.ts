@@ -5,12 +5,9 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ params }) => {
   const selection = await selectDocument(params);
   const { series, entry, companion } = selection;
-  const brief = !companion && series.slug === 'infrastructure-and-program' && entry.slug === 'executive-brief'
-    ? { creator: (await platformRecord()).creator as string }
-    : null;
-  const document = await renderDocument(selection, { extractOutline: !!brief });
+  const document = await renderDocument(selection);
   return {
-    brief, entry, companion, document,
+    entry, companion, document, creator: (await platformRecord()).creator,
     slug: series.slug, title: series.title, version: series.version, license: series.license
   };
 };

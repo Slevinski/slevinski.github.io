@@ -1,66 +1,55 @@
 <script lang="ts">
-  import BriefReader from './BriefReader.svelte';
-  import EntryViews from '../EntryViews.svelte';
+  import { marked } from 'marked';
+  import readingPath from '../../../../../content/brief-reading-path.md?raw';
+  import CitationStrip from '../../../../../lib/CitationStrip.svelte';
+  import DocumentReader from '../../../../../lib/DocumentReader.svelte';
   import ReadingHead from '../../../../../lib/ReadingHead.svelte';
+  import EntryViews from '../EntryViews.svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
   const { entry, companion, document } = $derived(data);
   const citation = $derived(companion ? companion.citation : entry);
+  const designation = $derived(citation?.designation ?? companion?.designation ?? 'Companion');
+  const citationKind = $derived(citation?.level ??
+    (companion?.markdown ? 'preserved' : companion?.ref ? 'historical' : 'companion'));
   const base = $derived(`/publications/${data.slug}/${entry.slug}/`);
+  const brief = $derived(!companion && data.slug === 'infrastructure-and-program' && entry.slug === 'executive-brief');
 </script>
 
-<ReadingHead title={`${companion ? document.title : entry.title} · ${data.title}`}
-  preview={companion ? document.preview : entry.summary} />
+<ReadingHead title={`${document.title} · ${data.title}`}
+  preview={`${designation} · ${document.preview}`} />
 
-{#snippet doi()}
-  {#if citation}
-    {citation.level} <a href="https://doi.org/{citation.doi}">{citation.doi}</a>
-  {/if}
-{/snippet}
+<nav class="context" aria-label="Publication">
+  <a href="/publications/">Publications</a> / <a href="/publications/{data.slug}/">{data.title}</a>
+  {#if companion} / <a href={base} aria-label="Primary work · {entry.title}">{entry.title}</a>{/if}
+</nav>
 
-{#snippet related()}
-  <EntryViews {base} {entry} />
-  {#each entry.companions as doc}
-    · <a href={base + doc.slug + '/'} aria-current={companion === doc ? 'page' : undefined}>{doc.label}</a>
-  {/each}
-{/snippet}
-
-<div class="context">
-  <nav aria-label="Publication">
-    <a href="/publications/">Publications</a> {data.brief ? '/' : '·'}
-    <a href="/publications/{data.slug}/">{data.title}</a>
-  </nav>
-  {#if !data.brief}
-    <p class="label">{companion?.label ?? entry.label} · Steve Slevinski</p>
-    <nav aria-label="Documents">
-      <a href={base} aria-current={!companion ? 'page' : undefined}>Primary · {entry.title}</a>
-      · {@render related()}
-    </nav>
-  {/if}
-</div>
-
-{#if data.brief}
-  <BriefReader {data} creator={data.brief.creator} {doi} {related} />
-{:else}
-  {#if document.overview}<h1>{entry.title}</h1>{/if}
-  <article class="guide" id={companion ? "companion" : "primary"}>
-    {@html document.html}
-  </article>
-  <section>
-    <h2>Citation</h2>
-    {#if citation}
-      <p>{citation.designation} · {data.version} · {data.license}</p>
-      <p>{@render doi()}</p>
-    {:else}
-      <p>{companion?.designation ?? 'Living companion'}</p>
+<DocumentReader {document} {citationKind} id={companion ? 'companion' : 'primary'}
+  indexLabel={brief ? 'In this brief' : companion ? 'In this companion' : 'Sections'}>
+  {#snippet citationStrip()}
+    <CitationStrip creator={data.creator} {designation}
+      version={citation && data.version} license={citation && data.license}
+      source={companion ? companion.source : entry.source}>
+      {#if citation}
+        {citation.level} <a href="https://doi.org/{citation.doi}">{citation.doi}</a>
+      {:else if companion?.markdown}
+        Site copy from steveslevinski.me · 13 October 2026
+      {/if}
+      <a href="source.md">Markdown</a>
+    </CitationStrip>
+  {/snippet}
+  {#snippet related()}
+    {#each entry.companions as doc}
+      {#if doc.slug !== companion?.slug}
+        <a href={base + doc.slug + '/'}>{doc.label}</a>
+      {/if}
+    {/each}
+    <div><EntryViews {base} {entry} /></div>
+  {/snippet}
+  {#snippet next()}
+    {#if brief}
+      <span>{@html marked.parseInline(readingPath.trim(), { async: false })} <span aria-hidden="true">→</span></span>
     {/if}
-    {#if companion}
-      <a href={base + companion.slug + "/source.md"}>Markdown</a>
-      {#if companion.source} · <a href={companion.source}>GitHub source</a>
-      {:else} · Preserved from steveslevinski.me, 13 October 2026{/if}
-    {:else}
-      <a href={entry.source}>GitHub source</a>
-    {/if}
-  </section>
-{/if}
+  {/snippet}
+</DocumentReader>

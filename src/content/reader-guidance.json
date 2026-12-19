@@ -1,0 +1,8 @@
+{
+  "Artifact DOI": "Cite the individual work using its Zenodo title, version and Artifact DOI. The Markdown file contains the text shown here. The GitHub source may change after publication.",
+  "Series DOI": "Give the title of this work along with the series title, version and Series DOI. The Markdown file contains the text shown here. The GitHub source may change after publication.",
+  "guide": "This guide can change between releases. Cite the title and GitHub source with the date you read it. The Markdown file contains the text shown here.",
+  "preserved": "This living companion was added after the series release. Cite the title, the page address and the date of the preserved copy. The Markdown file contains that copy.",
+  "historical": "The GitHub link opens the revision used for this historical companion. Cite that revision and the companion’s title.",
+  "companion": "Cite this companion by title and source. The Markdown file contains the text shown here."
+}

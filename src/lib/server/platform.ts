@@ -27,7 +27,7 @@ async function fetchGuide({ slug, title }: typeof guides[number]) {
       throw new Error('Unexpected heading or missing guide body');
     }
     const preview = subtitle.replace(/^## |\*/g, '').trim();
-    return { markdown, preview, source: `${source}/blob/main/${slug}.md` };
+    return { title, markdown, preview, source: `${source}/blob/main/${slug}.md` };
   } catch (cause) {
     throw new Error(`Cannot load ${title} from ${url}`, { cause });
   }

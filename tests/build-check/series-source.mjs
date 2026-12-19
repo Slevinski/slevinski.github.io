@@ -9,7 +9,16 @@ globalThis.fetch = async (input, options) => {
   }
   if (url.endsWith('/field-notes.md')) {
     if (process.env.OMIT_COMPANION) return new Response('', { status: 404 });
-    return new Response('# Field Notes\n\n![Sample](sample.svg)');
+    return new Response(`# Field Notes
+
+![Sample](sample.svg)
+
+<figure>
+<svg width="900" height="40"><path d="M0 20H900" stroke="black"/></svg>
+<figcaption>Timeline</figcaption>
+</figure>
+
+<math display="block"><mi>x</mi><mo>=</mo><mn>1</mn></math>`);
   }
   const response = await original(input, options);
   if (url.endsWith('/formal-signwriting/main/entries/formal-signwriting/entry.json') && process.env.DROP_DECLARATION) {

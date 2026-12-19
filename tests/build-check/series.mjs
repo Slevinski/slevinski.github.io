@@ -39,6 +39,14 @@ try {
       const { pathname } = new URL(route.request().url());
       return route.fulfill({ path: join(cwd, 'build', pathname, pathname.endsWith('/') ? 'index.html' : '') });
     });
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('http://static.test/publications/foundations/start-here/evidence-notes/');
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
+    await expect(page.getByRole('figure')).toContainText('Timeline');
+    await expect(page.locator('article math')).toHaveText('x=1');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
     for (const suffix of ['presentation', 'presentation/0', '0']) {
       await page.goto('http://static.test/#series/foundations/start-here/' + suffix);
       await expect(page.locator('main h1')).toHaveText('Start Here');

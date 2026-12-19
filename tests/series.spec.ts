@@ -57,7 +57,7 @@ test.describe('static Series readers', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const [slug, entries] of Object.entries(primaries)) {
-    test(`${slug} lists each primary in reading order with its own text and citation`, async ({ page }) => {
+    test(`${slug} lists each primary in reading order with its own text and citation`, async ({ page, request }) => {
       const path = `/publications/${slug}/`;
       const source = `https://github.com/sutton-signwriting/${slug}`;
       const landing = citations.find(row => row.family === 'landing' && row.series === slug)!;
@@ -102,7 +102,11 @@ test.describe('static Series readers', () => {
           )).toBe(true);
         }
         await expect(page.locator('article')).toContainText(excerpt, { timeout: 500 });
-        const citation = page.locator('main section');
+        const citation = page.getByRole('region', { name: 'Citation' });
+        const href = await citation.getByRole('link', { name: 'Markdown' }).getAttribute('href');
+        const markdown = await (await request.get(new URL(href!, page.url()).href)).text();
+        expect(markdown).toContain('# ' + row.heading);
+        expect(markdown.replace(/\s+/g, ' ')).toContain(excerpt);
         await expect(citation).toContainText('v1.0.0');
         await expect(citation).toContainText('CC BY 4.0');
         await expect(citation).toContainText(level);
