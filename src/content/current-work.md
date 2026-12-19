@@ -4,7 +4,7 @@
 
   The SignWriting Flagship and Legacy servers both reached the end of support. I’ve moved all Flagship services to the SignWriting Nexus server. I’m now moving the remaining Legacy services to Nexus.
 
-  [Services I maintain](/infrastructure/)
+  [Services I maintain](/infrastructure/#services)
 
 - ### SignPuddle rewrite
 
@@ -14,7 +14,7 @@
 
 - ### ISWA 2027
 
-  I’m remastering the International SignWriting Alphabet 2010 with improved glyphs and smaller font files. ISWA 2027 retains the same symbols, order, and structure. The new fonts can display existing FSW and SWU text without conversion.
+  I’m remastering the International SignWriting Alphabet 2010 with improved glyphs and smaller font files. ISWA 2027 retains the same symbols, order, and structure. The new fonts will display existing FSW and SWU text without conversion.
 
   [ISWA 2010 Alphabet Viewer](/alphabet/)
 
@@ -22,4 +22,4 @@
 
   I’m rewriting [core](https://github.com/sutton-signwriting/core) to process signed text, [font-ttf](https://github.com/sutton-signwriting/font-ttf) and [font-db](https://github.com/sutton-signwriting/font-db) to render signs, and [sgnw-components](https://github.com/sutton-signwriting/sgnw-components) to display signs and columns of text on the web.
 
-  [Software I develop and maintain](/infrastructure/)
+  [Software I develop and maintain](/infrastructure/#software)

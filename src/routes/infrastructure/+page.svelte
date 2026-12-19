@@ -1,41 +1,21 @@
 <script lang="ts">
+  import '../resource-rows.css';
   import CurrentWork from '../../lib/CurrentWork.svelte';
   import ReadingPage from '../../lib/ReadingPage.svelte';
   import markdown from '../../content/infrastructure.md?raw';
 </script>
 
-<div class="infrastructure">
+<section class="resource-rows" aria-label="Infrastructure">
   <ReadingPage context="site" {markdown} />
-</div>
+</section>
 <CurrentWork />
 
 <style>
-  .infrastructure { margin-bottom: 2.5rem; }
-
-  .infrastructure :global(h2) {
-    margin-top: 2.25rem;
-  }
-
-  .infrastructure :global(ul) {
-    list-style: none;
-    padding: 0;
-  }
-
-  .infrastructure :global(li) {
-    margin-top: 1rem;
-  }
-
-  .infrastructure :global(li a) {
-    font-weight: 600;
-  }
-
-  .infrastructure :global(li strong) {
-    display: inline-block;
-    margin-left: 0.35rem;
-    padding: 0.05rem 0.5rem;
-    border-radius: 0.35rem;
-    background: var(--tint);
-    color: var(--accent);
-    font-size: 0.85rem;
+  :global(main):has(.resource-rows) { max-width: none; }
+  section { margin: 0; }
+  section > :global(p) { max-width: 72ch; margin: 0 0 2rem; }
+  section > :global(p:first-of-type) {
+    margin-bottom: .75rem;
+    font: 400 clamp(1.125rem, 1.6vw, 1.25rem)/1.6 var(--serif);
   }
 </style>

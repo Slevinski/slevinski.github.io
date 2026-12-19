@@ -1,0 +1,40 @@
+.resource-rows > section {
+  margin: 0;
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
+
+  h2 {
+    font: 510 clamp(1.75rem, 2.6vw, 2.5rem)/1.05 var(--serif);
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+
+  ul {
+    display: grid;
+    gap: 1.375rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+
+  h3 { margin: 0; font: 660 1.125rem/1.35 var(--sans); letter-spacing: -.025em; }
+  p { margin: .75em 0 0; }
+  a { font-weight: 550; }
+  h3 a { font-weight: inherit; }
+
+  @media (width > 53.125rem) {
+    ul { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (min-width: 65rem) {
+    display: grid;
+    grid-template-columns: 26% 1fr;
+    column-gap: 5%;
+    ul { margin: 0; }
+  }
+
+  @media (max-width: 53.125rem) {
+    padding-block: 1.875rem;
+  }
+}
