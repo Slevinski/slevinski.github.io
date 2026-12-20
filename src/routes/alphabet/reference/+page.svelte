@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { snapshot } from '$app/navigation';
   import { onMount } from 'svelte';
   import HandExamples from './HandExamples.svelte';
   import ReadingPage from '../../../lib/ReadingPage.svelte';
@@ -14,6 +15,11 @@
   let filters = $state(referenceFilters(''));
   let font = $state.raw<Awaited<typeof fonts>>();
 
+  snapshot({
+    capture: () => $state.snapshot(filters),
+    restore: saved => filters = saved
+  });
+
   function restore() {
     filters = referenceFilters(location.hash);
   }
@@ -25,10 +31,10 @@
 
   let groups = $derived(categories.filter(item => !filters.category || item.id === filters.category).flatMap(item => item.groups));
   let query = $derived(filters.query.trim().toLowerCase());
-  let selected = $derived.by(() => {
-    const match = lookupSymbol(query);
-    if (match && (match.symbol === match.base.representative || font?.fsw.symbolSize(match.symbol))) return match;
-  });
+  let match = $derived(lookupSymbol(query));
+  let needsFont = $derived(match && match.symbol !== match.base.representative);
+  let unverified = $derived(needsFont && !font);
+  let selected = $derived(match && (!needsFont || font?.fsw.symbolSize(match.symbol)) ? match : undefined);
   let tokens = $derived(query.split(/\s+/));
   let results = $derived(bases.filter(base => {
     if (filters.category && base.category.id !== filters.category) return false;
@@ -77,7 +83,13 @@
   <small id="hint">{guidance.hint}</small>
 </search>
 <div class="summary">
-  <strong role="status">{results.length} of {bases.length} bases</strong>
+  <strong role="status">
+    {#if unverified}
+      {failed ? guidance.unverified : guidance.loading}
+    {:else}
+      {results.length} of {bases.length} bases
+    {/if}
+  </strong>
   {#if mounted}
     <a href={'/alphabet/reference/#' + referenceHash(filters)}>{guidance.share}</a>
     <button onclick={() => filters = referenceFilters('')}>{guidance.reset}</button>
@@ -85,7 +97,7 @@
 </div>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (The table scrolls horizontally with arrow keys.) -->
-<div class="inventory" role="region" aria-label="ISWA 2010 base symbols" tabindex="0">
+<div class="inventory" hidden={unverified} role="region" aria-label="ISWA 2010 base symbols" tabindex="0">
   <table>
     <thead>
       <tr>

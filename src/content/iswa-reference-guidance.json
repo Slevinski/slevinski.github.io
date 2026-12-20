@@ -5,5 +5,7 @@
   "reset": "Reset",
   "share": "Share filters",
   "empty": "No matching bases. Try fewer words or reset the filters.",
+  "loading": "Checking the selected form…",
+  "unverified": "Couldn’t verify this form. Try the base key or reload the page.",
   "failed": "The SignWriting font didn’t load. You can still browse by name and base."
 }

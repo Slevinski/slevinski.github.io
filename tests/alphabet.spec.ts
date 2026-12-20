@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 for (const width of [360, 1280]) {
   test(`Alphabet opens the Index hand at ${width}px`, async ({ page }) => {
@@ -195,6 +195,12 @@ test('a missing font leaves the explanation available without marking valid form
   await expect(page).toHaveTitle(/About ISWA 2010/);
 });
 
+async function expectViewerLinks(result: Locator, href: string) {
+  const links = result.getByRole('link');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', href);
+}
+
 test('the Alphabet explanation leads to the complete reference without scripts', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto('/alphabet/');
@@ -216,10 +222,7 @@ test('the Alphabet explanation leads to the complete reference without scripts',
   expect(new Set(keys).size).toBe(652);
   const circle = rows.filter({ hasText: 'S10110' });
   await expect(circle.getByRole('cell').last()).toHaveText('S10110');
-  await expect(circle.getByRole('link')).toHaveCount(2);
-  for (const link of await circle.getByRole('link').all()) {
-    await expect(link).toHaveAttribute('href', '/alphabet/#key/hands/S100/S10110');
-  }
+  await expectViewerLinks(circle, '/alphabet/#key/hands/S100/S10110');
   await expect(circle.getByRole('link', { name: 'Index on Circle', exact: true })).toBeVisible();
   await expect(circle.locator('svg')).toBeVisible();
   await expect(circle.locator('svg')).toContainText('\u{f0071}');
@@ -256,8 +259,13 @@ test('find a hand from the explanation and open its representative on a narrow s
   await hand.press('Space');
   await expect(examples).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.getByLabel('Display mode').selectOption('swu');
   await name.click();
   await expect(page.getByRole('region', { name: 'Selected symbol' })).toContainText('S10110');
+  await page.goBack();
+  await expect(page.getByRole('searchbox')).toHaveValue('circle S101');
+  await expect(page.getByLabel('Group')).toHaveValue('S100');
+  await expect(page.getByLabel('Display mode')).toHaveValue('swu');
 });
 
 test('a saved reference opens the exact variant in its original display mode', async ({ page }) => {
@@ -339,10 +347,39 @@ test('missing hand images leave the available examples and exact viewer links in
   const examples = page.getByRole('group', { name: /Flat, Between Palm Facings/ }).getByRole('img');
   await expect(examples).toHaveCount(3);
   await expect(examples.last()).toHaveAttribute('src', '/iswa-hands/bw/S15b30.png');
-  for (const link of await page.getByRole('table').getByRole('link').all()) {
-    await expect(link).toHaveAttribute('href', '/alphabet/#swu/hands/S14c/S15b12');
-  }
+  await expectViewerLinks(page.getByRole('table'), '/alphabet/#swu/hands/S14c/S15b12');
   await page.getByRole('link', { name: 'Flat, Between Palm Facings' }).click();
   await expect(page.getByRole('region', { name: 'Selected symbol' })).toContainText('S15b12');
   await expect(page.getByLabel('Display mode')).toHaveValue('swu');
+});
+
+test('a wrapped hand name stays clear of its examples on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/alphabet/reference/');
+  const name = 'Baby Index Thumb, Index Thumb Angle Out';
+  await page.getByRole('searchbox').fill(name);
+  await page.getByLabel('Hand examples for ' + name).click();
+  const link = page.getByRole('link', { name, exact: true });
+  const examples = page.getByRole('group', { name });
+  const bottom = await link.evaluate(el => el.getBoundingClientRect().bottom);
+  expect(await examples.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(bottom);
+});
+
+test('a saved variant waits for its font without reporting a miss', async ({ page }) => {
+  const font = Promise.withResolvers<void>();
+  await page.route('**/*SuttonSignWritingLine*.ttf', async route => {
+    await font.promise;
+    await route.continue();
+  });
+  await page.goto('/alphabet/reference/#swu/hands/S100/S10012', { waitUntil: 'domcontentloaded' });
+  const status = page.getByRole('status');
+  try {
+    await expect(page.getByRole('searchbox')).toHaveValue('S10012');
+    await expect(status).not.toContainText('0 of 652', { timeout: 1000 });
+    await expect(page.getByRole('table').getByRole('link')).toHaveCount(0);
+  } finally {
+    font.resolve();
+  }
+  await expect(status).toHaveText('1 of 652 bases');
+  await expect(page.getByRole('cell').last()).toHaveText('U+40013');
 });

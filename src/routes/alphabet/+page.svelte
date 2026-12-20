@@ -3,7 +3,7 @@
   import { key2id, key2symid } from '@sutton-signwriting/core/convert';
   import ReadingHead from '../../lib/ReadingHead.svelte';
   import Glyph, { hasGlyph, ready } from '../../lib/iswa/Glyph.svelte';
-  import { categories, codePoint, handTransform, lookup, selection, viewerHash } from '../../lib/iswa/alphabet';
+  import { categories, codePoint, handImage, lookup, selection, viewerHash } from '../../lib/iswa/alphabet';
   import markdown from '../../content/iswa-viewer.md?raw';
   import guidance from '../../content/iswa-viewer-guidance.json';
   import Choices from './Choices.svelte';
@@ -40,12 +40,11 @@
     ready?.then(loaded => font = loaded, () => status = 'failed');
   });
 
-  let { section, mode, base, symbol, fill, turn } = $derived(selection(hash));
+  let { section, mode, base, symbol, fill, turn, hand, transform } = $derived(selection(hash));
   let groupOptions = $derived(base.category.groups.map(group => ({
     value: group.key, label: group.label, detail: group.key
   })));
 
-  let hand = $derived(base.key + fill + '0');
   let illustration = $derived(hand);
 
   // Reveal the base inside its own panel without moving the entire page on load.
@@ -151,9 +150,9 @@
           {/if}
           {#if base.category.id === 'hands' && illustration}
             {#key illustration}
-              <img src={'/iswa-hands/bw/' + illustration + '.png'} alt={'Hand reference for ' + base.name}
+              <img src={handImage(illustration)} alt={'Hand reference for ' + base.name}
                 onerror={() => illustration = illustration.endsWith('00') ? '' : base.key + '00'}
-                style:transform={handTransform(symbol)} />
+                style:transform={transform} />
             {/key}
           {/if}
         </div>

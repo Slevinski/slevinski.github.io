@@ -7,9 +7,17 @@ export const bases = categories.flatMap(category => category.groups.flatMap(grou
 ));
 const byKey = new Map(bases.map(base => [base.key, base]));
 
-export function handTransform(symbol: string) {
-  const rotation = parseInt(symbol[5], 16);
-  return `rotate(${rotation % 8 * (rotation < 8 ? -45 : 45)}deg) scaleX(${rotation < 8 ? 1 : -1})`;
+export function symbolForm(symbol: string) {
+  const fill = symbol[4];
+  const turn = symbol[5];
+  const rotation = parseInt(turn, 16);
+  const hand = symbol.slice(0, 5) + '0';
+  const transform = `rotate(${rotation % 8 * (rotation < 8 ? -45 : 45)}deg) scaleX(${rotation < 8 ? 1 : -1})`;
+  return { fill, turn, hand, transform };
+}
+
+export function handImage(key: string) {
+  return '/iswa-hands/bw/' + key + '.png';
 }
 
 export function codePoint(key: string) {
@@ -42,7 +50,7 @@ function parseSelection(hash: string) {
 
 export function selection(hash: string) {
   const { section, mode, base, symbol } = parseSelection(hash);
-  return { section, mode, base, symbol, fill: symbol[4], turn: symbol[5] };
+  return { section, mode, base, symbol, ...symbolForm(symbol) };
 }
 
 export function viewerHash(key: string, mode: string) {

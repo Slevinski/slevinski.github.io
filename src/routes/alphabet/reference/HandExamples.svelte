@@ -1,27 +1,31 @@
 <script lang="ts">
-  import { handTransform } from '../../../lib/iswa/alphabet';
+  import { handImage, symbolForm } from '../../../lib/iswa/alphabet';
 
   let { name, symbol, examples }: { name: string; symbol: string; examples: string[] } = $props();
   let missing = $state<string[]>([]);
   let available = $derived(examples.filter(key => !missing.includes(key)));
-  let requested = $derived(symbol.slice(0, 5) + '0');
+  let { hand: requested, transform } = $derived(symbolForm(symbol));
   let preview = $derived(available.includes(requested) ? requested : available[0]);
 </script>
+
+{#snippet image(key: string, orientation?: string)}
+  <img loading="lazy" src={handImage(key)} alt={name + ' ' + key} style:transform={orientation}
+    onerror={() => missing.push(key)} />
+{/snippet}
 
 {#if preview}
   <details name="hands" data-search-exclude>
     <summary aria-label={'Hand examples for ' + name} title={'Hand examples for ' + name}>
       {#key preview}
-        <img loading="lazy" src={'/iswa-hands/bw/' + preview + '.png'} alt={name + ' ' + preview}
-          style:transform={handTransform(symbol)} onerror={() => missing.push(preview)} />
+        {@render image(preview, transform)}
       {/key}
-      {#if requested !== preview}<small>Fill {preview[4]}</small>{/if}
+      {#if requested !== preview}<small>Fill {symbolForm(preview).fill}</small>{/if}
     </summary>
     <div role="group" aria-label={name}>
       {#each available as key (key)}
         <figure>
-          <img loading="lazy" src={'/iswa-hands/bw/' + key + '.png'} alt={name + ' ' + key} onerror={() => missing.push(key)} />
-          <figcaption>Fill {key[4]}</figcaption>
+          {@render image(key)}
+          <figcaption>Fill {symbolForm(key).fill}</figcaption>
         </figure>
       {/each}
     </div>
@@ -54,6 +58,8 @@
     margin: .5rem 0 0 -4rem;
     width: min(35.5rem, 100cqw - 1.5rem);
   }
+  /* The name beside the preview can wrap to four lines on a phone. */
+  @container (max-width: 24rem) { div { margin-top: 2.75rem; } }
   figure { background: white; margin: 0; text-align: center; padding: .25rem; font-size: .8rem; }
   figure img { width: 5rem; height: 5rem; }
 </style>
