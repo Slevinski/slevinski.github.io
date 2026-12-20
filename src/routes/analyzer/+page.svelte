@@ -36,7 +36,8 @@
   let input = $state(sign);
   let explicitSource = $state<string>();
   let result = $derived(analyze(input));
-  let drawable = $derived(result?.units.some(unit => unit.geometry));
+  let hasGeometry = $derived(result?.units.some(unit => unit.geometry));
+  let passagePreview = $derived(font && result?.kind === 'passage' ? result : undefined);
   let source = $derived(explicitSource ?? result?.encoding.toLowerCase() ?? 'text');
 
   function toggleAnimation() {
@@ -135,7 +136,7 @@
   <div>
     <div class="bar">
       <h2><label for="input">{guidance.input}</label></h2>
-      <button class="plain animate" disabled={!font || !drawable}
+      <button class="plain animate" disabled={!font || !hasGeometry}
         onclick={toggleAnimation}>
         {#if finish}{guidance.finish}{:else}<span aria-hidden="true">▷&nbsp;</span>{guidance.animate}{/if}
       </button>
@@ -170,13 +171,13 @@
   <div class="output">
     <div class="bar">
       <h2 id="preview">{guidance.preview}</h2>
-      {#if result?.kind === 'passage'}
+      {#if passagePreview}
         <div class="scale">
           <button aria-label={guidance.decrease} disabled={scale <= 30} onclick={() => scale -= 10}>−</button>
           <span aria-live="polite">{scale}%</span>
           <button aria-label={guidance.increase} disabled={scale >= 150} onclick={() => scale += 10}>+</button>
         </div>
-        <button class="plain print" disabled={!font} onclick={() => window.print()}>{guidance.print}</button>
+        <button class="plain print" onclick={() => window.print()}>{guidance.print}</button>
       {:else}
         <span role="status">
           {result ? result.encoding + ' ' + result.kind : input.trim() ? guidance.unknown : guidance.empty}
@@ -184,10 +185,10 @@
       {/if}
     </div>
     <div bind:this={preview} class="drawing" style:--scale={scale / 100}
-      class:passage={font && result?.kind === 'passage'} role="region" aria-labelledby="preview">
+      class:passage={passagePreview} role="region" aria-labelledby="preview">
       {#if !result}
         <span>{input.trim() ? guidance.unknownHint : guidance.emptyHint}</span>
-      {:else if !font && drawable}
+      {:else if !font && hasGeometry}
         {#if previewFailed}
           <span role="alert">{guidance.failed}</span>
         {:else}
@@ -206,8 +207,8 @@
         {@render draw(result.units[0].geometry, result.units[0].kind)}
       {/if}
     </div>
-    {#if result?.kind === 'passage'}
-      <p class="instructions"><span role="status">{result.encoding} {result.kind}</span> · {guidance.columns}</p>
+    {#if passagePreview}
+      <p class="instructions"><span role="status">{passagePreview.encoding} {passagePreview.kind}</span> · {guidance.columns}</p>
     {/if}
   </div>
 
@@ -225,7 +226,7 @@
     {#if result.kind === 'passage'}
       <section class="segments" aria-labelledby="detected">
         <h2 id="detected">{guidance.detected}</h2>
-        <p>{guidance.inspect}</p>
+        <p>{passagePreview ? guidance.inspect : guidance.inspectText}</p>
         <div class="cards">
           {#each result.units as unit, index}
             <button aria-pressed={index === selectedIndex} onclick={() => inspect(index)}>
@@ -233,7 +234,9 @@
               {#if unit.kind !== 'sign' && unit.coord}
                 <span>{guidance.coordinate} {unit.coord.join('x')}</span>
               {/if}
-              <span class="thumbnail" aria-hidden="true">{@render draw(unit.geometry, unit.kind)}</span>
+              {#if passagePreview}
+                <span class="thumbnail" aria-hidden="true">{@render draw(unit.geometry, unit.kind)}</span>
+              {/if}
               <span>{result.encoding}</span><code>{unit.raw}</code>
               <span>{result.target}</span><code>{unit.equivalent}</code>
             </button>

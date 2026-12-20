@@ -37,7 +37,11 @@ test('a failed drawing font leaves shared text usable and explains the missing p
   await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(unicode);
   await page.getByRole('button', { name: 'FSW text' }).click();
   await expect(alert).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Print preview' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /preview scale|Print preview/i })).toHaveCount(0);
+  const segments = page.getByRole('region', { name: 'Detected segments' });
+  await segments.getByRole('button').last().press('Enter');
+  await page.getByRole('button', { name: 'Use selected' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue('S38800464x496');
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(alert).toHaveCount(0);
 });
