@@ -1,3 +1,3 @@
-# Base Symbol Reference
+# Browse All Base Symbols
 
-Browse all 652 base symbols of ISWA 2010 and open a form in the Alphabet Viewer to compare fills and rotations.
+Explore all 652 bases of ISWA 2010. Select a hand illustration to compare fills, or open a symbol or name in the Alphabet Viewer to try different rotations.

@@ -124,7 +124,7 @@ for key, title in zip(["shared-core", "new-reader", "ai-technical", "researcher"
                        "stewardship-funder", "standards"], paths):
     add("#section/publications/reader-paths/" + key, "reader-paths.md", "reader", title)
 
-for name, title in [("about", "About ISWA 2010"), ("alphabet", "Alphabet Viewer"), ("reference", "Base Symbol Reference")]:
+for name, title in [("about", "About ISWA 2010"), ("alphabet", "Alphabet Viewer"), ("reference", "Browse All Base Symbols")]:
     for args, fields in [
         ("", {}), ("/hands", dict(category="hands")), ("/key/hands/S100", dict(mode="key", category="hands", group="S100")),
         ("/S10000", dict(mode="key", symbol="S10000")),

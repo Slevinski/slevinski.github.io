@@ -7,6 +7,11 @@ export const bases = categories.flatMap(category => category.groups.flatMap(grou
 ));
 const byKey = new Map(bases.map(base => [base.key, base]));
 
+export function handTransform(symbol: string) {
+  const rotation = parseInt(symbol[5], 16);
+  return `rotate(${rotation % 8 * (rotation < 8 ? -45 : 45)}deg) scaleX(${rotation < 8 ? 1 : -1})`;
+}
+
 export function codePoint(key: string) {
   return 'U+' + key2swu(key).codePointAt(0)!.toString(16).toUpperCase();
 }

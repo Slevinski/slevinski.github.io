@@ -14,11 +14,11 @@
 {"address": "https://steveslevinski.me/#page/iswa-alphabet/hands", "family": "alphabet", "heading": "Alphabet Viewer", "fields": {"category": "hands"}, "origins": ["IswaPanel"]}
 {"address": "https://steveslevinski.me/#page/iswa-alphabet/key/hands/S100", "family": "alphabet", "heading": "Alphabet Viewer", "fields": {"mode": "key", "category": "hands", "group": "S100"}, "origins": ["IswaPanel"]}
 {"address": "https://steveslevinski.me/#page/iswa-alphabet/swu/hands/S100/S10012", "family": "alphabet", "heading": "Alphabet Viewer", "fields": {"mode": "swu", "category": "hands", "group": "S100", "symbol": "S10012"}, "origins": ["IswaPanel"]}
-{"address": "https://steveslevinski.me/#page/iswa-reference", "family": "alphabet", "heading": "Base Symbol Reference", "fields": {}, "origins": ["IswaPanel", "site.ts"]}
-{"address": "https://steveslevinski.me/#page/iswa-reference/S10000", "family": "alphabet", "heading": "Base Symbol Reference", "fields": {"mode": "key", "symbol": "S10000"}, "origins": ["IswaPanel"]}
-{"address": "https://steveslevinski.me/#page/iswa-reference/hands", "family": "alphabet", "heading": "Base Symbol Reference", "fields": {"category": "hands"}, "origins": ["IswaPanel"]}
-{"address": "https://steveslevinski.me/#page/iswa-reference/key/hands/S100", "family": "alphabet", "heading": "Base Symbol Reference", "fields": {"mode": "key", "category": "hands", "group": "S100"}, "origins": ["IswaPanel"]}
-{"address": "https://steveslevinski.me/#page/iswa-reference/swu/hands/S100/S10012", "family": "alphabet", "heading": "Base Symbol Reference", "fields": {"mode": "swu", "category": "hands", "group": "S100", "symbol": "S10012"}, "origins": ["IswaPanel"]}
+{"address": "https://steveslevinski.me/#page/iswa-reference", "family": "alphabet", "heading": "Browse All Base Symbols", "fields": {}, "origins": ["IswaPanel", "site.ts"]}
+{"address": "https://steveslevinski.me/#page/iswa-reference/S10000", "family": "alphabet", "heading": "Browse All Base Symbols", "fields": {"mode": "key", "symbol": "S10000"}, "origins": ["IswaPanel"]}
+{"address": "https://steveslevinski.me/#page/iswa-reference/hands", "family": "alphabet", "heading": "Browse All Base Symbols", "fields": {"category": "hands"}, "origins": ["IswaPanel"]}
+{"address": "https://steveslevinski.me/#page/iswa-reference/key/hands/S100", "family": "alphabet", "heading": "Browse All Base Symbols", "fields": {"mode": "key", "category": "hands", "group": "S100"}, "origins": ["IswaPanel"]}
+{"address": "https://steveslevinski.me/#page/iswa-reference/swu/hands/S100/S10012", "family": "alphabet", "heading": "Browse All Base Symbols", "fields": {"mode": "swu", "category": "hands", "group": "S100", "symbol": "S10012"}, "origins": ["IswaPanel"]}
 {"address": "https://steveslevinski.me/#page/layer-aware-evaluation", "family": "platform", "heading": "Layer-Aware Evaluation of Recurring Concerns", "origins": ["platform-record/main", "site-index.json", "site.ts"]}
 {"address": "https://steveslevinski.me/#page/licensing", "family": "licensing", "heading": "Licensing and Reuse", "origins": ["PagePanel", "site-index.json"]}
 {"address": "https://steveslevinski.me/#page/site-index", "family": "search", "heading": "Search", "fields": {"query": "", "kind": "all"}, "origins": ["SiteIndexPanel"]}

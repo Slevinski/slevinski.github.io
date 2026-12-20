@@ -3,7 +3,7 @@
   import { key2id, key2symid } from '@sutton-signwriting/core/convert';
   import ReadingHead from '../../lib/ReadingHead.svelte';
   import Glyph, { hasGlyph, ready } from '../../lib/iswa/Glyph.svelte';
-  import { categories, codePoint, lookup, selection, viewerHash } from '../../lib/iswa/alphabet';
+  import { categories, codePoint, handTransform, lookup, selection, viewerHash } from '../../lib/iswa/alphabet';
   import markdown from '../../content/iswa-viewer.md?raw';
   import guidance from '../../content/iswa-viewer-guidance.json';
   import Choices from './Choices.svelte';
@@ -45,7 +45,6 @@
     value: group.key, label: group.label, detail: group.key
   })));
 
-  let rotation = $derived(parseInt(turn, 16));
   let hand = $derived(base.key + fill + '0');
   let illustration = $derived(hand);
 
@@ -154,7 +153,7 @@
             {#key illustration}
               <img src={'/iswa-hands/bw/' + illustration + '.png'} alt={'Hand reference for ' + base.name}
                 onerror={() => illustration = illustration.endsWith('00') ? '' : base.key + '00'}
-                style:transform={`rotate(${rotation % 8 * (rotation < 8 ? -45 : 45)}deg) scaleX(${rotation < 8 ? 1 : -1})`} />
+                style:transform={handTransform(symbol)} />
             {/key}
           {/if}
         </div>

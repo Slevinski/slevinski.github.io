@@ -1,0 +1,9 @@
+{
+  "filter": "Filter bases",
+  "example": "Index, S10012 or U+40013",
+  "hint": "Enter a name, base, FSW key, SWU character or code point. Combine words to narrow the list.",
+  "reset": "Reset",
+  "share": "Share filters",
+  "empty": "No matching bases. Try fewer words or reset the filters.",
+  "failed": "The SignWriting font didn’t load. You can still browse by name and base."
+}
