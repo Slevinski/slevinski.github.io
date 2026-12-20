@@ -1,4 +1,7 @@
 {
+  "scripts": "Enable JavaScript to select a form, or use Browse All Base Symbols to read the complete list.",
+  "loading": "Loading the SignWriting fonts…",
+  "failed": "The viewer couldn’t load the SignWriting symbols. Reload the page to try again.",
   "lookup": "Name, FSW key, SWU character or code point",
   "example": "Index, S10012 or U+40013",
   "find": "Find",

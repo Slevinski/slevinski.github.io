@@ -123,6 +123,17 @@ for (const width of [360, 1280]) {
   });
 }
 
+test('the selected base stays visible when the panels reflow', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto('/alphabet/#S10310');
+  const base = page.getByRole('button', { name: /Index on Oval/, pressed: true });
+  await expect(base).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 360, height: 850 });
+  await expect(page.getByLabel('Group')).toHaveValue('S100');
+  await expect(base).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('radio', { name: 'S10310' })).toBeChecked();
+});
+
 test('browse every category and group from a partial Legacy Link', async ({ page }) => {
   await page.goto('/#page/iswa-alphabet/swu/movement');
   const categories = page.getByRole('radiogroup', { name: 'Categories' }).getByRole('radio');
@@ -175,9 +186,19 @@ test('an unavailable variant keeps the last visible glyph', async ({ page }) => 
   await expect(selected.locator('.sym-line')).toBeVisible();
 });
 
+test('a missing font leaves the explanation available without marking valid forms unavailable', async ({ page }) => {
+  await page.route('**/*SuttonSignWritingLine*.ttf', route => route.abort());
+  await page.goto('/alphabet/#key/hands/S100/S10012');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  await page.getByRole('link', { name: 'About ISWA 2010' }).click();
+  await expect(page).toHaveTitle(/About ISWA 2010/);
+});
+
 test('the Alphabet explanation leads to the complete reference without scripts', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto('/alphabet/');
+  await expect(page.getByRole('table')).toHaveCount(0);
   await page.getByRole('link', { name: 'About ISWA 2010' }).click({ timeout: 1500 });
   await expect(page).toHaveTitle(/About ISWA 2010/);
   const example = page.getByRole('link', { name: 'S10000' });

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
 
-  let { name, heading, options, selected, choose }: {
+  let { name, heading, options, selected, browse }: {
     name: string;
     heading: string;
-    options: { value: string; label: string; detail: string; symbol: string }[];
+    options: { value: string; label: string; detail: string }[];
     selected: string;
-    choose: (symbol: string) => void;
+    browse: (value: string) => void;
   } = $props();
 
   const wide = new MediaQuery('(min-width: 70rem)');
@@ -18,14 +18,14 @@
     {#each options as item (item.value)}
       <label>
         <input type="radio" {name} value={item.value} checked={selected === item.value}
-          onchange={() => choose(item.symbol)} />
+          onchange={() => browse(item.value)} />
         {item.label} <small>{item.detail}</small>
       </label>
     {/each}
   </div>
 {:else}
   <label class="compact">{name}
-    <select {name} value={selected} onchange={event => choose(options[event.currentTarget.selectedIndex].symbol)}>
+    <select {name} value={selected} onchange={event => browse(event.currentTarget.value)}>
       {#each options as item}
         <option value={item.value}>{item.detail} · {item.label}</option>
       {/each}

@@ -12,14 +12,21 @@
   const compact = new MediaQuery('(max-width: 48rem)');
   const fills = '012345';
   const rotations = '0123456789abcdef';
-  let rows = $derived(compact.current ? rotations : fills);
-  let columns = $derived(compact.current ? fills : rotations);
+  const phone = {
+    rows: rotations, columns: fills, caption: 'Rotation ↓ · Fill →',
+    suffix: (rotation: string, fill: string) => fill + rotation
+  };
+  const desktop = {
+    rows: fills, columns: rotations, caption: 'Fill ↓ · Rotation →',
+    suffix: (fill: string, rotation: string) => fill + rotation
+  };
+  let { rows, columns, caption, suffix } = $derived(compact.current ? phone : desktop);
   let base = $derived(symbol.slice(0, 4));
 </script>
 
 <table>
   <caption>
-    {compact.current ? 'Rotation ↓ · Fill →' : 'Fill ↓ · Rotation →'}
+    {caption}
     <small>– Unavailable</small>
   </caption>
   <thead>
@@ -33,7 +40,7 @@
       <tr>
         <th scope="row">{row}</th>
         {#each columns as column}
-          {@const key = base + (compact.current ? column + row : row + column)}
+          {@const key = base + suffix(row, column)}
           {@const available = hasGlyph(font, key)}
           <td>
             <label title={identifier(key)}>
