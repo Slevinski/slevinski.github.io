@@ -1,31 +1,38 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { fsw2swu } from '@sutton-signwriting/core/convert';
   import { fonts } from '../../lib/iswa/fonts';
   import ReadingHead from '../../lib/ReadingHead.svelte';
   import guidance from '../../content/analyzer-guidance.json';
   import markdown from '../../content/analyzer.md?raw';
+  import passage from '../../content/analyzer-passage.fsw?raw';
   import { analyze } from './analysis';
 
-  import { fsw2swu } from '@sutton-signwriting/core/convert';
-  import passage from '../../content/analyzer-passage.fsw?raw';
-
   const [heading, description] = markdown.trim().split(/\r?\n\r?\n/);
-  let editor: HTMLTextAreaElement;
-  const text = passage.trim().split(/\s+/).join(' ');
-  const example = text.split(' ')[0];
-  const examples = {
-    'FSW sign': example,
-    'FSW text': text,
-    'SWU sign': fsw2swu(example),
-    'SWU text': fsw2swu(text)
-  };
+  const title = heading.replace(/^#\s+/, '');
+  const segments = passage.trim().split(/\s+/);
+  const sign = segments[0];
+  const text = segments.join(' ');
+  const examples = [
+    [guidance.fswSign, sign],
+    [guidance.fswText, text],
+    [guidance.swuSign, fsw2swu(sign)],
+    [guidance.swuText, fsw2swu(text)]
+  ];
+
   const draftKey = 'steveslevinski.formal-analyzer.v1';
+  let editor: HTMLTextAreaElement;
+  let mounted = $state(false);
+  let font = $state.raw<NonNullable<Awaited<typeof fonts>>['fsw']>();
   let draft = $state<'saved' | 'unsaved' | 'restored' | 'unavailable'>();
-  let input = $state(example);
-  let source = $state('fsw');
-  function edit(value: string) {
+  let input = $state(sign);
+  let explicitSource = $state<string>();
+  let result = $derived(analyze(input));
+  let source = $derived(explicitSource ?? result?.encoding.toLowerCase() ?? 'text');
+
+  function edit(value: string, argument?: string) {
     input = value;
-    source = result?.encoding.toLowerCase() ?? 'text';
+    explicitSource = argument;
     try {
       localStorage.setItem(draftKey, JSON.stringify({ input }));
       draft = 'saved';
@@ -35,18 +42,20 @@
   }
 
   function restore() {
-    draft = undefined;
     const match = /^#(fsw|swu|text)\/(.*)$/.exec(location.hash);
+    if (mounted && location.hash && !match) return;
+    draft = undefined;
+    explicitSource = match?.[1];
     if (match) {
-      source = match[1];
-      // A literal percent elsewhere in the link must not prevent decoding Unicode.
-      input = match[2].replace(/(?:%[0-9a-f]{2})+/gi, bytes => {
+      // Decode one UTF-8 character at a time so a bad escape cannot hide adjacent text.
+      const escapedCharacter = /%[0-7][0-9a-f]|%[c-f][0-9a-f](?:%[89ab][0-9a-f]){1,3}/gi;
+      input = match[2].replace(escapedCharacter, bytes => {
         try { return decodeURIComponent(bytes); } catch { return bytes; }
       });
       return;
     }
 
-    input = example;
+    input = sign;
     try {
       const saved = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
       if (typeof saved?.input === 'string') {
@@ -56,29 +65,24 @@
     } catch {
       draft = 'unavailable';
     }
-    source = result?.encoding.toLowerCase() ?? 'text';
   }
 
-  let mounted = $state(false);
   onMount(() => {
     restore();
     mounted = true;
     fonts?.then(({ fsw }) => font = fsw);
   });
-
-  let result = $derived(analyze(input));
-  let font = $state.raw<NonNullable<Awaited<typeof fonts>>['fsw']>();
 </script>
 
 <svelte:window onhashchange={restore} />
 <div class="context">Tools / <a href="/alphabet/">ISWA 2010</a></div>
-<ReadingHead title={heading.slice(2) + ' · Steve Slevinski'} preview={description} />
-<h1>{heading.slice(2)}</h1>
+<ReadingHead title={title + ' · Steve Slevinski'} preview={description} />
+<h1>{title}</h1>
 <div class="introduction">
   <p>{description}</p>
   <div class="examples" role="group" aria-labelledby="examples" data-search-exclude>
     <span class="label" id="examples">{guidance.examples}</span>
-    {#each Object.entries(examples) as [name, value]}
+    {#each examples as [name, value]}
       <button disabled={!mounted} aria-pressed={input === value} onclick={() => edit(value)}>{name}</button>
     {/each}
   </div>
@@ -92,7 +96,7 @@
       <button class="clear" disabled={!mounted} onclick={() => { edit(''); editor.focus(); }}>{guidance.clear}</button>
     </div>
     <textarea id="input" name="input" rows="4" bind:this={editor} disabled={!mounted}
-      value={input} oninput={event => edit(event.currentTarget.value)}
+      value={input} oninput={event => edit(event.currentTarget.value, explicitSource)}
       spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
     <div class="actions">
       <button class="convert" disabled={!mounted || !result} onclick={() => result && edit(result.equivalent)}>
@@ -100,7 +104,8 @@
       </button>
       <label>
         <span>{guidance.argument}</span>
-        <select name="source" aria-label={guidance.argument} bind:value={source} disabled={!mounted}>
+        <select name="source" aria-label={guidance.argument} value={source} disabled={!mounted}
+          onchange={event => explicitSource = event.currentTarget.value}>
           <option>fsw</option>
           <option>swu</option>
           <option>text</option>
@@ -153,7 +158,7 @@
   }
 
   :global(main):has(.analyzer) { max-width: none; }
-  :global(main:has(.analyzer)) h1:not(.intro h1) { margin-bottom: 0; }
+  :global(main:has(.analyzer)) h1 { margin-bottom: 0; }
   .introduction, .bar, .examples, .actions, .actions label {
     display: flex;
     flex-wrap: wrap;

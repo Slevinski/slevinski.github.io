@@ -52,6 +52,8 @@ test('unfamiliar text survives one decode and an explicit empty input stays empt
   await expect(input).toHaveValue(' one// %2F #?&+ 񀀁 ');
   await expect(page.getByRole('button', { name: /Convert/ })).toBeDisabled();
   await expect(page.locator('main svg')).toHaveCount(0);
+  await page.goto(legacy + '/text/%FF񀀁%20%252F');
+  await expect(input).toHaveValue('%FF񀀁 %2F');
   await page.goto(legacy + '/text/');
   await expect(input).toHaveValue('');
 });
@@ -86,7 +88,7 @@ test('both home signs open their standard FSW spellings in the analyzer', async 
 test('the sign and text examples show the same material in both encodings', async ({ page }) => {
   await page.goto('/analyzer/');
   const input = page.getByRole('textbox', { name: 'Input' });
-  for (const [encoding, first, other, last] of [
+  for (const [encoding, first, equivalentSign, last] of [
     ['SWU', sampleSwu, sample, '񏌁𝣢𝤂'],
     ['FSW', sample, sampleSwu, 'S38800464x496']
   ]) {
@@ -99,7 +101,7 @@ test('the sign and text examples show the same material in both encodings', asyn
     await expect(page.locator('main svg')).toHaveCount(45);
     await page.getByRole('button', { name: encoding + ' sign' }).click();
     await expect(input).toHaveValue(first);
-    await expect(page.getByLabel(/^Equivalent /)).toHaveText(other);
+    await expect(page.getByLabel(/^Equivalent /)).toHaveText(equivalentSign);
     await expect(page.locator('main svg')).toBeVisible();
   }
 });
@@ -234,4 +236,30 @@ test('when browser storage is blocked, edits still convert and share with a warn
   await expect(input).toHaveValue('񀀁');
   await expect(page.getByRole('combobox', { name: 'Link argument' })).toHaveValue('swu');
   await expect(page.locator('main svg')).toBeVisible();
+});
+
+test('an ordinary anchor leaves a shared analysis in place', async ({ page }) => {
+  await page.goto('/analyzer/');
+  const input = page.getByRole('textbox', { name: 'Input' });
+  await input.fill('previous draft');
+  await page.goto('/analyzer/#fsw/S10000');
+  await expect(input).toHaveValue('S10000');
+  await page.goto('/analyzer/#preview');
+  await expect(page.getByRole('region', { name: 'Preview' })).toBeInViewport();
+  await expect(input).toHaveValue('S10000');
+  await expect(page.getByLabel('Equivalent SWU')).toHaveText('񀀁');
+  await page.goBack();
+  await expect(input).toHaveValue('S10000');
+  await page.goBack();
+  await expect(input).toHaveValue('previous draft');
+});
+
+test('typing respects a manually chosen link argument while detection follows the input', async ({ page }) => {
+  await page.goto('/analyzer/');
+  const argument = page.getByRole('combobox', { name: 'Link argument' });
+  await argument.selectOption('text');
+  await page.getByRole('textbox', { name: 'Input' }).fill('S10000');
+  await expect(page.getByRole('status')).toHaveText('FSW symbol');
+  await expect(argument).toHaveValue('text');
+  await expect(page.getByRole('link', { name: 'Share analysis' })).toHaveAttribute('href', '/analyzer/#text/S10000');
 });

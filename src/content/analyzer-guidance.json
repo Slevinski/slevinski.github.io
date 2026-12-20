@@ -1,5 +1,9 @@
 {
   "examples": "Examples",
+  "fswSign": "FSW sign",
+  "fswText": "FSW text",
+  "swuSign": "SWU sign",
+  "swuText": "SWU text",
   "input": "Input",
   "clear": "Clear",
   "convert": "Convert",
