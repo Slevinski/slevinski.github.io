@@ -1,8 +1,8 @@
 {
-  "section": "Section",
+  "section": "Publication section",
   "page": "Page",
-  "series": "Series",
-  "entry": "Entry",
-  "primary-document": "Primary document",
+  "series": "Publication series",
+  "entry": "Series entry",
+  "primary-document": "Primary work",
   "companion-document": "Companion document"
 }
