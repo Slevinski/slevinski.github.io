@@ -12,7 +12,7 @@ npm test
 
 The build reads the [archived platform manifest](https://github.com/sutton-signwriting/platform-record/blob/v1.0.0/platform-manifest.json) and six living guides from the same repository at `main`. Each guide under `/publications/` includes a local `source.md`. A missing guide, unexpected heading or absent body stops prerendering. Playwright serves the existing `build/` directory with Python’s static server. Rebuild before testing changes.
 
-Search is linked from the masthead and Publications. Edit the introduction and preview in `src/content/search.md`, the empty and error messages in `src/content/search-guidance.json`, and the labels in `src/lib/search-kinds.json`. Keep the kind keys stable for saved searches.
+Search is linked from the masthead and Publications. Edit the introduction and preview in `src/content/search.md`, the controls and status messages in `src/content/search-guidance.json`, and the labels in `src/lib/search-kinds.json`. Keep the kind keys stable for saved searches.
 
 After prerendering, `npm run build` generates `build/site-index.json` from the reading pages. Results show a matching passage or the page preview. The entry URL opens the reader and its `#primary` anchor opens the paper. New pages are included automatically. Review the totals in `tests/search.spec.ts` when adding content. Run `npx playwright test search.spec.ts` after building to check the index and saved searches.
 

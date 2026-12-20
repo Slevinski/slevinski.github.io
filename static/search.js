@@ -1,6 +1,7 @@
 const query = document.querySelector('input[name=query]');
 const kind = document.querySelector('select[name=kind]');
 const statusLine = document.querySelector('main [role=status]');
+const messages = JSON.parse(statusLine.dataset.messages);
 const results = document.querySelector('#results');
 query.closest('search').hidden = false;
 statusLine.hidden = false;
@@ -53,8 +54,8 @@ function render() {
     (kind.value === 'all' || record.kind === kind.value) &&
     terms.every(term => record.searchText.includes(term)));
   matches.sort((a, b) => Number(b.titleText.includes(phrase)) - Number(a.titleText.includes(phrase)));
-  const count = matches.length + (matches.length === 1 ? ' result' : ' results');
-  const hint = kind.value === 'all' ? statusLine.dataset.empty : statusLine.dataset.filtered;
+  const count = matches.length + ' ' + (matches.length === 1 ? messages.singular : messages.plural);
+  const hint = kind.value === 'all' ? messages.empty : messages.filtered;
   statusLine.textContent = matches.length ? count : count + '. ' + hint;
   const literal = query.value.trim().toLowerCase();
   results.replaceChildren(...matches.map((record, index) => resultItem(record, index, literal)));
@@ -82,5 +83,5 @@ fetch('/site-index.json').then(response => response.json()).then(index => {
   }));
   render();
 }).catch(() => {
-  statusLine.textContent = statusLine.dataset.unavailable;
+  statusLine.textContent = messages.unavailable;
 });

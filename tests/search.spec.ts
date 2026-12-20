@@ -15,8 +15,8 @@ test('the public index covers the reading pages and each published document once
   expect(routes.size).toBe(records.length);
   const destinations = new Map<string, string>();
   for (const file of globSync('**/index.html', { cwd: 'build' })) {
-    if (file === 'search/index.html' || /\/(presentation|graph|links)\//.test(file)) continue;
     const html = parse(readFileSync('build/' + file, 'utf8'));
+    if (file === 'search/index.html' || html.querySelector('nav[aria-label="Views"] [aria-current="page"]')) continue;
     const route = '/' + file.replace(/index\.html$/, '');
     const preview = html.querySelector('meta[property="og:description"]')!.getAttribute('content')!;
     destinations.set(route, preview);
@@ -89,6 +89,7 @@ test('submit from the masthead search, reload the page filter and open a reading
   const results = page.getByRole('list', { name: 'Search results' });
   const title = 'AI Orientation to Sutton SignWriting and Formal SignWriting';
   const link = results.getByRole('link', { name: title, exact: true });
+  await expect(link).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(link).toBeFocused();
   await page.reload();

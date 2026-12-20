@@ -10,26 +10,25 @@
 </svelte:head>
 
 <ReadingPage context="site" {markdown} titleSuffix="Sutton SignWriting · Steve Slevinski" />
-<noscript>Search requires JavaScript. You can also <a href="/publications/">browse Publications</a>.</noscript>
+<noscript>{guidance.noScript} <a href="/publications/">{guidance.browse}</a></noscript>
 <search hidden>
   <form method="get">
-    <label>Search terms
+    <label>{guidance.query}
       <input type="search" name="query" autocomplete="off" />
     </label>
-    <label>Kind of result
+    <label>{guidance.kind}
       <select name="kind">
-        <option value="all">All kinds</option>
+        <option value="all">{guidance.all}</option>
         {#each Object.entries(kinds) as [value, label]}
           <option {value}>{label}</option>
         {/each}
       </select>
     </label>
-    <button type="submit">Search</button>
+    <button type="submit">{guidance.submit}</button>
   </form>
 </search>
-<p role="status" tabindex="-1" hidden data-empty={guidance.empty}
-  data-filtered={guidance.filtered} data-unavailable={guidance.unavailable}>Loading search…</p>
-<ul id="results" aria-label="Search results"></ul>
+<p role="status" tabindex="-1" hidden data-messages={JSON.stringify(guidance.messages)}>{guidance.loading}</p>
+<ul id="results" aria-label={guidance.results}></ul>
 
 <style>
   :global(main):has(search) { max-width: none; }

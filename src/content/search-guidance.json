@@ -1,5 +1,17 @@
 {
-  "empty": "Try a different spelling or use fewer words.",
-  "filtered": "Choose All kinds to search more widely, or try fewer words.",
-  "unavailable": "Search is unavailable. Reload this page to try again."
+  "query": "Search terms",
+  "kind": "Kind of result",
+  "all": "All kinds",
+  "submit": "Search",
+  "results": "Search results",
+  "noScript": "Search requires JavaScript.",
+  "browse": "Browse Publications",
+  "loading": "Loading search…",
+  "messages": {
+    "singular": "result",
+    "plural": "results",
+    "empty": "Try a different spelling or use fewer words.",
+    "filtered": "Remove the kind filter to search more widely, or try fewer words.",
+    "unavailable": "Search is unavailable. Reload this page to try again."
+  }
 }
