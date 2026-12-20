@@ -14,7 +14,7 @@ test('Publications opens the analyzer with a working example', async ({ page }) 
   await page.getByRole('link', { name: 'Formal SignWriting Analyzer' }).click();
   await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(sample);
   await expect(page.getByRole('status')).toContainText('FSW');
-  await expect(page.locator('main svg .sym-line')).toHaveCount(4);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(4);
   await expect(page.getByLabel('Equivalent SWU')).toHaveText(sampleSwu);
   await expect.poll(() => page.evaluate(() =>
     Array.from(document.fonts).some(font => font.family === 'SuttonSignWritingOneD' && font.status === 'loaded')
@@ -25,7 +25,7 @@ test('a shared SWU symbol opens and converts back to its key', async ({ page }) 
   await page.goto(legacy + '/swu/񀀁');
   await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue('񀀁');
   await expect(page.getByRole('status')).toContainText('SWU symbol');
-  await expect(page.locator('main svg .sym-line')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toBeVisible();
   await expect(page.getByLabel('Equivalent FSW')).toHaveText('S10000');
 });
 
@@ -35,7 +35,7 @@ test('a shared passage keeps its spacing through conversion and editing', async 
   const input = page.getByRole('textbox', { name: 'Input' });
   await expect(input).toHaveValue(passage);
   await expect(page.getByRole('status')).toHaveText('FSW passage');
-  await expect(page.locator('main svg .sym-line')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(2);
   await expect(page.getByLabel('Equivalent SWU')).toHaveJSProperty('textContent', ' ' + unicode + '  ' + unicode + '\n');
   await input.fill(unicode);
   const share = await page.getByRole('link', { name: 'Share analysis' }).getAttribute('href');
@@ -51,7 +51,7 @@ test('unfamiliar text survives one decode and an explicit empty input stays empt
   const input = page.getByRole('textbox', { name: 'Input' });
   await expect(input).toHaveValue(' one// %2F #?&+ 񀀁 ');
   await expect(page.getByRole('button', { name: /Convert/ })).toBeDisabled();
-  await expect(page.locator('main svg')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(0);
   await page.goto(legacy + '/text/%FF񀀁%20%252F');
   await expect(input).toHaveValue('%FF񀀁 %2F');
   await page.goto(legacy + '/text/');
@@ -62,7 +62,7 @@ test('adjacent SWU signs form a passage without inserting spaces', async ({ page
   await page.goto(legacy + '/swu/' + unicode.repeat(2));
   await expect(page.getByRole('status')).toHaveText('SWU passage');
   await expect(page.getByLabel('Equivalent FSW')).toHaveText(sign.repeat(2));
-  await expect(page.locator('main svg .sym-line')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(2);
 });
 
 test('a sorting sequence without spatial symbols still converts', async ({ page }) => {
@@ -70,7 +70,7 @@ test('a sorting sequence without spatial symbols still converts', async ({ page 
   await expect(page.getByRole('status')).toHaveText('FSW sign');
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('𝠀񀀁𝠃𝤆𝤆');
   await expect(page.getByRole('region', { name: 'Preview' })).toContainText(/\S/);
-  await expect(page.locator('main svg')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(0);
 });
 
 test('both home signs open their standard FSW spellings in the analyzer', async ({ page }) => {
@@ -98,11 +98,11 @@ test('the sign and text examples show the same material in both encodings', asyn
     expect(parts).toHaveLength(45);
     expect(parts[0]).toBe(first);
     expect(parts.at(-1)).toBe(last);
-    await expect(page.locator('main svg')).toHaveCount(45);
+    await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(45);
     await page.getByRole('button', { name: encoding + ' sign' }).click();
     await expect(input).toHaveValue(first);
     await expect(page.getByLabel(/^Equivalent /)).toHaveText(equivalentSign);
-    await expect(page.locator('main svg')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toBeVisible();
   }
 });
 
@@ -118,7 +118,7 @@ test('conversion preserves style and spacing, and Clear returns focus for anothe
   await page.getByRole('button', { name: 'Convert to SWU' }).press('Enter');
   await expect(input).toHaveValue(swu);
   await expect(argument).toHaveValue('swu');
-  await expect(page.locator('main svg')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(2);
   await page.getByRole('button', { name: 'Convert to FSW' }).click();
   await expect(input).toHaveValue(fsw);
   await expect(argument).toHaveValue('fsw');
@@ -133,11 +133,11 @@ test('conversion preserves style and spacing, and Clear returns focus for anothe
   await expect(status).not.toHaveText(empty);
   await expect(page.getByRole('button', { name: /Convert/ })).toBeDisabled();
   await expect(page.getByLabel(/^Equivalent /)).toHaveCount(0);
-  await expect(page.locator('main svg')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(0);
   await input.press('Backspace');
   await expect(input).toHaveValue('S10000');
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('񀀁');
-  await expect(page.locator('main svg')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toBeVisible();
 });
 
 test('the preview sits beside the editor on desktop and below it on phones', async ({ page }) => {
@@ -174,7 +174,7 @@ test('a Wikimedia link takes precedence without replacing the draft, even for em
   await page.goto(legacy + '/fsw/' + beckoning);
   await expect(input).toHaveValue(beckoning);
   await expect(argument).toHaveValue('fsw');
-  await expect(page.locator('main svg .sym-line')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(2);
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('𝠃𝤗𝤖񂥱𝤀𝤂񆱵𝣶𝣷');
   await page.goto('/analyzer/#swu/');
   await expect(input).toHaveValue('');
@@ -235,7 +235,7 @@ test('when browser storage is blocked, edits still convert and share with a warn
   await page.reload();
   await expect(input).toHaveValue('񀀁');
   await expect(page.getByRole('combobox', { name: 'Link argument' })).toHaveValue('swu');
-  await expect(page.locator('main svg')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toBeVisible();
 });
 
 test('an ordinary anchor leaves a shared analysis in place', async ({ page }) => {
@@ -263,3 +263,125 @@ test('typing respects a manually chosen link argument while detection follows th
   await expect(argument).toHaveValue('text');
   await expect(page.getByRole('link', { name: 'Share analysis' })).toHaveAttribute('href', '/analyzer/#text/S10000');
 });
+
+for (const width of [360, 1280]) {
+  test(`inspect the spatial symbols of a sign and open a variant at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/analyzer/#swu/' + sampleSwu);
+    await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(sampleSwu);
+    const summary = page.getByLabel('Quick inspection');
+    await expect(summary.locator('dd')).toHaveText(['SWU', /sign/i, '1', '1', '0', '0']);
+    const structure = page.getByRole('region', { name: 'Structural breakdown' });
+    await expect(structure.locator('dd')).toHaveText([/Sign.*SWU/, /\(M\)/, '525x535', '4', '4']);
+    const table = structure.getByRole('table');
+    expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const rows = structure.getByRole('row');
+    await expect(rows).toHaveCount(5);
+    const first = rows.nth(1);
+    await expect(first.locator('svg .sym-line')).toHaveText('\u{fb6e9}');
+    await expect(first.getByRole('cell')).toHaveText([/./, 'S2e748', '񋛩', '483x510']);
+    await expect(rows.last()).toContainText('476x475');
+    await first.getByRole('link', { name: 'S2e748' }).press('Enter');
+    await expect(page.getByRole('region', { name: 'Selected symbol' })).toContainText('S2e748');
+  });
+}
+
+test('punctuation and standalone symbols keep style data separate from markup and encoding', async ({ page }) => {
+  const style = '-D_red_--firstClass secondClass!M500x500!';
+  await page.goto('/analyzer/');
+  const input = page.getByRole('textbox', { name: 'Input' });
+  await input.fill('S38800464x496' + style);
+  const summary = page.getByLabel('Quick inspection');
+  const structure = page.getByRole('region', { name: 'Structural breakdown' });
+  await expect(summary.locator('dd')).toHaveText(['FSW', /punctuation/i, '1', '0', '0', '1']);
+  await expect(structure.locator('dd')).toHaveText([/Punctuation.*FSW/, '464x496', /punctuation/i, style]);
+  await expect(structure.getByRole('link', { name: 'S38800' })).toHaveAttribute('href', '/alphabet/#key/S38800');
+  await expect(structure.getByRole('cell', { name: '񏌁' })).toBeVisible();
+  await page.getByRole('button', { name: 'Convert to SWU' }).click();
+  await expect(input).toHaveValue('񏌁𝣢𝤂' + style);
+  await expect(structure.getByText(style)).toBeVisible();
+  await expect(page.locator('.firstClass, .secondClass, #M500x500')).toHaveCount(0);
+
+  await input.fill('񀀁');
+  await expect(summary.locator('dd')).toHaveText(['SWU', /symbol/i, '1', '0', '1', '0']);
+  await expect(structure.getByRole('link', { name: 'S10000' })).toBeVisible();
+  await expect(structure.getByText(style)).toHaveCount(0);
+  await expect(structure.getByText('464x496')).toHaveCount(0);
+  await input.fill('S10000-<svg id="bad">');
+  await expect(structure).toHaveCount(0);
+  await expect(summary).toHaveCount(0);
+  await expect(page.locator('main svg')).toHaveCount(0);
+});
+
+for (const width of [360, 1280]) {
+  test(`inspect and extract passage segments from the preview and source list at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    const style = '-D_blue_--sampleClass!sampleId!';
+    const right = 'R500x500S10000480x480' + style;
+    const rightSwu = '𝠄𝤆𝤆񀀁𝣲𝣲' + style;
+    const passage = 'L500x500S10000480x480 ' + sign + '  ' + right + '\nS38800464x496 S10000';
+    await page.goto('/analyzer/#fsw/' + encodeURIComponent(passage));
+    const input = page.getByRole('textbox', { name: 'Input' });
+    const preview = page.getByRole('region', { name: 'Preview' });
+    const list = page.getByRole('region', { name: 'Detected segments' });
+    const structure = page.getByRole('region', { name: 'Structural breakdown' });
+    const drawings = preview.getByRole('button');
+    const segments = list.getByRole('button');
+    const use = structure.getByRole('button', { name: 'Use selected' });
+
+    await expect(drawings).toHaveCount(5);
+    await expect(page.getByLabel('Quick inspection').locator('dd')).toHaveText(['FSW', /passage/i, '5', '3', '1', '1']);
+    await expect(drawings.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(segments.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(structure).toContainText('(L)');
+    const [left, middle, rightLane] = await preview.locator('svg').evaluateAll(images =>
+      images.map(image => image.getBoundingClientRect().x));
+    expect(left).toBeLessThan(middle);
+    expect(middle).toBeLessThan(rightLane);
+
+    await drawings.nth(2).press('Enter');
+    await expect(segments.nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(segments.nth(2).locator('code')).toHaveText([right, rightSwu]);
+    await expect(segments.nth(2).locator('svg .sym-line')).toHaveText('\u{f0001}');
+    await expect(structure).toContainText('(R)');
+    await expect(structure).toContainText(style);
+    await expect(page.locator('#sampleId, .sampleClass')).toHaveCount(0);
+    await expect(input).toHaveValue(passage);
+
+    await segments.nth(3).click();
+    await expect(drawings.nth(3)).toHaveAttribute('aria-pressed', 'true');
+    await expect(drawings.nth(2)).toHaveAttribute('aria-pressed', 'false');
+    await expect(structure).toContainText('464x496');
+    await expect(structure.getByRole('link', { name: 'S38800' })).toBeVisible();
+    await expect(structure).not.toContainText(style);
+    await expect(structure.locator('svg .sym-line').first()).toHaveText('\u{ff301}');
+
+    await drawings.nth(1).click();
+    await expect(structure).toContainText('(M)');
+    await use.press('Enter');
+    await expect(input).toHaveValue(sign);
+    await expect(input).toBeFocused();
+    await expect(list).toHaveCount(0);
+
+    await input.fill(passage);
+    await page.getByRole('button', { name: 'Convert to SWU' }).click();
+    await segments.nth(2).press('Space');
+    await expect(drawings.nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(segments.nth(2).locator('code')).toHaveText([rightSwu, right]);
+    await use.click();
+    await expect(input).toHaveValue(rightSwu);
+    await expect(page.getByLabel('Equivalent FSW')).toHaveText(right);
+    await expect(page.getByRole('link', { name: 'Share analysis' })).toHaveAttribute('href',
+      '/analyzer/#swu/' + encodeURIComponent(rightSwu));
+    await expect(use).toHaveCount(0);
+    await input.fill(passage);
+    await segments.last().click();
+    await input.fill(passage + '?');
+    await expect(structure).toHaveCount(0);
+    await expect(list).toHaveCount(0);
+    await expect(drawings).toHaveCount(0);
+    await input.fill(unicode);
+    await expect(structure).toContainText('480x480');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}

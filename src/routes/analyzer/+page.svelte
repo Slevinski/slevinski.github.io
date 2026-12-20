@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { fsw2swu } from '@sutton-signwriting/core/convert';
   import { fonts } from '../../lib/iswa/fonts';
   import ReadingHead from '../../lib/ReadingHead.svelte';
   import guidance from '../../content/analyzer-guidance.json';
   import markdown from '../../content/analyzer.md?raw';
   import passage from '../../content/analyzer-passage.fsw?raw';
+  import Inspection from './Inspection.svelte';
   import { analyze } from './analysis';
 
   const [heading, description] = markdown.trim().split(/\r?\n\r?\n/);
@@ -22,6 +23,8 @@
 
   const draftKey = 'steveslevinski.formal-analyzer.v1';
   let editor: HTMLTextAreaElement;
+  let preview: HTMLDivElement;
+  let selectedIndex = $state(0);
   let mounted = $state(false);
   let font = $state.raw<NonNullable<Awaited<typeof fonts>>['fsw']>();
   let draft = $state<'saved' | 'unsaved' | 'restored' | 'unavailable'>();
@@ -30,7 +33,18 @@
   let result = $derived(analyze(input));
   let source = $derived(explicitSource ?? result?.encoding.toLowerCase() ?? 'text');
 
+  async function inspect(index: number) {
+    selectedIndex = index;
+    await tick();
+    preview.children[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const heading = document.getElementById('breakdown');
+    heading?.focus({ preventScroll: true });
+    heading?.closest('section')?.scrollIntoView({ block: 'nearest' });
+  }
+
   function edit(value: string, argument?: string) {
+    selectedIndex = 0;
+    preview.scrollLeft = 0;
     input = value;
     explicitSource = argument;
     try {
@@ -44,6 +58,8 @@
   function restore() {
     const match = /^#(fsw|swu|text)\/(.*)$/.exec(location.hash);
     if (mounted && location.hash && !match) return;
+    selectedIndex = 0;
+    preview.scrollLeft = 0;
     draft = undefined;
     explicitSource = match?.[1];
     if (match) {
@@ -75,6 +91,15 @@
 </script>
 
 <svelte:window onhashchange={restore} />
+
+{#snippet draw(geometry: string | null, kind: string)}
+  {#if !geometry}
+    <span>{guidance.noGeometry}</span>
+  {:else if font}
+    {@html kind === 'sign' ? font.signSvg(geometry) : font.symbolSvg(geometry)}
+  {/if}
+{/snippet}
+
 <div class="context">Tools / <a href="/alphabet/">ISWA 2010</a></div>
 <ReadingHead title={title + ' · Steve Slevinski'} preview={description} />
 <h1>{title}</h1>
@@ -124,17 +149,20 @@
         {result ? result.encoding + ' ' + result.kind : input.trim() ? guidance.unknown : guidance.empty}
       </span>
     </div>
-    <div class="drawing" class:passage={result?.kind === 'passage'} role="region" aria-labelledby="preview">
+    <div bind:this={preview} class="drawing" class:passage={result?.kind === 'passage'} role="region" aria-labelledby="preview">
       {#if !result}
         <span>{input.trim() ? guidance.unknownHint : guidance.emptyHint}</span>
-      {:else if font}
-        {#each result.units as unit}
-          {#if unit.geometry}
-            {@html unit.kind === 'sign' ? font.signSvg(unit.geometry) : font.symbolSvg(unit.geometry)}
-          {:else}
-            <span>{guidance.noGeometry}</span>
-          {/if}
+      {:else if result.kind === 'passage'}
+        {#each result.units as unit, index}
+          <button aria-label={guidance[unit.kind] + ' ' + (index + 1)} aria-pressed={index === selectedIndex}
+            class:left={unit.kind === 'sign' && unit.box === 'L'}
+            class:right={unit.kind === 'sign' && unit.box === 'R'}
+            onclick={() => inspect(index)}>
+            {@render draw(unit.geometry, unit.kind)}
+          </button>
         {/each}
+      {:else}
+        {@render draw(result.units[0].geometry, result.kind)}
       {/if}
     </div>
   </div>
@@ -148,6 +176,28 @@
       <pre aria-labelledby="equivalent">{result.equivalent}</pre>
     {/if}
   </div>
+  {#if mounted && result}
+    <Inspection {result} {selectedIndex} {draw} useSelected={value => { edit(value); editor.focus(); }} />
+    {#if result.kind === 'passage'}
+      <section class="segments" aria-labelledby="detected">
+        <h2 id="detected">{guidance.detected}</h2>
+        <p>{guidance.inspect}</p>
+        <div class="cards">
+          {#each result.units as unit, index}
+            <button aria-pressed={index === selectedIndex} onclick={() => inspect(index)}>
+              <strong>{guidance[unit.kind]} {index + 1}</strong>
+              {#if unit.kind !== 'sign' && unit.coord}
+                <span>{guidance.coordinate} {unit.coord.join('x')}</span>
+              {/if}
+              <span class="thumbnail" aria-hidden="true">{@render draw(unit.geometry, unit.kind)}</span>
+              <span>{result.encoding}</span><code>{unit.raw}</code>
+              <span>{result.target}</span><code>{unit.equivalent}</code>
+            </button>
+          {/each}
+        </div>
+      </section>
+    {/if}
+  {/if}
 </div>
 
 <style>
@@ -246,13 +296,49 @@
     flex: none;
     flex-flow: column wrap;
     align-content: start;
-    height: 19rem;
-    gap: 1rem 1.5rem;
+    height: clamp(19rem, 45vh, 32rem);
+    gap: .5rem 1rem;
     background-image: none;
     padding: 1rem;
     overflow: auto;
   }
-  .passage :global(svg) { flex: none; max-width: 100%; max-height: 100%; }
+  .passage button {
+    flex: none;
+    padding: .625rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    max-width: 14rem;
+    background: transparent;
+    border-color: transparent;
+  }
+  .passage button.left { margin-right: 8rem; }
+  .passage button.right { margin-left: 8rem; }
+  .passage button:hover, .passage button[aria-pressed=true] {
+    border-color: var(--accent);
+    background: #e2ecff;
+  }
+  .passage :global(svg) { display: block; max-width: 100%; max-height: 16rem; margin: auto; }
+  .segments { grid-column: 1 / -1; margin-top: .5rem; }
+  .segments p { margin: .5rem 0 1rem; color: #43506a; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.75rem), 1fr));
+    gap: .75rem;
+  }
+  .cards button {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    min-width: 0;
+    padding: 1rem;
+    text-align: left;
+    color: var(--ink);
+    font: 500 .8125rem/1.4 var(--sans);
+  }
+  .cards strong { font-size: 1rem; }
+  .cards code { width: 100%; font: 1rem/1.5 SuttonSignWritingOneD, monospace; }
+  .thumbnail { display: grid; place-items: center; min-height: 7rem; width: 100%; }
+  .thumbnail :global(svg) { max-width: 100%; max-height: 7rem; }
 
   @media (max-width: 64rem) {
     .introduction p { max-width: none; }

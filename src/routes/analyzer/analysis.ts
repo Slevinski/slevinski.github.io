@@ -1,26 +1,45 @@
 import { parse as parseSwu } from '@sutton-signwriting/core/swu';
-import { compose, parse } from '@sutton-signwriting/core/fsw';
+import { compose, isType, parse } from '@sutton-signwriting/core/fsw';
 import { fsw2swu, key2swu, swu2fsw } from '@sutton-signwriting/core/convert';
+import { compose as composeStyle, parse as parseStyle, re } from '@sutton-signwriting/core/style';
+
+// A style can contain space-separated class names. Keep those spaces inside the segment.
+const stylePattern = (re as { full: string }).full;
+const parts = new RegExp(String.raw`\s+|(?:${stylePattern}|[^\s-])+`, 'g');
+
+function appearance(style: string) {
+  if (!style) return '';
+  // Only visual properties may enter the renderer. Classes and IDs belong to the source text.
+  const { colorize, background, detail, detailsym, padding, zoom } = parseStyle(style);
+  return composeStyle({ colorize, background, detail, detailsym, padding, zoom });
+}
 
 function parseUnit(input: string) {
   const fsw = swu2fsw(input);
   const sign = parse.sign(fsw);
   const symbol = parse.symbol(fsw);
-  let kind: 'sign' | 'symbol';
+  const style = sign.style ?? symbol.style ?? '';
+  const spelling = fsw.slice(0, fsw.length - style.length);
+  let segment;
   let swu: string;
   if (sign.box && compose.sign(sign) === fsw) {
-    kind = 'sign';
-    swu = fsw2swu(fsw);
+    segment = {
+      kind: 'sign' as const, box: sign.box, max: sign.max, sequence: sign.sequence,
+      symbols: sign.spatials ?? [], geometry: sign.spatials ? spelling + appearance(style) : null
+    };
+    swu = fsw2swu(spelling) + style;
   } else if (symbol.symbol && compose.symbol(symbol) === fsw) {
-    kind = 'symbol';
-    swu = symbol.coord ? fsw2swu(fsw) : key2swu(symbol.symbol) + (symbol.style ?? '');
+    const kind: 'punctuation' | 'symbol' = isType(symbol.symbol, 'punctuation') ? 'punctuation' : 'symbol';
+    segment = {
+      kind, coord: symbol.coord, symbols: [{ symbol: symbol.symbol, coord: symbol.coord }],
+      geometry: symbol.symbol + appearance(style)
+    };
+    swu = (symbol.coord ? fsw2swu(spelling) : key2swu(symbol.symbol)) + style;
   } else return;
 
   if (swu === fsw || swu2fsw(swu) !== fsw) return;
-  // Only send the parsed SignWriting geometry to the SVG renderer.
-  const geometry = kind === 'sign' && !sign.spatials?.length ? null : fsw.split('-')[0];
-  if (input === fsw) return { kind, geometry, encoding: 'FSW', equivalent: swu };
-  if (input === swu) return { kind, geometry, encoding: 'SWU', equivalent: fsw };
+  if (input === fsw) return { ...segment, style, encoding: 'FSW', equivalent: swu };
+  if (input === swu) return { ...segment, style, encoding: 'SWU', equivalent: fsw };
 }
 
 function splitPassage(part: string) {
@@ -34,21 +53,23 @@ function splitPassage(part: string) {
 export function analyze(input: string) {
   const units = [];
   let equivalent = '';
-  for (const part of input.split(/(\s+)/).flatMap(splitPassage)) {
+  for (const part of Array.from(input.matchAll(parts), match => match[0]).flatMap(splitPassage)) {
     if (!part.trim()) {
       equivalent += part;
       continue;
     }
     const item = parseUnit(part);
     if (!item || (units.length && item.encoding !== units[0].encoding)) return;
-    units.push(item);
+    units.push({ ...item, raw: part });
     equivalent += item.equivalent;
   }
   if (!units.length) return;
   const { encoding, kind } = units[0];
   return {
     encoding, units, equivalent,
-    kind: units.length > 1 ? 'passage' : kind,
+    kind: units.length > 1 ? 'passage' as const : kind,
     target: encoding === 'FSW' ? 'SWU' : 'FSW'
   };
 }
+
+export type Analysis = NonNullable<ReturnType<typeof analyze>>;
