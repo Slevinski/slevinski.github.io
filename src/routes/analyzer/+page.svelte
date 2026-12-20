@@ -30,11 +30,13 @@
   let scale = $state(70);
   let selectedIndex = $state(0);
   let mounted = $state(false);
+  let previewFailed = $state(false);
   let font = $state.raw<NonNullable<Awaited<typeof fonts>>['fsw']>();
   let draft = $state<'saved' | 'unsaved' | 'restored' | 'unavailable'>();
   let input = $state(sign);
   let explicitSource = $state<string>();
   let result = $derived(analyze(input));
+  let drawable = $derived(result?.units.some(unit => unit.geometry));
   let source = $derived(explicitSource ?? result?.encoding.toLowerCase() ?? 'text');
 
   function toggleAnimation() {
@@ -100,7 +102,7 @@
   onMount(() => {
     restore();
     mounted = true;
-    fonts?.then(({ fsw }) => font = fsw);
+    fonts?.then(({ fsw }) => font = fsw, () => previewFailed = true);
     return () => finish?.();
   });
 </script>
@@ -133,7 +135,7 @@
   <div>
     <div class="bar">
       <h2><label for="input">{guidance.input}</label></h2>
-      <button class="plain animate" disabled={!font || !result?.units.some(unit => unit.geometry)}
+      <button class="plain animate" disabled={!font || !drawable}
         onclick={toggleAnimation}>
         {#if finish}{guidance.finish}{:else}<span aria-hidden="true">▷&nbsp;</span>{guidance.animate}{/if}
       </button>
@@ -182,9 +184,15 @@
       {/if}
     </div>
     <div bind:this={preview} class="drawing" style:--scale={scale / 100}
-      class:passage={result?.kind === 'passage'} role="region" aria-labelledby="preview">
+      class:passage={font && result?.kind === 'passage'} role="region" aria-labelledby="preview">
       {#if !result}
         <span>{input.trim() ? guidance.unknownHint : guidance.emptyHint}</span>
+      {:else if !font && drawable}
+        {#if previewFailed}
+          <span role="alert">{guidance.failed}</span>
+        {:else}
+          <span>{mounted ? guidance.loading : guidance.scripts}</span>
+        {/if}
       {:else if result.kind === 'passage'}
         {#each result.units as unit, index}
           <button aria-label={guidance[unit.kind] + ' ' + (index + 1)} aria-pressed={index === selectedIndex}

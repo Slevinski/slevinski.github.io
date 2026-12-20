@@ -28,6 +28,20 @@ test('Publications opens the analyzer with a working example', async ({ page }) 
   )).toBe(true);
 });
 
+test('a failed drawing font leaves shared text usable and explains the missing preview', async ({ page }) => {
+  await page.route('**/*SuttonSignWritingLine*.ttf', route => route.abort());
+  await page.goto('/analyzer/#fsw/' + sign);
+  const alert = previewOf(page).getByRole('alert');
+  await expect(alert).toHaveText(/\S/);
+  await page.getByRole('button', { name: 'Convert to SWU' }).click();
+  await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(unicode);
+  await page.getByRole('button', { name: 'FSW text' }).click();
+  await expect(alert).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print preview' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(alert).toHaveCount(0);
+});
+
 test('a shared SWU symbol opens and converts back to its key', async ({ page }) => {
   await page.goto(legacy + '/swu/񀀁');
   await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue('񀀁');
