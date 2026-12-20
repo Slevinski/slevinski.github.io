@@ -79,6 +79,8 @@ Edit the introduction and preview in `src/content/analyzer.md` and the controls 
 
 Quick inspection counts signs, standalone symbols and punctuation separately. Choose a segment in the preview or the source list to see its structure. Each FSW key opens the corresponding form in the Alphabet Viewer. Use selected replaces the draft with the original segment in its current encoding. Style strings stay in the input and equivalent text. Only parsed visual properties reach the SVG renderer.
 
+Animate reveals the spelling and drawing together. Finish animation or return to the input to edit the complete text. Passage previews start at 70% and adjust from 30% to 150%. Read down each column and scroll right for the next one. Print preview lays out the complete passage at the chosen scale, including columns outside the visible area.
+
 Opening `/analyzer/` restores the last edit from this browser when available. A shared `#fsw/`, `#swu/` or `#text/` fragment takes precedence, including an empty value. Opening a link leaves the draft intact until the next edit. Use Share analysis to capture the current input and selected argument. After building, run `npx playwright test analyzer.spec.ts` to check examples, conversions, drafts and shared links, including the [Wikidata P14164](https://www.wikidata.org/wiki/Property:P14164) formatter.
 
 ## Alphabet

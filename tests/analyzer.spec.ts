@@ -394,3 +394,143 @@ for (const width of [360, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test('animation draws each spatial symbol in place and completes the Unicode sign', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/analyzer/#swu/' + sampleSwu);
+  const input = page.getByRole('textbox', { name: 'Input' });
+  const glyphs = previewOf(page).getByText(lineGlyph);
+  await expect(glyphs).toHaveCount(4);
+  const first = await glyphs.first().boundingBox();
+  const animate = page.getByRole('button', { name: 'Animate', exact: true });
+  await expect(animate).toBeEnabled();
+  await page.clock.pauseAt(new Date(Date.now() + 2000));
+  await animate.press('Enter');
+  await expect(glyphs.first()).toBeHidden();
+  // The prefix and sign box precede the first three-character spatial symbol.
+  for (let i = 0; i < 50 && !(await glyphs.first().isVisible()); i++) {
+    await page.clock.runFor(16);
+    const typed = await input.inputValue();
+    expect(sampleSwu.startsWith(typed)).toBe(true);
+    expect(typed).not.toMatch(/[\ud800-\udfff]$/u);
+  }
+  await expect(glyphs.first()).toBeVisible();
+  expect(await glyphs.first().boundingBox()).toEqual(first);
+  await expect(glyphs.nth(1)).toBeHidden();
+  await expect(page.getByLabel('Equivalent FSW')).toHaveText(sample);
+  await page.clock.runFor(3000);
+  await expect(animate).toBeEnabled();
+  await expect(input).toHaveValue(sampleSwu);
+  await expect(glyphs.last()).toBeVisible();
+});
+
+test('finishing a shared passage early preserves the selection, link and previous draft', async ({ page }) => {
+  await page.goto('/analyzer/');
+  const input = page.getByRole('textbox', { name: 'Input' });
+  await input.fill(unicode);
+  const passage = '  ' + sample + '-D_red_  S38800464x496\n' + sample;
+  const link = '/analyzer/#text/' + encodeURIComponent(passage);
+  await page.goto(link);
+  const selected = previewOf(page).getByRole('button', { name: 'Punctuation 2' });
+  await selected.click();
+  await page.getByRole('button', { name: 'Animate', exact: true }).press('Space');
+  await expect(input).not.toHaveValue(passage);
+  await expect(page.getByRole('link', { name: 'Share analysis' })).toHaveAttribute('href', link);
+  await expect(selected).toHaveAttribute('aria-pressed', 'true');
+  await expect(selected.getByText(lineGlyph)).toBeHidden();
+  await page.getByRole('button', { name: 'Finish animation' }).press('Enter');
+  await expect(input).toHaveValue(passage);
+  await expect(selected.getByText(lineGlyph)).toBeVisible();
+  await expect(selected).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/analyzer/');
+  await expect(input).toHaveValue(unicode);
+});
+
+test('editing, examples, clear and navigation interrupt playback without a late overwrite', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/analyzer/');
+  const input = page.getByRole('textbox', { name: 'Input' });
+  const animate = page.getByRole('button', { name: 'Animate', exact: true });
+  await expect(animate).toBeEnabled();
+  await page.clock.pauseAt(new Date(Date.now() + 2000));
+  await animate.press('Enter');
+  await page.clock.runFor(300);
+  await input.press('Control+End');
+  await input.press('Space');
+  await expect(input).toHaveValue(sample + ' ');
+
+  await animate.press('Enter');
+  await page.getByRole('button', { name: 'SWU sign' }).press('Enter');
+  await expect(input).toHaveValue(sampleSwu);
+  await animate.press('Enter');
+  await page.goto('/analyzer/#fsw/' + sign);
+  await expect(input).toHaveValue(sign);
+  await animate.press('Enter');
+  await page.getByRole('button', { name: 'Clear' }).press('Enter');
+  await page.clock.runFor(5000);
+  await expect(input).toHaveValue('');
+  await expect(animate).toBeDisabled();
+  await page.goto('/analyzer/');
+  await expect(input).toHaveValue('');
+});
+
+test('passage scale is bounded and all columns remain reachable on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/analyzer/');
+  await page.getByRole('button', { name: 'SWU text' }).click();
+  const preview = previewOf(page);
+  const smaller = page.getByRole('button', { name: 'Decrease preview scale' });
+  const larger = page.getByRole('button', { name: 'Increase preview scale' });
+  const first = preview.locator('svg').first();
+  await expect(first).toBeVisible();
+  const initial = await first.boundingBox();
+  await expect(page.getByText('70%', { exact: true })).toBeVisible();
+  for (let i = 0; i < 4; i++) await smaller.press('Enter');
+  await expect(smaller).toBeDisabled();
+  await expect(page.getByText('30%', { exact: true })).toBeVisible();
+  expect((await first.boundingBox())!.height).toBeLessThan(initial!.height);
+  for (let i = 0; i < 12; i++) await larger.press('Enter');
+  await expect(larger).toBeDisabled();
+  await expect(page.getByText('150%', { exact: true })).toBeVisible();
+  expect((await first.boundingBox())!.height).toBeGreaterThan(initial!.height * 2);
+  const last = preview.getByRole('button').last();
+  await expect(last).not.toBeInViewport();
+  await page.getByRole('region', { name: 'Detected segments' }).getByRole('button').last().press('Enter');
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  expect(await preview.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test('print preview shows the complete passage in reading order without the workbench', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto('/analyzer/');
+  await page.getByRole('button', { name: 'FSW text' }).click();
+  const preview = previewOf(page);
+  const drawings = preview.locator('svg');
+  await expect(drawings).toHaveCount(45);
+  await page.getByRole('button', { name: 'Animate', exact: true }).click();
+  await expect(preview.getByText(lineGlyph).last()).toBeHidden();
+  await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
+  await page.getByRole('button', { name: 'Print preview' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Animate', exact: true })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('heading')).toHaveCount(0);
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  await expect(page.getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /scale|print|animate|clear|convert/i })).toHaveCount(0);
+  await expect(page.getByLabel('Quick inspection')).toBeHidden();
+  await expect(preview.getByText(lineGlyph).last()).toBeVisible();
+  const bounds = await drawings.evaluateAll(images => images.map(image => image.getBoundingClientRect().toJSON()));
+  expect(bounds).toHaveLength(45);
+  for (const [i, rect] of bounds.entries()) {
+    expect(rect.width).toBeGreaterThan(0);
+    expect(rect.left).toBeGreaterThanOrEqual(0);
+    expect(rect.right).toBeLessThanOrEqual(800);
+    if (i === 0) continue;
+    const previous = bounds[i - 1];
+    expect(rect.top >= previous.bottom || rect.left >= previous.right).toBe(true);
+  }
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(new RegExp('^' + sample));
+});

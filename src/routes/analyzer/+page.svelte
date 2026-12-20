@@ -7,6 +7,7 @@
   import markdown from '../../content/analyzer.md?raw';
   import passage from '../../content/analyzer-passage.fsw?raw';
   import Inspection from './Inspection.svelte';
+  import { animate } from './animation';
   import { analyze, type SegmentKind } from './analysis';
 
   const [heading, description] = markdown.trim().split(/\r?\n\r?\n/);
@@ -24,6 +25,8 @@
   const draftKey = 'steveslevinski.formal-analyzer.v1';
   let editor: HTMLTextAreaElement;
   let preview: HTMLDivElement;
+  let finish = $state<() => void>();
+  let scale = $state(70);
   let selectedIndex = $state(0);
   let mounted = $state(false);
   let font = $state.raw<NonNullable<Awaited<typeof fonts>>['fsw']>();
@@ -32,6 +35,11 @@
   let explicitSource = $state<string>();
   let result = $derived(analyze(input));
   let source = $derived(explicitSource ?? result?.encoding.toLowerCase() ?? 'text');
+
+  function toggleAnimation() {
+    if (finish) finish();
+    else if (result) finish = animate(input, result, editor, preview, () => finish = undefined);
+  }
 
   function resetSelection() {
     selectedIndex = 0;
@@ -48,6 +56,7 @@
   }
 
   function edit(value: string, argument?: string) {
+    finish?.();
     resetSelection();
     input = value;
     explicitSource = argument;
@@ -60,6 +69,7 @@
   }
 
   function restore() {
+    finish?.();
     const match = /^#(fsw|swu|text)\/(.*)$/.exec(location.hash);
     if (mounted && location.hash && !match) return;
     resetSelection();
@@ -90,10 +100,11 @@
     restore();
     mounted = true;
     fonts?.then(({ fsw }) => font = fsw);
+    return () => finish?.();
   });
 </script>
 
-<svelte:window onhashchange={restore} />
+<svelte:window onhashchange={restore} onpagehide={() => finish?.()} onbeforeprint={() => finish?.()} />
 
 {#snippet draw(geometry: string | null, kind: SegmentKind)}
   {#if !geometry}
@@ -121,10 +132,14 @@
   <div>
     <div class="bar">
       <h2><label for="input">{guidance.input}</label></h2>
-      <button class="clear" disabled={!mounted} onclick={() => { edit(''); editor.focus(); }}>{guidance.clear}</button>
+      <button class="plain animate" disabled={!font || !result?.units.some(unit => unit.geometry)}
+        onclick={toggleAnimation}>
+        {#if finish}{guidance.finish}{:else}<span aria-hidden="true">▷&nbsp;</span>{guidance.animate}{/if}
+      </button>
+      <button class="plain" disabled={!mounted} onclick={() => { edit(''); editor.focus(); }}>{guidance.clear}</button>
     </div>
     <textarea id="input" name="input" rows="4" bind:this={editor} disabled={!mounted}
-      value={input} oninput={event => edit(event.currentTarget.value, explicitSource)}
+      value={input} onfocus={() => finish?.()} oninput={event => edit(event.currentTarget.value, explicitSource)}
       spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
     <div class="actions">
       <button class="convert" disabled={!mounted || !result} onclick={() => result && edit(result.equivalent)}>
@@ -148,11 +163,21 @@
   <div class="output">
     <div class="bar">
       <h2 id="preview">{guidance.preview}</h2>
-      <span role="status">
-        {result ? result.encoding + ' ' + result.kind : input.trim() ? guidance.unknown : guidance.empty}
-      </span>
+      {#if result?.kind === 'passage'}
+        <div class="scale">
+          <button aria-label={guidance.decrease} disabled={scale <= 30} onclick={() => scale -= 10}>−</button>
+          <span aria-live="polite">{scale}%</span>
+          <button aria-label={guidance.increase} disabled={scale >= 150} onclick={() => scale += 10}>+</button>
+        </div>
+        <button class="plain print" disabled={!font} onclick={() => window.print()}>{guidance.print}</button>
+      {:else}
+        <span role="status">
+          {result ? result.encoding + ' ' + result.kind : input.trim() ? guidance.unknown : guidance.empty}
+        </span>
+      {/if}
     </div>
-    <div bind:this={preview} class="drawing" class:passage={result?.kind === 'passage'} role="region" aria-labelledby="preview">
+    <div bind:this={preview} class="drawing" style:--scale={scale / 100}
+      class:passage={result?.kind === 'passage'} role="region" aria-labelledby="preview">
       {#if !result}
         <span>{input.trim() ? guidance.unknownHint : guidance.emptyHint}</span>
       {:else if result.kind === 'passage'}
@@ -168,6 +193,9 @@
         {@render draw(result.units[0].geometry, result.units[0].kind)}
       {/if}
     </div>
+    {#if result?.kind === 'passage'}
+      <p class="instructions"><span role="status">{result.encoding} {result.kind}</span> · {guidance.columns}</p>
+    {/if}
   </div>
 
   <div class="equivalent">
@@ -251,8 +279,9 @@
     background: var(--tint);
   }
   button:disabled, select:disabled { opacity: .6; cursor: default; }
-  .clear { border: none; background: none; padding-inline: 0; }
-  .clear:hover { background: none; text-decoration: underline; }
+  .animate { margin-left: auto; margin-right: .625rem; }
+  .plain { border: none; background: none; padding-inline: 0; }
+  .plain:hover { background: none; text-decoration: underline; }
   .actions { gap: .5rem 1rem; margin-top: .75rem; }
   .actions label { font-size: .8125rem; }
   .actions a { margin-left: auto; font-weight: 550; }
@@ -280,6 +309,10 @@
   pre { clear: both; margin: .25rem 0 0; font-size: 1.125rem; max-height: 7.5rem; overflow: auto; }
 
   .output { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; }
+  .scale { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+  .scale span { min-width: 3.125rem; text-align: center; }
+  .scale button { width: 2.25rem; padding: .375rem 0; font-size: 1.125rem; }
+  .instructions { margin: .5rem 0 0; font-size: .8125rem; color: #43506a; }
   .drawing {
     flex: 1;
     display: grid;
@@ -304,6 +337,7 @@
     background-image: none;
     padding: 1rem;
     overflow: auto;
+    overscroll-behavior-x: contain;
   }
   .passage button {
     flex: none;
@@ -314,13 +348,19 @@
     background: transparent;
     border-color: transparent;
   }
-  .passage button.left { margin-right: 8rem; }
-  .passage button.right { margin-left: 8rem; }
+  .passage button.left { margin-right: calc(8rem * var(--scale)); }
+  .passage button.right { margin-left: calc(8rem * var(--scale)); }
   .passage button:hover, .passage button[aria-pressed=true] {
     border-color: var(--accent);
     background: #e2ecff;
   }
-  .passage :global(svg) { display: block; max-width: 100%; max-height: 16rem; margin: auto; }
+  .passage :global(svg) {
+    display: block;
+    zoom: var(--scale);
+    max-width: 100%;
+    max-height: calc(16rem / var(--scale));
+    margin: auto;
+  }
   .segments { grid-column: 1 / -1; margin-top: .5rem; }
   .segments p { margin: .5rem 0 1rem; color: #43506a; }
   .cards {
@@ -360,9 +400,45 @@
     .bar { margin-bottom: .375rem; }
     textarea { height: 6.625rem; padding: .625rem; }
     .actions { margin-top: .625rem; }
+    .output .bar { gap: .1875rem; }
+    .scale button { width: 2rem; }
+    .scale span { min-width: 2.75rem; font-size: .8125rem; }
     .actions, .actions button, select { font-size: .8125rem; }
     .actions button { padding-inline: .5rem; }
+    .print { font-size: .8125rem; }
     .drawing { min-height: 10rem; }
     .drawing:not(.passage) :global(svg) { height: 6.625rem; }
+  }
+
+  @media print {
+    h1, .introduction, .analyzer > :global(*):not(.output), .bar, .instructions { display: none; }
+    .analyzer, .output { display: block; margin: 0; }
+    .drawing { border: 0; background: white; padding: 0; }
+    .passage {
+      display: block;
+      height: auto;
+      overflow: visible;
+      column-width: max(8rem, 13rem * var(--scale));
+      column-fill: auto;
+    }
+    .passage button, .passage button:hover, .passage button[aria-pressed=true] {
+      display: block;
+      break-inside: avoid;
+      border: 0;
+      outline: 0;
+      background: none;
+      min-height: 0;
+      min-width: 0;
+      max-width: 100%;
+      margin: auto;
+      padding: .625rem 0;
+    }
+    .passage button.left, .passage button.right {
+      position: relative;
+      max-width: 60%;
+      margin-inline: auto;
+    }
+    .passage button.left { right: 20%; }
+    .passage button.right { left: 20%; }
   }
 </style>
