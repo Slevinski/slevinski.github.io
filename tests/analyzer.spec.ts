@@ -1,5 +1,12 @@
 import { homeSigns } from './home-signs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+function previewOf(page: Page) {
+  return page.getByRole('region', { name: 'Preview' });
+}
+
+// SuttonSignWritingLine maps the ISWA inventory to these glyphs.
+const lineGlyph = /^[\u{f0001}-\u{ff480}]$/u;
 
 const legacy = '/#page/formal-signwriting-analyzer';
 const sign = 'M500x500S10000480x480';
@@ -14,7 +21,7 @@ test('Publications opens the analyzer with a working example', async ({ page }) 
   await page.getByRole('link', { name: 'Formal SignWriting Analyzer' }).click();
   await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue(sample);
   await expect(page.getByRole('status')).toContainText('FSW');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(4);
+  await expect(previewOf(page).getByText(lineGlyph)).toHaveCount(4);
   await expect(page.getByLabel('Equivalent SWU')).toHaveText(sampleSwu);
   await expect.poll(() => page.evaluate(() =>
     Array.from(document.fonts).some(font => font.family === 'SuttonSignWritingOneD' && font.status === 'loaded')
@@ -25,7 +32,7 @@ test('a shared SWU symbol opens and converts back to its key', async ({ page }) 
   await page.goto(legacy + '/swu/񀀁');
   await expect(page.getByRole('textbox', { name: 'Input' })).toHaveValue('񀀁');
   await expect(page.getByRole('status')).toContainText('SWU symbol');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toBeVisible();
+  await expect(previewOf(page).getByText(lineGlyph)).toBeVisible();
   await expect(page.getByLabel('Equivalent FSW')).toHaveText('S10000');
 });
 
@@ -35,7 +42,7 @@ test('a shared passage keeps its spacing through conversion and editing', async 
   const input = page.getByRole('textbox', { name: 'Input' });
   await expect(input).toHaveValue(passage);
   await expect(page.getByRole('status')).toHaveText('FSW passage');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(2);
+  await expect(previewOf(page).getByText(lineGlyph)).toHaveCount(2);
   await expect(page.getByLabel('Equivalent SWU')).toHaveJSProperty('textContent', ' ' + unicode + '  ' + unicode + '\n');
   await input.fill(unicode);
   const share = await page.getByRole('link', { name: 'Share analysis' }).getAttribute('href');
@@ -51,7 +58,7 @@ test('unfamiliar text survives one decode and an explicit empty input stays empt
   const input = page.getByRole('textbox', { name: 'Input' });
   await expect(input).toHaveValue(' one// %2F #?&+ 񀀁 ');
   await expect(page.getByRole('button', { name: /Convert/ })).toBeDisabled();
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(0);
+  await expect(previewOf(page).locator('svg')).toHaveCount(0);
   await page.goto(legacy + '/text/%FF񀀁%20%252F');
   await expect(input).toHaveValue('%FF񀀁 %2F');
   await page.goto(legacy + '/text/');
@@ -62,15 +69,15 @@ test('adjacent SWU signs form a passage without inserting spaces', async ({ page
   await page.goto(legacy + '/swu/' + unicode.repeat(2));
   await expect(page.getByRole('status')).toHaveText('SWU passage');
   await expect(page.getByLabel('Equivalent FSW')).toHaveText(sign.repeat(2));
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(2);
+  await expect(previewOf(page).getByText(lineGlyph)).toHaveCount(2);
 });
 
 test('a sorting sequence without spatial symbols still converts', async ({ page }) => {
   await page.goto(legacy + '/fsw/AS10000M500x500');
   await expect(page.getByRole('status')).toHaveText('FSW sign');
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('𝠀񀀁𝠃𝤆𝤆');
-  await expect(page.getByRole('region', { name: 'Preview' })).toContainText(/\S/);
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(0);
+  await expect(previewOf(page)).toContainText(/\S/);
+  await expect(previewOf(page).locator('svg')).toHaveCount(0);
 });
 
 test('both home signs open their standard FSW spellings in the analyzer', async ({ page }) => {
@@ -98,11 +105,11 @@ test('the sign and text examples show the same material in both encodings', asyn
     expect(parts).toHaveLength(45);
     expect(parts[0]).toBe(first);
     expect(parts.at(-1)).toBe(last);
-    await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(45);
+    await expect(previewOf(page).locator('svg')).toHaveCount(45);
     await page.getByRole('button', { name: encoding + ' sign' }).click();
     await expect(input).toHaveValue(first);
     await expect(page.getByLabel(/^Equivalent /)).toHaveText(equivalentSign);
-    await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toBeVisible();
+    await expect(previewOf(page).locator('svg')).toBeVisible();
   }
 });
 
@@ -118,7 +125,7 @@ test('conversion preserves style and spacing, and Clear returns focus for anothe
   await page.getByRole('button', { name: 'Convert to SWU' }).press('Enter');
   await expect(input).toHaveValue(swu);
   await expect(argument).toHaveValue('swu');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(2);
+  await expect(previewOf(page).locator('svg')).toHaveCount(2);
   await page.getByRole('button', { name: 'Convert to FSW' }).click();
   await expect(input).toHaveValue(fsw);
   await expect(argument).toHaveValue('fsw');
@@ -133,17 +140,17 @@ test('conversion preserves style and spacing, and Clear returns focus for anothe
   await expect(status).not.toHaveText(empty);
   await expect(page.getByRole('button', { name: /Convert/ })).toBeDisabled();
   await expect(page.getByLabel(/^Equivalent /)).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toHaveCount(0);
+  await expect(previewOf(page).locator('svg')).toHaveCount(0);
   await input.press('Backspace');
   await expect(input).toHaveValue('S10000');
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('񀀁');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toBeVisible();
+  await expect(previewOf(page).locator('svg')).toBeVisible();
 });
 
 test('the preview sits beside the editor on desktop and below it on phones', async ({ page }) => {
   await page.goto('/analyzer/');
   await page.getByRole('button', { name: 'SWU text' }).click();
-  const preview = page.getByRole('region', { name: 'Preview' });
+  const preview = previewOf(page);
   await expect(preview.locator('svg')).toHaveCount(45);
   for (const width of [1280, 768, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -174,7 +181,7 @@ test('a Wikimedia link takes precedence without replacing the draft, even for em
   await page.goto(legacy + '/fsw/' + beckoning);
   await expect(input).toHaveValue(beckoning);
   await expect(argument).toHaveValue('fsw');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg .sym-line')).toHaveCount(2);
+  await expect(previewOf(page).getByText(lineGlyph)).toHaveCount(2);
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('𝠃𝤗𝤖񂥱𝤀𝤂񆱵𝣶𝣷');
   await page.goto('/analyzer/#swu/');
   await expect(input).toHaveValue('');
@@ -235,7 +242,7 @@ test('when browser storage is blocked, edits still convert and share with a warn
   await page.reload();
   await expect(input).toHaveValue('񀀁');
   await expect(page.getByRole('combobox', { name: 'Link argument' })).toHaveValue('swu');
-  await expect(page.getByRole('region', { name: 'Preview' }).locator('svg')).toBeVisible();
+  await expect(previewOf(page).locator('svg')).toBeVisible();
 });
 
 test('an ordinary anchor leaves a shared analysis in place', async ({ page }) => {
@@ -245,7 +252,7 @@ test('an ordinary anchor leaves a shared analysis in place', async ({ page }) =>
   await page.goto('/analyzer/#fsw/S10000');
   await expect(input).toHaveValue('S10000');
   await page.goto('/analyzer/#preview');
-  await expect(page.getByRole('region', { name: 'Preview' })).toBeInViewport();
+  await expect(previewOf(page)).toBeInViewport();
   await expect(input).toHaveValue('S10000');
   await expect(page.getByLabel('Equivalent SWU')).toHaveText('񀀁');
   await page.goBack();
@@ -278,7 +285,7 @@ for (const width of [360, 1280]) {
     const rows = structure.getByRole('row');
     await expect(rows).toHaveCount(5);
     const first = rows.nth(1);
-    await expect(first.locator('svg .sym-line')).toHaveText('\u{fb6e9}');
+    await expect(first.getByText('\u{fb6e9}', { exact: true })).toBeVisible();
     await expect(first.getByRole('cell')).toHaveText([/./, 'S2e748', '񋛩', '483x510']);
     await expect(rows.last()).toContainText('476x475');
     await first.getByRole('link', { name: 'S2e748' }).press('Enter');
@@ -316,13 +323,13 @@ test('punctuation and standalone symbols keep style data separate from markup an
 for (const width of [360, 1280]) {
   test(`inspect and extract passage segments from the preview and source list at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    const style = '-D_blue_--sampleClass!sampleId!';
-    const right = 'R500x500S10000480x480' + style;
-    const rightSwu = '𝠄𝤆𝤆񀀁𝣲𝣲' + style;
-    const passage = 'L500x500S10000480x480 ' + sign + '  ' + right + '\nS38800464x496 S10000';
+    const style = '--D01_cadetblue_-sampleClass!sampleId!';
+    const right = 'R508x515S10020493x485' + style;
+    const rightSwu = '𝠄𝤎𝤕񀀡𝣿𝣷' + style;
+    const passage = 'L508x515S10020493x485 M508x515S10020493x485  ' + right + '\nS38800464x496 S10000';
     await page.goto('/analyzer/#fsw/' + encodeURIComponent(passage));
     const input = page.getByRole('textbox', { name: 'Input' });
-    const preview = page.getByRole('region', { name: 'Preview' });
+    const preview = previewOf(page);
     const list = page.getByRole('region', { name: 'Detected segments' });
     const structure = page.getByRole('region', { name: 'Structural breakdown' });
     const drawings = preview.getByRole('button');
@@ -342,7 +349,9 @@ for (const width of [360, 1280]) {
     await drawings.nth(2).press('Enter');
     await expect(segments.nth(2)).toHaveAttribute('aria-pressed', 'true');
     await expect(segments.nth(2).locator('code')).toHaveText([right, rightSwu]);
-    await expect(segments.nth(2).locator('svg .sym-line')).toHaveText('\u{f0001}');
+    for (const button of [drawings.nth(2), segments.nth(2)]) {
+      await expect(button.getByText('\u{f0021}', { exact: true })).toHaveCSS('fill', 'rgb(95, 158, 160)');
+    }
     await expect(structure).toContainText('(R)');
     await expect(structure).toContainText(style);
     await expect(page.locator('#sampleId, .sampleClass')).toHaveCount(0);
@@ -354,12 +363,12 @@ for (const width of [360, 1280]) {
     await expect(structure).toContainText('464x496');
     await expect(structure.getByRole('link', { name: 'S38800' })).toBeVisible();
     await expect(structure).not.toContainText(style);
-    await expect(structure.locator('svg .sym-line').first()).toHaveText('\u{ff301}');
+    await expect(structure.getByText('\u{ff301}', { exact: true })).toHaveCount(2);
 
     await drawings.nth(1).click();
     await expect(structure).toContainText('(M)');
     await use.press('Enter');
-    await expect(input).toHaveValue(sign);
+    await expect(input).toHaveValue('M508x515S10020493x485');
     await expect(input).toBeFocused();
     await expect(list).toHaveCount(0);
 

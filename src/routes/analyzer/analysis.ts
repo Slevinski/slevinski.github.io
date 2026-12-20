@@ -1,17 +1,16 @@
 import { parse as parseSwu } from '@sutton-signwriting/core/swu';
 import { compose, isType, parse } from '@sutton-signwriting/core/fsw';
 import { fsw2swu, key2swu, swu2fsw } from '@sutton-signwriting/core/convert';
-import { compose as composeStyle, parse as parseStyle, re } from '@sutton-signwriting/core/style';
+import { re } from '@sutton-signwriting/core/style';
 
 // A style can contain space-separated class names. Keep those spaces inside the segment.
 const stylePattern = (re as { full: string }).full;
-const parts = new RegExp(String.raw`\s+|(?:${stylePattern}|[^\s-])+`, 'g');
+const passageParts = new RegExp(String.raw`\s+|(?:${stylePattern}|[^\s-])+`, 'g');
 
 function appearance(style: string) {
-  if (!style) return '';
-  // Only visual properties may enter the renderer. Classes and IDs belong to the source text.
-  const { colorize, background, detail, detailsym, padding, zoom } = parseStyle(style);
-  return composeStyle({ colorize, background, detail, detailsym, padding, zoom });
+  // The validated style is -general-perSymbol-classes!id!. Keep the visual
+  // sections verbatim because recomposing can shorten color names to hex.
+  return style.split('-', 3).join('-');
 }
 
 function parseUnit(input: string) {
@@ -52,8 +51,9 @@ function splitPassage(part: string) {
 
 export function analyze(input: string) {
   const units = [];
+  const counts = { sign: 0, symbol: 0, punctuation: 0 };
   let equivalent = '';
-  for (const part of Array.from(input.matchAll(parts), match => match[0]).flatMap(splitPassage)) {
+  for (const part of (input.match(passageParts) ?? []).flatMap(splitPassage)) {
     if (!part.trim()) {
       equivalent += part;
       continue;
@@ -61,15 +61,17 @@ export function analyze(input: string) {
     const item = parseUnit(part);
     if (!item || (units.length && item.encoding !== units[0].encoding)) return;
     units.push({ ...item, raw: part });
+    counts[item.kind]++;
     equivalent += item.equivalent;
   }
   if (!units.length) return;
   const { encoding, kind } = units[0];
   return {
-    encoding, units, equivalent,
+    encoding, units, counts, equivalent,
     kind: units.length > 1 ? 'passage' as const : kind,
     target: encoding === 'FSW' ? 'SWU' : 'FSW'
   };
 }
 
 export type Analysis = NonNullable<ReturnType<typeof analyze>>;
+export type SegmentKind = Analysis['units'][number]['kind'];

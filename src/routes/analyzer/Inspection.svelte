@@ -2,12 +2,12 @@
   import { key2swu } from '@sutton-signwriting/core/convert';
   import type { Snippet } from 'svelte';
   import guidance from '../../content/analyzer-guidance.json';
-  import type { Analysis } from './analysis';
+  import type { Analysis, SegmentKind } from './analysis';
 
   let { result, selectedIndex, draw, useSelected }: {
     result: Analysis;
     selectedIndex: number;
-    draw: Snippet<[string | null, string]>;
+    draw: Snippet<[string | null, SegmentKind]>;
     useSelected: (value: string) => void;
   } = $props();
 
@@ -19,9 +19,9 @@
   <div><dt>{guidance.encoding}</dt><dd>{result.encoding}</dd></div>
   <div><dt>{guidance.mode}</dt><dd>{guidance.modes[result.kind]}</dd></div>
   <div><dt>{guidance.segments}</dt><dd>{result.units.length}</dd></div>
-  <div><dt>{guidance.signs}</dt><dd>{result.units.filter(unit => unit.kind === 'sign').length}</dd></div>
-  <div><dt>{guidance.symbols}</dt><dd>{result.units.filter(unit => unit.kind === 'symbol').length}</dd></div>
-  <div><dt>{guidance.punctuation}</dt><dd>{result.units.filter(unit => unit.kind === 'punctuation').length}</dd></div>
+  <div><dt>{guidance.signs}</dt><dd>{result.counts.sign}</dd></div>
+  <div><dt>{guidance.symbols}</dt><dd>{result.counts.symbol}</dd></div>
+  <div><dt>{guidance.punctuation}</dt><dd>{result.counts.punctuation}</dd></div>
 </dl>
 
 <section aria-labelledby="breakdown">

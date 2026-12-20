@@ -7,7 +7,7 @@
   import markdown from '../../content/analyzer.md?raw';
   import passage from '../../content/analyzer-passage.fsw?raw';
   import Inspection from './Inspection.svelte';
-  import { analyze } from './analysis';
+  import { analyze, type SegmentKind } from './analysis';
 
   const [heading, description] = markdown.trim().split(/\r?\n\r?\n/);
   const title = heading.replace(/^#\s+/, '');
@@ -33,6 +33,11 @@
   let result = $derived(analyze(input));
   let source = $derived(explicitSource ?? result?.encoding.toLowerCase() ?? 'text');
 
+  function resetSelection() {
+    selectedIndex = 0;
+    preview.scrollLeft = 0;
+  }
+
   async function inspect(index: number) {
     selectedIndex = index;
     await tick();
@@ -43,8 +48,7 @@
   }
 
   function edit(value: string, argument?: string) {
-    selectedIndex = 0;
-    preview.scrollLeft = 0;
+    resetSelection();
     input = value;
     explicitSource = argument;
     try {
@@ -58,8 +62,7 @@
   function restore() {
     const match = /^#(fsw|swu|text)\/(.*)$/.exec(location.hash);
     if (mounted && location.hash && !match) return;
-    selectedIndex = 0;
-    preview.scrollLeft = 0;
+    resetSelection();
     draft = undefined;
     explicitSource = match?.[1];
     if (match) {
@@ -92,7 +95,7 @@
 
 <svelte:window onhashchange={restore} />
 
-{#snippet draw(geometry: string | null, kind: string)}
+{#snippet draw(geometry: string | null, kind: SegmentKind)}
   {#if !geometry}
     <span>{guidance.noGeometry}</span>
   {:else if font}
@@ -162,7 +165,7 @@
           </button>
         {/each}
       {:else}
-        {@render draw(result.units[0].geometry, result.kind)}
+        {@render draw(result.units[0].geometry, result.units[0].kind)}
       {/if}
     </div>
   </div>
