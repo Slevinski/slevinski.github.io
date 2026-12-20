@@ -2,48 +2,40 @@ import type { Analysis } from './analysis';
 
 // The renderer groups each spatial symbol's fill and outline in source order.
 // Reveal those groups in the complete sign's coordinate system.
-function* symbols(input: string, result: Analysis, preview: HTMLElement) {
-  let offset = 0;
+function* symbolReveals(result: Analysis, preview: HTMLElement) {
   for (const [index, unit] of result.units.entries()) {
-    offset = input.indexOf(unit.raw, offset) + unit.raw.length;
     if (!unit.geometry) continue;
     const container = result.kind === 'passage' ? preview.children[index] : preview;
     const drawing = container.querySelector('svg');
     if (!drawing) continue;
-    const end = offset - unit.style.length;
-    if (unit.kind !== 'sign') {
-      yield { drawing, node: drawing, end };
-      continue;
-    }
-    // A key and coordinate occupy 13 ASCII or 6 UTF-16 code units.
-    const size = unit.encoding === 'FSW' ? 13 : 6;
-    const groups = drawing.querySelectorAll('g');
-    for (const [i, node] of groups.entries()) {
-      yield { drawing, node, end: end - (groups.length - i - 1) * size };
+    const nodes = unit.kind === 'sign' ? drawing.querySelectorAll('g') : [drawing];
+    for (const [i, node] of nodes.entries()) {
+      yield { drawing, node, end: unit.symbolEnds[i] };
     }
   }
 }
 
-export function animate(input: string, result: Analysis, editor: HTMLTextAreaElement,
+export function animate(input: string, result: Analysis, playback: HTMLPreElement,
   preview: HTMLElement, onFinish: () => void) {
-  const steps = Array.from(symbols(input, result, preview));
+  const steps = Array.from(symbolReveals(result, preview));
   const characters = input[Symbol.iterator]();
-  const { selectionStart, selectionEnd, selectionDirection, scrollTop } = editor;
   let next = 0;
   let typed = '';
   for (const { node } of steps) node.style.visibility = 'hidden';
   preview.scrollLeft = 0;
-  editor.value = '';
+  playback.textContent = '';
 
   const timer = window.setInterval(() => {
     typed += characters.next().value;
-    editor.value = typed;
-    editor.scrollTop = editor.scrollHeight;
+    playback.textContent = typed;
+    playback.scrollTop = playback.scrollHeight;
     if (next < steps.length && typed.length >= steps[next].end) {
       const { node, drawing } = steps[next++];
       node.style.visibility = '';
-      const overflow = drawing.getBoundingClientRect().right - preview.getBoundingClientRect().right;
-      if (overflow > 0) preview.scrollLeft += overflow + 16;
+      const box = drawing.getBoundingClientRect();
+      const view = preview.getBoundingClientRect();
+      if (box.left < view.left) preview.scrollLeft += box.left - view.left - 16;
+      else if (box.right > view.right) preview.scrollLeft += box.right - view.right + 16;
     }
     if (typed.length === input.length) finish();
   }, result.encoding === 'SWU' ? 48 : 20);
@@ -51,9 +43,7 @@ export function animate(input: string, result: Analysis, editor: HTMLTextAreaEle
   function finish() {
     clearInterval(timer);
     for (const { node } of steps) node.style.visibility = '';
-    editor.value = input;
-    editor.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
-    editor.scrollTop = scrollTop;
+    playback.textContent = '';
     onFinish();
   }
   return finish;

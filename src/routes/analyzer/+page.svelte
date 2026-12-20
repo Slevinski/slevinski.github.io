@@ -24,6 +24,7 @@
 
   const draftKey = 'steveslevinski.formal-analyzer.v1';
   let editor: HTMLTextAreaElement;
+  let playback: HTMLPreElement;
   let preview: HTMLDivElement;
   let finish = $state<() => void>();
   let scale = $state(70);
@@ -38,7 +39,7 @@
 
   function toggleAnimation() {
     if (finish) finish();
-    else if (result) finish = animate(input, result, editor, preview, () => finish = undefined);
+    else if (result) finish = animate(input, result, playback, preview, () => finish = undefined);
   }
 
   function resetSelection() {
@@ -138,9 +139,13 @@
       </button>
       <button class="plain" disabled={!mounted} onclick={() => { edit(''); editor.focus(); }}>{guidance.clear}</button>
     </div>
-    <textarea id="input" name="input" rows="4" bind:this={editor} disabled={!mounted}
-      value={input} onfocus={() => finish?.()} oninput={event => edit(event.currentTarget.value, explicitSource)}
-      spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <div class="editor">
+      <textarea id="input" name="input" rows="4" bind:this={editor} disabled={!mounted}
+        value={input} onfocus={() => finish?.()} oninput={event => edit(event.currentTarget.value, explicitSource)}
+        spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <!-- Keep playback out of the editor's selection and undo history. -->
+      <pre bind:this={playback} hidden={!finish} aria-hidden="true"></pre>
+    </div>
     <div class="actions">
       <button class="convert" disabled={!mounted || !result} onclick={() => result && edit(result.equivalent)}>
         {result ? guidance.convertTo + ' ' + result.target : guidance.convert}
@@ -295,18 +300,25 @@
     overflow-wrap: anywhere;
     color: inherit;
   }
-  textarea {
-    display: block;
+  .editor { position: relative; }
+  .editor pre {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: white;
+  }
+  textarea { display: block; resize: vertical; min-height: 6rem; }
+  textarea, .editor pre {
     box-sizing: border-box;
     width: 100%;
-    min-height: 6rem;
-    resize: vertical;
     padding: .875rem;
     border: 1px solid #889dbc;
     border-radius: .2rem;
   }
   small { float: right; margin-left: .5rem; color: #43506a; }
-  pre { clear: both; margin: .25rem 0 0; font-size: 1.125rem; max-height: 7.5rem; overflow: auto; }
+  .equivalent pre { clear: both; margin: .25rem 0 0; font-size: 1.125rem; max-height: 7.5rem; overflow: auto; }
 
   .output { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; }
   .scale { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
@@ -341,6 +353,7 @@
   }
   .passage button {
     flex: none;
+    width: max-content;
     padding: .625rem;
     min-width: 2.75rem;
     min-height: 2.75rem;
@@ -398,7 +411,8 @@
     .output { grid-area: auto; }
     h2 { font-size: 1.5625rem; }
     .bar { margin-bottom: .375rem; }
-    textarea { height: 6.625rem; padding: .625rem; }
+    textarea { height: 6.625rem; }
+    textarea, .editor pre { padding: .625rem; }
     .actions { margin-top: .625rem; }
     .output .bar { gap: .1875rem; }
     .scale button { width: 2rem; }

@@ -53,14 +53,21 @@ export function analyze(input: string) {
   const units = [];
   const counts = { sign: 0, symbol: 0, punctuation: 0 };
   let equivalent = '';
+  let offset = 0;
   for (const part of (input.match(passageParts) ?? []).flatMap(splitPassage)) {
+    offset += part.length;
     if (!part.trim()) {
       equivalent += part;
       continue;
     }
     const item = parseUnit(part);
     if (!item || (units.length && item.encoding !== units[0].encoding)) return;
-    units.push({ ...item, raw: part });
+    // Each spatial key and coordinate takes 13 ASCII or 6 UTF-16 code units.
+    // Standalone symbols have a single endpoint, just before any style.
+    const end = offset - item.style.length;
+    const size = item.encoding === 'FSW' ? 13 : 6;
+    const symbolEnds = item.symbols.map((_, i) => end - (item.symbols.length - i - 1) * size);
+    units.push({ ...item, raw: part, symbolEnds });
     counts[item.kind]++;
     equivalent += item.equivalent;
   }
