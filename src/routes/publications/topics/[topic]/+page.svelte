@@ -1,8 +1,9 @@
 <script lang="ts">
-  import ReadingPage from '../../../../lib/ReadingPage.svelte';
+  import PublicationGuide from '../../PublicationGuide.svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
 </script>
 
-<ReadingPage context="publications" markdown={data.markdown} titleSuffix="Publication Topics" />
+<PublicationGuide group="topics" current={data.slug} items={data.topics}
+  title={data.title} introduction={data.introduction} markdown={data.markdown} />

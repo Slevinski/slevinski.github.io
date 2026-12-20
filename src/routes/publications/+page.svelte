@@ -3,7 +3,7 @@
   import { guides } from '../../lib/guides';
   import ReleaseLinks from '../../lib/ReleaseLinks.svelte';
   import SeriesList from '../../lib/SeriesList.svelte';
-  import ReaderPaths from './ReaderPaths.svelte';
+  import PublicationList from './PublicationList.svelte';
   import ReadingPage from '../../lib/ReadingPage.svelte';
   import markdown from '../../content/publications.md?raw';
   import citations from '../../content/publication-citations.md?raw';
@@ -56,14 +56,11 @@
     </ul>
     <a href={source}>Public source on GitHub</a>
   </section>
-  <ReaderPaths paths={data.paths} />
   <section>
-    <h2>Topics</h2>
-    <ul>
-      {#each data.topics as topic}
-        <li><a href="/publications/topics/{topic.slug}/">{topic.title}</a></li>
-      {/each}
-    </ul>
+    <PublicationList group="reader-paths" items={data.paths} />
+  </section>
+  <section>
+    <PublicationList group="topics" items={data.topics} />
     <a href="/analyzer/">Formal SignWriting Analyzer</a>
   </section>
 </div>

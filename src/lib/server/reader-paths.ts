@@ -9,7 +9,7 @@ export const paths = [
   { slug: 'researcher', title: 'Researcher' },
   { slug: 'stewardship-funder', title: 'Stewardship / Funder' },
   { slug: 'standards', title: 'Standards Reader' }
-];
+] as const;
 
 const url = raw + '/main/reader-paths.md';
 let guide: Promise<string> | undefined;
@@ -31,14 +31,14 @@ export async function readerPath(title: string) {
     guide ??= publicSource(url).then(response => response.text());
     const section = (await guide).replaceAll('\r\n', '\n').split(/^## /m).find(part => part.startsWith(title + '\n'));
     if (!section) throw new Error('Missing path');
-    const markdown = section.trim()
+    const markdown = section.slice(title.length).trim()
       .replace(/^(\d+\. )\*([^*]+)\*/gm, (_, number, name) => number + link(name))
       .replace(/^Also see \*([^*]+)\*/m, (_, name) => 'Also see ' + link(name));
     const steps = markdown.split('\n').filter(line => /^\d+\./.test(line));
     if (!steps.length || steps.some((step, i) => !step.startsWith(`${i + 1}. [`))) {
       throw new Error('Missing or unlinked reading step');
     }
-    return { markdown: '# ' + markdown, source: source + '/blob/main/reader-paths.md' };
+    return { markdown, source: source + '/blob/main/reader-paths.md' };
   } catch (cause) {
     throw new Error(`Cannot load ${title} from ${url}`, { cause });
   }
