@@ -65,7 +65,7 @@ async function visibleState(page: Page, expected: Citation) {
     await page.getByRole('link', { name: 'Share analysis' }).waitFor({ timeout: 5000 });
   }
   if (isViewer(expected.address)) {
-    await page.locator('main section svg .sym-line').waitFor({ timeout: 5000 });
+    await page.getByRole('region', { name: 'Selected symbol' }).locator('svg .sym-line').waitFor({ timeout: 5000 });
   }
   if (new URL(expected.address).hash.startsWith('#page/iswa-reference')) {
     await page.getByRole('link', { name: 'Share filters' }).waitFor({ timeout: 5000 });

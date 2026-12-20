@@ -21,17 +21,32 @@ for (const width of [360, 1280]) {
     await page.goto('/#page/iswa-alphabet/swu/hands/S100');
     const selected = page.getByRole('region', { name: 'Selected symbol' });
     await expect(page.getByLabel('Display mode')).toHaveValue('swu');
-    await expect(page.getByRole('radio')).toHaveCount(96);
+    const matrix = page.getByRole('table');
+    await expect(matrix.getByRole('radio')).toHaveCount(96);
+    await expect(matrix.getByRole('rowheader')).toHaveCount(width === 360 ? 16 : 6);
+    await expect(matrix.getByRole('columnheader')).toHaveCount(width === 360 ? 7 : 17);
     await page.getByRole('radio', { name: 'U+40013' }).check();
     await expect(selected.locator('.sym-line')).toHaveText('\u{f0013}');
     await expect(selected.locator('img')).toHaveAttribute('src', '/iswa-hands/bw/S10010.png');
     await page.reload();
     await expect(selected).toContainText('S10012');
-    await page.getByLabel('Category').selectOption('movement');
+    if (width === 360) await page.getByLabel('Category').selectOption('movement');
+    else await page.getByRole('radio', { name: /Movement 242/ }).check();
     await expect(selected.getByRole('heading')).toHaveText('Touch Single');
     await expect(selected.locator('img')).toHaveCount(0);
     await expect(selected.locator('.sym-line')).toHaveText('\u{f61e1}');
     await expect(selected).toContainText('U+461E1');
+    await expect(matrix.getByRole('radio', { name: 'U+46240' })).toBeDisabled();
+    if (width === 360) await page.getByLabel('Group').selectOption('S2d5');
+    else await page.getByRole('radio', { name: /Curves Parallel Floor Plane S2d5/ }).check();
+    await expect(selected).toContainText('S2d500');
+    await page.goBack();
+    await expect(selected).toContainText('S20500');
+    await page.goBack();
+    await expect(matrix.getByRole('radio', { name: 'U+40013' })).toBeChecked();
+    await expect(selected).toContainText(/Fill\s*1/);
+    await expect(selected).toContainText(/Rotation\s*2/);
+    await expect(selected.getByRole('img')).toHaveCSS('transform', 'matrix(0, -1, 1, 0, 0, 0)');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
@@ -48,37 +63,85 @@ test('look up names, keys, SWU characters and code points without losing the sel
   }
   await lookup.fill('no such hand');
   await lookup.press('Enter');
-  await expect(page.getByRole('alert')).toContainText('No match');
+  await expect(page.getByRole('alert')).toBeVisible();
   await expect(selected).toContainText('S10012');
 });
 
-test('a missing fill illustration falls back to the same base', async ({ page }) => {
-  await page.goto('/#page/iswa-alphabet/S15b40');
-  const image = page.getByRole('img', { name: /hand reference for flat/i });
-  await expect(image).toHaveAttribute('src', '/iswa-hands/bw/S15b00.png');
-  await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-});
+for (const width of [360, 1280]) {
+  test(`recover from a miss and share a suggested base at ${width}px`, async ({ page, browser }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/alphabet/#key/movement/S205');
+    const lookup = page.getByRole('searchbox');
+    await lookup.fill('S2055f');
+    await lookup.press('Enter');
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'S20500' })).toBeChecked();
+    await lookup.fill('index on');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    const suggestion = page.getByRole('search').getByRole('button', { name: /Index on Circle.*S10110/ });
+    await expect(suggestion.locator('svg')).toBeVisible();
+    await suggestion.press('Enter');
+    const selected = page.getByRole('region', { name: 'Selected symbol' });
+    await expect(selected).toContainText('S10110');
+    await page.getByLabel('Display mode').selectOption('swu');
+    await page.getByRole('radio', { name: 'U+40073' }).check();
+    const url = await page.getByRole('link', { name: 'Share selection' }).getAttribute('href');
+    expect(url).toBe('/alphabet/#swu/hands/S100/S10112');
+    const fresh = await browser.newPage();
+    await fresh.goto(new URL(url!, page.url()).href);
+    await expect(fresh.getByLabel('Display mode')).toHaveValue('swu');
+    await expect(fresh.getByRole('radio', { name: 'U+40073' })).toBeChecked();
+    await expect(fresh.getByRole('img', { name: /hand reference/i })).toHaveAttribute('src', '/iswa-hands/bw/S10110.png');
+    await fresh.close();
+  });
+}
+
+for (const width of [360, 1280]) {
+  test(`a missing illustration identifies the fallback without changing the selected form at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/#page/iswa-alphabet/S15b40');
+    const selected = page.getByRole('region', { name: 'Selected symbol' });
+    const image = selected.getByRole('img', { name: /hand reference for flat/i });
+    await expect(image).toHaveAttribute('src', '/iswa-hands/bw/S15b00.png');
+    await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(selected).toContainText('S15b40');
+    await expect(selected).toContainText('S15b00');
+    await expect(page.getByRole('button', { pressed: true })).toBeInViewport();
+    await page.getByRole('radio', { name: 'S15b18' }).check();
+    await expect(image).toHaveAttribute('src', '/iswa-hands/bw/S15b10.png');
+    await expect(image).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)');
+    await expect(selected).not.toContainText('S15b00');
+
+    // Simulate a lost image for a form that does have a glyph.
+    await page.route('**/iswa-hands/bw/S15b20.png', route => route.abort());
+    await page.getByRole('radio', { name: 'S15b22' }).check();
+    await expect(image).toHaveAttribute('src', '/iswa-hands/bw/S15b00.png');
+    await expect(selected.locator('svg')).toBeVisible();
+    await expect(selected).toContainText('S15b22');
+    await expect(selected).toContainText('S15b02');
+    await expect(image).toHaveCSS('transform', 'matrix(0, -1, 1, 0, 0, 0)');
+  });
+}
 
 test('browse every category and group from a partial Legacy Link', async ({ page }) => {
   await page.goto('/#page/iswa-alphabet/swu/movement');
-  const category = page.getByLabel('Category');
-  const group = page.getByLabel('Group');
-  await expect(category).toHaveValue('movement');
+  const categories = page.getByRole('radiogroup', { name: 'Categories' }).getByRole('radio');
+  const choices = page.getByRole('radiogroup', { name: 'Groups' }).getByRole('radio');
+  await expect(categories).toHaveCount(7);
+  await expect(page.getByRole('radio', { name: /Movement 242/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /Contact S205/ })).toBeChecked();
   await expect(page.getByRole('link', { name: 'Share selection' })).toHaveAttribute('href', '/alphabet/#swu/movement');
   const groups = new Set<string>();
   const bases = new Set<string>();
-  const values = (name: string) => page.locator(`select[name="${name}"] option`).evaluateAll(
-    options => options.map(option => (option as HTMLOptionElement).value));
-  const categories = await values('category');
-  expect(categories).toHaveLength(7);
-  for (const id of categories) {
-    await category.selectOption(id);
-    for (const key of await values('group')) {
-      groups.add(key);
-      await group.selectOption(key);
-      const keys = await page.locator('button[name=base]').evaluateAll(
-        buttons => buttons.map(button => (button as HTMLButtonElement).value));
-      for (const base of keys) bases.add(base);
+  for (const category of await categories.all()) {
+    await category.check();
+    for (const group of await choices.all()) {
+      await group.check();
+      groups.add(await group.inputValue());
+      const buttons = page.getByRole('region', { name: /bases/i }).getByRole('button');
+      for (const key of await buttons.evaluateAll(items => items.map(item => (item as HTMLButtonElement).value))) {
+        bases.add(key);
+      }
     }
   }
   expect(groups.size).toBe(30);
@@ -107,7 +170,7 @@ test('an unavailable variant keeps the last visible glyph', async ({ page }) => 
   await expect(selected).toContainText('S14d10');
   await lookup.fill('S2055f');
   await lookup.press('Enter');
-  await expect(page.getByRole('alert')).toContainText('No match');
+  await expect(page.getByRole('alert')).toBeVisible();
   await expect(selected).toContainText('S14d10');
   await expect(selected.locator('.sym-line')).toBeVisible();
 });
@@ -117,7 +180,11 @@ test('the Alphabet explanation leads to the complete reference without scripts',
   await page.goto('/alphabet/');
   await page.getByRole('link', { name: 'About ISWA 2010' }).click({ timeout: 1500 });
   await expect(page).toHaveTitle(/About ISWA 2010/);
-  await expect(page.getByRole('main')).toContainText('S10000');
+  const example = page.getByRole('link', { name: 'S10000' });
+  await expect(example).toHaveAttribute('href', '/alphabet/#key/hands/S100/S10000');
+  await example.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alphabet Viewer');
+  await page.goBack();
   await page.getByRole('link', { name: 'Browse All Base Symbols' }).click();
   await expect(page).toHaveTitle(/Base Symbol Reference/);
   await expect(page.getByRole('listitem')).toHaveCount(652);

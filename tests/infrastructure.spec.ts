@@ -76,7 +76,7 @@ for (const width of [360, 1280]) {
       .toEqual(['/alphabet/', '/alphabet/reference/', '/analyzer/']);
     await tools.getByRole('link', { name: 'Alphabet Viewer' }).click();
     await expect(page).toHaveURL('/alphabet/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alphabet');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alphabet Viewer');
   });
 
   test(`Current Work connects the same dated projects to services and libraries at ${width}px`, async ({ page }) => {

@@ -1,0 +1,13 @@
+{
+  "lookup": "Name, FSW key, SWU character or code point",
+  "example": "Index, S10012 or U+40013",
+  "find": "Find",
+  "multiple": "Choose a base from the matches below.",
+  "miss": "No match. Try Index, S10012, a SWU character or U+40013.",
+  "mode": "Display mode",
+  "key": "FSW key",
+  "swu": "SWU code point",
+  "fallback": "Illustration shows",
+  "unavailable": "Form unavailable",
+  "share": "Share selection"
+}

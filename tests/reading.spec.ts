@@ -167,7 +167,7 @@ for (const width of [360, 1280]) {
     const nav = page.getByRole('navigation', { name: 'Main' });
     const tools = nav.getByRole('button', { name: 'Tools' });
     const destinations = [
-      ['Alphabet Viewer', '/alphabet/', 'Alphabet'],
+      ['Alphabet Viewer', '/alphabet/', 'Alphabet Viewer'],
       ['Browse All Base Symbols', '/alphabet/reference/', 'Base Symbol Reference'],
       ['Formal SignWriting Analyzer', '/analyzer/', 'Formal SignWriting Analyzer']
     ];
