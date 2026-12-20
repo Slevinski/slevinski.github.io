@@ -1,16 +1,13 @@
 <script lang="ts">
   import { marked } from 'marked';
   import ReadingHead from '../../lib/ReadingHead.svelte';
-  import PublicationList from './PublicationList.svelte';
+  import PublicationList, { sections, type PublicationListProps } from './PublicationList.svelte';
 
-  let { title, introduction, markdown, source, group, items, current }: {
+  let { title, introduction, markdown, source, group, items, current }: PublicationListProps & {
     title: string;
     introduction: string;
     markdown: string;
     source?: string;
-    group: 'topics' | 'reader-paths';
-    items: readonly { slug: string; title: string }[];
-    current: string;
   } = $props();
   const topic = $derived(group === 'topics');
 </script>
@@ -18,11 +15,7 @@
 <ReadingHead title={title + (topic ? ' · Publication Topics' : ' · Reading Paths')} preview={introduction} />
 <nav class="context" aria-label="Publication">
   <a href="/publications/">Publications</a> /
-  {#if topic}
-    <a href="/publications/#topics">Topics</a>
-  {:else}
-    <a href="/publications/#reading">Reading paths</a>
-  {/if}
+  <a href="/publications/#{sections[group].id}">{sections[group].label}</a>
 </nav>
 <h1>{title}</h1>
 

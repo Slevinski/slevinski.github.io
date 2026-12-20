@@ -1,12 +1,21 @@
-<script lang="ts">
-  let { group, items, current }: {
-    group: 'topics' | 'reader-paths';
+<script module lang="ts">
+  export const sections = {
+    topics: { id: 'topics', label: 'Topics' },
+    'reader-paths': { id: 'reading', label: 'Reading paths' }
+  };
+
+  export type PublicationListProps = {
+    group: keyof typeof sections;
     items: readonly { slug: string; title: string }[];
     current?: string;
-  } = $props();
+  };
 </script>
 
-<h2 id={group === 'topics' ? 'topics' : 'reading'}>{group === 'topics' ? 'Topics' : 'Reading paths'}</h2>
+<script lang="ts">
+  let { group, items, current }: PublicationListProps = $props();
+</script>
+
+<h2 id={sections[group].id}>{sections[group].label}</h2>
 <ul>
   {#each items as item}
     <li><a href="/publications/{group}/{item.slug}/"

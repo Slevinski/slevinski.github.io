@@ -1,5 +1,7 @@
 # Licensing and Reuse
 
+When you share or adapt a Sutton SignWriting publication, credit the author and identify the source. How you cite it depends on whether you used an archived work or a living guide.
+
 The Sutton SignWriting Platform release and its living guides use the Creative Commons Attribution 4.0 International license unless a work specifies different terms.
 
 Check the [repository license notice](https://github.com/sutton-signwriting/platform-record#license) and the terms on the work you plan to use. An illustration, font, software package or dataset may have its own license.

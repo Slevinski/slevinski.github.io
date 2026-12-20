@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { citations, topicReadings } from './coverage';
 import paths from './reader-paths.json' with { type: 'json' };
 
@@ -11,11 +11,24 @@ const recommendations = {
   stewardship: 'stewardship-funder'
 } as const;
 
+async function orderedWorks(page: Page, order: string[]) {
+  const links = page.getByRole('article').getByRole('listitem').getByRole('link');
+  expect(await links.evaluateAll(items => items.map(a => a.getAttribute('href'))))
+    .toEqual(order.map(work => '/publications/' + work + '/'));
+  return links;
+}
+
+async function expectWork(page: Page, work: string) {
+  const citation = citations.find(row => row.address.endsWith('#series/' + work))!;
+  await expect(page).toHaveURL('/publications/' + work + '/');
+  await expect(page.getByRole('article').getByRole('heading', { name: citation.heading, exact: true })).toBeVisible();
+}
+
 for (const { address, heading, family } of citations) {
   if (family !== 'reader' && family !== 'topic') continue;
   const key = address.split('/').at(-1)!;
   if (family === 'topic' && !topicReadings[key]) continue;
-  const order = paths[key as keyof typeof paths];
+  const order = family === 'reader' ? paths[key as keyof typeof paths] : undefined;
   test(`resume ${heading} and open its first document`, async ({ page }) => {
     await page.goto('/' + new URL(address).hash);
     const title = page.getByRole('heading', { level: 1 });
@@ -24,17 +37,11 @@ for (const { address, heading, family } of citations) {
     const saved = page.url();
     await page.reload();
     await expect(title).toHaveText(heading);
-    const article = page.getByRole('article');
-    const links = order ? article.getByRole('listitem').getByRole('link') : article.getByRole('link');
-    if (order) {
-      expect(await links.evaluateAll(items => items.map(a => a.getAttribute('href'))))
-        .toEqual(order.map(work => '/publications/' + work + '/'));
-    }
+    const links = order ? await orderedWorks(page, order) : page.getByRole('article').getByRole('link');
     const first = order?.[0] ?? topicReadings[key];
     await expect(links.first()).toHaveAttribute('href', '/publications/' + first + '/');
     await links.first().click();
-    const document = citations.find(row => row.address.endsWith('#series/' + first))!;
-    await expect(page.locator('article :is(h1,h2)').first()).toHaveText(document.heading);
+    await expectWork(page, first);
     await page.goBack();
     await expect(page).toHaveURL(saved);
     await expect(title).toHaveText(heading);
@@ -64,9 +71,7 @@ test.describe('reading without scripts', () => {
         await main.getByRole('link', { name: heading }).press('Enter');
         await expect(page).toHaveURL('/publications/reader-paths/' + path + '/');
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
-        const works = main.getByRole('article').getByRole('listitem').getByRole('link');
-        expect(await works.evaluateAll(items => items.map(a => a.getAttribute('href'))))
-          .toEqual(paths[path].map(work => '/publications/' + work + '/'));
+        await orderedWorks(page, paths[path]);
         await expect(main.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href',
           'https://github.com/sutton-signwriting/platform-record/blob/main/reader-paths.md');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -79,14 +84,11 @@ test.describe('reading without scripts', () => {
       await page.getByRole('link', { name: /Stewardship \/ Funder/ }).click();
       await expect(page).toHaveURL('/publications/reader-paths/stewardship-funder/');
       const main = page.getByRole('main');
-      const works = main.getByRole('article').getByRole('listitem').getByRole('link');
       const order = paths['stewardship-funder'];
-      await expect(works).toHaveCount(order.length);
+      const works = await orderedWorks(page, order);
       for (const [index, work] of order.entries()) {
         await works.nth(index).click();
-        await expect(page).toHaveURL('/publications/' + work + '/');
-        const citation = citations.find(row => row.address.endsWith('#series/' + work))!;
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(citation.heading);
+        await expectWork(page, work);
         await page.goBack();
       }
       await main.getByRole('link', { name: 'Licensing and Reuse' }).click();

@@ -10,7 +10,7 @@ In [Unicode Overview](/publications/unicode-and-signwriting/unicode-overview/) I
 
 ## Trace the standards record
 
-Read [Chronology and Record](/publications/unicode-and-signwriting/chronology-and-record/) with the [historical notes](/publications/unicode-and-signwriting/chronology-and-record/historical-notes/) and [Unicode 8 source archive](https://github.com/sutton-signwriting/unicode8). For a concrete example, compare [Facial Orthography Boundary](/publications/unicode-and-signwriting/facial-orthography-boundary/) with the earlier [Boundary Actions](/publications/unicode-and-signwriting/facial-orthography-boundary/boundary-actions/).
+Read [Chronology and Record](/publications/unicode-and-signwriting/chronology-and-record/) with the [historical notes](/publications/unicode-and-signwriting/chronology-and-record/historical-notes/) and [Unicode 8 source archive](https://github.com/sutton-signwriting/unicode8). For a concrete example, compare [Facial Orthography Boundary](/publications/unicode-and-signwriting/facial-orthography-boundary/) with its historical companion [Boundary Actions](/publications/unicode-and-signwriting/facial-orthography-boundary/boundary-actions/).
 
 [A Review of Official Unicode SignWriting](/publications/signed-language-writing-critical-review/official-unicode-signwriting-the-character-problem-and-the-written-sign-problem/) examines the difference between encoding a character and preserving a sign. The [Wikimedia Brief](/publications/unicode-and-signwriting/wikimedia-brief/) explains my recommendations for Wikimedia contributors.
 
