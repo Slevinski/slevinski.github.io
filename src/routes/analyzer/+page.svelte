@@ -1,65 +1,149 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fonts } from '../../lib/iswa/fonts';
-  import ReadingPage from '../../lib/ReadingPage.svelte';
+  import ReadingHead from '../../lib/ReadingHead.svelte';
+  import guidance from '../../content/analyzer-guidance.json';
   import markdown from '../../content/analyzer.md?raw';
   import { analyze } from './analysis';
 
-  const example = 'M500x500S10000480x480';
+  import { fsw2swu } from '@sutton-signwriting/core/convert';
+  import passage from '../../content/analyzer-passage.fsw?raw';
+
+  const [heading, description] = markdown.trim().split(/\r?\n\r?\n/);
+  let editor: HTMLTextAreaElement;
+  const text = passage.trim().split(/\s+/).join(' ');
+  const example = text.split(' ')[0];
+  const examples = {
+    'FSW sign': example,
+    'FSW text': text,
+    'SWU sign': fsw2swu(example),
+    'SWU text': fsw2swu(text)
+  };
+  const draftKey = 'steveslevinski.formal-analyzer.v1';
+  let draft = $state<'saved' | 'unsaved' | 'restored' | 'unavailable'>();
   let input = $state(example);
-  let source = $state('text');
-  function restore() {
-    const match = /^#(fsw|swu|text)\/(.*)$/.exec(location.hash);
-    source = match?.[1] ?? 'text';
-    const raw = match?.[2] ?? example;
-    try { input = decodeURIComponent(raw); } catch { input = raw; }
+  let source = $state('fsw');
+  function edit(value: string) {
+    input = value;
+    source = result?.encoding.toLowerCase() ?? 'text';
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ input }));
+      draft = 'saved';
+    } catch {
+      draft = 'unsaved';
+    }
   }
+
+  function restore() {
+    draft = undefined;
+    const match = /^#(fsw|swu|text)\/(.*)$/.exec(location.hash);
+    if (match) {
+      source = match[1];
+      // A literal percent elsewhere in the link must not prevent decoding Unicode.
+      input = match[2].replace(/(?:%[0-9a-f]{2})+/gi, bytes => {
+        try { return decodeURIComponent(bytes); } catch { return bytes; }
+      });
+      return;
+    }
+
+    input = example;
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
+      if (typeof saved?.input === 'string') {
+        input = saved.input;
+        draft = 'restored';
+      }
+    } catch {
+      draft = 'unavailable';
+    }
+    source = result?.encoding.toLowerCase() ?? 'text';
+  }
+
   let mounted = $state(false);
   onMount(() => {
     restore();
     mounted = true;
+    fonts?.then(({ fsw }) => font = fsw);
   });
 
   let result = $derived(analyze(input));
-  const renderer = fonts?.then(({ fsw }) => fsw);
+  let font = $state.raw<NonNullable<Awaited<typeof fonts>>['fsw']>();
 </script>
 
 <svelte:window onhashchange={restore} />
 <div class="context">Tools / <a href="/alphabet/">ISWA 2010</a></div>
-<ReadingPage {markdown} />
-<label>Input
-  <textarea name="input" rows="3" bind:value={input} oninput={() => source = 'text'} spellcheck="false"></textarea>
-</label>
-<label>Link argument
-  <select name="source" bind:value={source}>
-    <option value="text">text</option>
-    <option value="fsw">fsw</option>
-    <option value="swu">swu</option>
-  </select>
-</label>
-{#if mounted}
-  <a href={'/analyzer/#' + source + '/' + encodeURIComponent(input)}>Share analysis</a>
-{/if}
-{#if result}
-  <p role="status">{result.encoding} {result.kind}</p>
-  {#await renderer then font}
-    {#if font}
-      <div class="rendering">
+<ReadingHead title={heading.slice(2) + ' · Steve Slevinski'} preview={description} />
+<h1>{heading.slice(2)}</h1>
+<div class="introduction">
+  <p>{description}</p>
+  <div class="examples" role="group" aria-labelledby="examples" data-search-exclude>
+    <span class="label" id="examples">{guidance.examples}</span>
+    {#each Object.entries(examples) as [name, value]}
+      <button disabled={!mounted} aria-pressed={input === value} onclick={() => edit(value)}>{name}</button>
+    {/each}
+  </div>
+</div>
+
+<!-- A visitor's draft or shared link can replace the prerendered example. -->
+<div class="analyzer" data-search-exclude>
+  <div>
+    <div class="bar">
+      <h2><label for="input">{guidance.input}</label></h2>
+      <button class="clear" disabled={!mounted} onclick={() => { edit(''); editor.focus(); }}>{guidance.clear}</button>
+    </div>
+    <textarea id="input" name="input" rows="4" bind:this={editor} disabled={!mounted}
+      value={input} oninput={event => edit(event.currentTarget.value)}
+      spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <div class="actions">
+      <button class="convert" disabled={!mounted || !result} onclick={() => result && edit(result.equivalent)}>
+        {result ? guidance.convertTo + ' ' + result.target : guidance.convert}
+      </button>
+      <label>
+        <span>{guidance.argument}</span>
+        <select name="source" aria-label={guidance.argument} bind:value={source} disabled={!mounted}>
+          <option>fsw</option>
+          <option>swu</option>
+          <option>text</option>
+        </select>
+      </label>
+      {#if mounted}
+        <a href={'/analyzer/#' + source + '/' + encodeURIComponent(input)}>{guidance.share}</a>
+      {/if}
+    </div>
+  </div>
+
+  <div class="output">
+    <div class="bar">
+      <h2 id="preview">{guidance.preview}</h2>
+      <span role="status">
+        {result ? result.encoding + ' ' + result.kind : input.trim() ? guidance.unknown : guidance.empty}
+      </span>
+    </div>
+    <div class="drawing" class:passage={result?.kind === 'passage'} role="region" aria-labelledby="preview">
+      {#if !result}
+        <span>{input.trim() ? guidance.unknownHint : guidance.emptyHint}</span>
+      {:else if font}
         {#each result.units as unit}
           {#if unit.geometry}
             {@html unit.kind === 'sign' ? font.signSvg(unit.geometry) : font.symbolSvg(unit.geometry)}
           {:else}
-            <span>No spatial symbols to render.</span>
+            <span>{guidance.noGeometry}</span>
           {/if}
         {/each}
-      </div>
+      {/if}
+    </div>
+  </div>
+
+  <div class="equivalent">
+    {#if draft}
+      <small role={draft === 'unsaved' || draft === 'unavailable' ? 'alert' : undefined}>{guidance[draft]}</small>
     {/if}
-  {/await}
-  <p>Equivalent {result.target}</p>
-  <pre aria-label={'Equivalent ' + result.target}>{result.equivalent}</pre>
-{:else}
-  <p role="status">Unrecognized input</p>
-{/if}
+    {#if result}
+      <strong id="equivalent">{guidance.equivalent} {result.target}</strong>
+      <pre aria-labelledby="equivalent">{result.equivalent}</pre>
+    {/if}
+  </div>
+</div>
 
 <style>
   @font-face {
@@ -67,18 +151,124 @@
     src: url('@sutton-signwriting/font-ttf/font/SuttonSignWritingOneD.ttf');
     unicode-range: U+1D800-1D9FF, U+40001-4FFFF;
   }
-  textarea, pre { font: 1.2rem/1.6 SuttonSignWritingOneD, monospace; }
-  textarea, pre, .rendering {
+
+  :global(main):has(.analyzer) { max-width: none; }
+  :global(main:has(.analyzer)) h1:not(.intro h1) { margin-bottom: 0; }
+  .introduction, .bar, .examples, .actions, .actions label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+  }
+  .introduction {
+    justify-content: space-between;
+    padding-block: clamp(1rem, 2vw, 1.5rem);
+    border-bottom: 1px solid var(--line);
+    gap: 1rem;
+  }
+  .introduction p { margin: 0; max-width: 40rem; flex: 1 1 28rem; }
+  .examples .label { margin-right: .5rem; }
+
+  .analyzer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 3vw;
+    margin-top: 1.5rem;
+    font-size: .875rem;
+  }
+  .bar { justify-content: space-between; min-height: 2.375rem; margin-bottom: .75rem; }
+  h2 { font-size: 1.75rem; }
+  .bar span, label span, .drawing span { color: #43506a; }
+  button, select {
+    padding: .55rem .75rem;
+    font: 580 .875rem/1.3 var(--sans);
+    border-radius: .25rem;
+    border: 1px solid #a0b2d1;
+    background: white;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  button:hover, select:hover, button[aria-pressed=true] {
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+  button:disabled, select:disabled { opacity: .6; cursor: default; }
+  .clear { border: none; background: none; padding-inline: 0; }
+  .clear:hover { background: none; text-decoration: underline; }
+  .actions { gap: .5rem 1rem; margin-top: .75rem; }
+  .actions label { font-size: .8125rem; }
+  .actions a { margin-left: auto; font-weight: 550; }
+  select { padding-inline: .5rem; color: var(--ink); }
+  .convert { background: var(--accent); border-color: var(--accent); color: white; }
+  .convert:hover { background: var(--navy); }
+
+  textarea, pre {
+    font: 1rem/1.55 SuttonSignWritingOneD, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: inherit;
+  }
+  textarea {
+    display: block;
     box-sizing: border-box;
     width: 100%;
-    padding: 1rem;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: .25rem;
+    min-height: 6rem;
+    resize: vertical;
+    padding: .875rem;
+    border: 1px solid #889dbc;
+    border-radius: .2rem;
   }
-  textarea { display: block; margin: .4rem 0 1rem; resize: vertical; }
-  select { margin-right: 1rem; font: inherit; }
-  pre { white-space: pre-wrap; }
-  .rendering { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
-  .rendering :global(svg) { max-width: 100%; height: auto; }
+  small { float: right; margin-left: .5rem; color: #43506a; }
+  pre { clear: both; margin: .25rem 0 0; font-size: 1.125rem; max-height: 7.5rem; overflow: auto; }
+
+  .output { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; }
+  .drawing {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 14rem;
+    border: 1px solid var(--line);
+    background-color: #f7faff;
+    background-image: linear-gradient(#dfe7f5 1px, transparent 1px),
+      linear-gradient(90deg, #dfe7f5 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: center;
+  }
+  .drawing span { padding: .75rem; background: #f7faff; text-align: center; }
+  .drawing:not(.passage) :global(svg) { height: 9.25rem; width: auto; max-width: 85%; }
+  .passage {
+    display: flex;
+    flex: none;
+    flex-flow: column wrap;
+    align-content: start;
+    height: 19rem;
+    gap: 1rem 1.5rem;
+    background-image: none;
+    padding: 1rem;
+    overflow: auto;
+  }
+  .passage :global(svg) { flex: none; max-width: 100%; max-height: 100%; }
+
+  @media (max-width: 64rem) {
+    .introduction p { max-width: none; }
+    .actions { gap: .5rem; }
+    .actions label span { display: none; }
+  }
+
+  @media (max-width: 47.5rem) {
+    .introduction { gap: .75rem; font-size: .9375rem; }
+    .examples { display: grid; width: 100%; grid-template-columns: repeat(4, 1fr); gap: .25rem; }
+    .examples .label { grid-column: 1 / -1; font-size: .75rem; }
+    .examples button { padding-inline: .125rem; font-size: clamp(.75rem, 3.45vw, .875rem); }
+    .analyzer { grid-template-columns: minmax(0, 1fr); margin-top: .875rem; gap: 1rem; }
+    .output { grid-area: auto; }
+    h2 { font-size: 1.5625rem; }
+    .bar { margin-bottom: .375rem; }
+    textarea { height: 6.625rem; padding: .625rem; }
+    .actions { margin-top: .625rem; }
+    .actions, .actions button, select { font-size: .8125rem; }
+    .actions button { padding-inline: .5rem; }
+    .drawing { min-height: 10rem; }
+    .drawing:not(.passage) :global(svg) { height: 6.625rem; }
+  }
 </style>

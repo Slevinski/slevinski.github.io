@@ -1,0 +1,20 @@
+{
+  "examples": "Examples",
+  "input": "Input",
+  "clear": "Clear",
+  "convert": "Convert",
+  "convertTo": "Convert to",
+  "argument": "Link argument",
+  "share": "Share analysis",
+  "preview": "Preview",
+  "equivalent": "Equivalent",
+  "saved": "Draft saved in this browser",
+  "unsaved": "Couldn’t save this draft",
+  "restored": "Draft restored from this browser",
+  "unavailable": "Couldn’t load a draft",
+  "empty": "No input",
+  "emptyHint": "Type a symbol key such as S10000 or choose an example.",
+  "unknown": "Unrecognized input",
+  "unknownHint": "Check the spelling. Use one encoding for the whole passage.",
+  "noGeometry": "This sequence has no symbols to draw."
+}

@@ -73,6 +73,12 @@ Review new and changed expectations, including links absent from the index. The 
 
 The browser checks use visible headings. For future readers they check the Series DOI on its landing, a visible link to the Series from each entry, the entry title in the primary heading or return link and the document heading inside the article, or the current slide number and title in the active step. Parameter cases check named form controls, edit a symbol, search filter or text input where applicable, and reopen the resulting URL in a fresh browser context. Adjust these observations to the actual accessible controls as slices land, keeping fixture expectations independent.
 
+## Formal SignWriting Analyzer
+
+Edit the introduction and preview in `src/content/analyzer.md` and the controls and feedback in `src/content/analyzer-guidance.json`. The 45 segments in `src/content/analyzer-passage.fsw` come from the live site's `FormalAnalyzerPanel.svelte` at c848bd3. The first segment supplies the single sign. The tool joins the lines with spaces and uses `@sutton-signwriting/core` to generate both SWU examples.
+
+Opening `/analyzer/` restores the last edit from this browser when available. A shared `#fsw/`, `#swu/` or `#text/` fragment takes precedence, including an empty value. Opening a link leaves the draft intact until the next edit. Use Share analysis to capture the current input and selected argument. After building, run `npx playwright test analyzer.spec.ts` to check examples, conversions, drafts and shared links, including the [Wikidata P14164](https://www.wikidata.org/wiki/Property:P14164) formatter.
+
 ## Alphabet
 
 The viewer lives at `/alphabet/`. An address such as `/alphabet/#swu/hands/S100/S10012` preserves the display mode, category, group and variant. The original site's `iswa.js`, `iswa2010.js` and `iswa-names.js` at c848bd3 supply the grouped keys, representative forms and names in `src/lib/iswa/inventory.json`. The black-and-white illustrations come from the same revision. The collection lacks S15b40 and S15b50, so the viewer falls back to S15b00 for those fills. Vite bundles the Sutton fonts from npm.
