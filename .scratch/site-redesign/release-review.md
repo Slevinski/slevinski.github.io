@@ -1,6 +1,6 @@
 # Directory release review · 19 December 2026
 
-**Ready for Steve’s review. Hold publication until Steve approves.** The clean build of main at `0c1014e` passed all 157 tests and all 1,003 Legacy Links. No known release blocker remains beyond approval. No push, workflow dispatch or deployment took place.
+**Ready for Steve’s review. Hold publication until Steve approves.** The clean build of main at `8848122` passed all 157 tests and all 1,003 Legacy Links. No known release blocker remains beyond approval. No push, workflow dispatch or deployment took place.
 
 Steve, please review the dated work and institutional invitation, the research and support links, and the readability of the Brief and tools on both screen sizes. The local review packet in `work/release-16/review.html` contains offline screenshots at 360, 768 and 1280 px. Choose a page and a width to compare the three approved designs or the three live tools. The packet and test logs stay outside the public build.
 
@@ -10,7 +10,8 @@ I followed both routes by keyboard in Chromium at 360, 768 and 1280 px on a plai
 
 - **Institutional review.** The home invitation jumps to the stewardship section. Its heading opens Institutional Stewardship. From there I opened the Executive Brief, jumped to “The continuity gap” and reloaded the section. Presentation opened cover 0. Next opened slide 1, which kept its position on reload. Primary work returned to the Brief. The Stewardship / Funder path listed five works. Contact reached the email link for slevinski@signwriting.org and Back returned to the path.
 - **Technical review.** SIGN and WRITING opened their exact standard FSW spellings. For each I repeated the input to create a passage, selected the second sign in Preview and extracted it with Use selected. The structural keys opened the checked forms in Alphabet Viewer. I filtered Browse All Base Symbols from 652 rows to one and reopened the same form, including after refresh. Back restored the filter. I checked `S10019` for SIGN and `S15a0a` for WRITING.
-- **Focus and recovery.** Tab reached the identity, About, Publications, Infrastructure and Tools with a visible 3 px outline. Enter opened Tools, Tab entered its links and Escape restored focus. The mobile Brief disclosure worked by keyboard. The Analyzer had a blank preview when its drawing font failed. It now explains loading, script requirements and failure. Conversion and inspection remain available after font failure. Clear returns to the empty state.
+- **Focus and recovery.** Tab reached the identity, About, Publications, Infrastructure and Tools with a visible 3 px outline. Enter opened Tools, Tab entered its links and Escape restored focus. The mobile Brief disclosure worked by keyboard.
+- **Analyzer correction.** A failed drawing font left the preview blank. The Analyzer now explains loading, script requirements and failure. It hides scale and print controls while the drawing is unavailable. Readers can convert text, inspect a segment from the list and extract it with the keyboard. The alert advises copying edits before reloading because a shared link restores its original input. Clear returns to the empty state.
 
 ## Visual comparison
 
