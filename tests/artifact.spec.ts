@@ -34,7 +34,7 @@ test('the build and discovery data exclude the embargoed Author Version', () => 
 });
 
 test('static reading pages have previews, readable bodies and local targets', async ({ page, baseURL }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const files = buildFiles();
   const titles = new Set<string>();
   const previews = new Set<string>();

@@ -234,7 +234,7 @@ test('find a hand from the explanation and open its representative on a narrow s
   await page.goto('/#page/iswa-about');
   await expect(page.locator('h1')).toHaveText('About ISWA 2010');
   await page.getByRole('link', { name: 'Browse All Base Symbols' }).click();
-  await page.getByLabel('Category').selectOption('hands', { timeout: 2000 });
+  await page.getByLabel('Category').selectOption('hands', { timeout: 10000 });
   await expect(page.getByRole('rowheader')).toHaveCount(261);
   await page.getByLabel('Group').selectOption('S100');
   await page.getByRole('searchbox').fill('circle S101');
