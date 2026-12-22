@@ -21,3 +21,7 @@ Resolve unverified claims before publication. Keep tests focused on behavior, ci
 2. Compare two or three rendered directions using that copy. Combine a personal research site’s identity with scholarly typography, simple layouts, meaningful SignWriting examples, and compact organization for resource-heavy pages.
 3. Review desktop and mobile versions together. Obtain Steve’s approval of a complete homepage, a representative reading page, and an interactive tool before extending the direction across the site.
 4. Verify the integrated build, browser behavior, and Legacy Links. Obtain Steve’s explicit release approval before publication or deployment.
+
+## Launch and ongoing deployment (2026-12-22)
+
+Initial release approval was completed on 2026-12-22 and the site launched on `Slevinski/slevinski.github.io` (`main`). Ongoing pushes to `main` auto-deploy via GitHub Actions Pages once `npm run check`, `npm run build`, `node tests/build-check/series.mjs`, and the full Playwright suite (`REQUIRE_COMPLETE=true`) pass.
