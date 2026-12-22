@@ -31,7 +31,7 @@ a:hover { color: var(--navy); }
 }
 
 header {
-  --tools-height: 9.25rem;
+  --tools-height: 12rem;
   --tools-top: 5rem;
   color: white;
   background: var(--navy);
@@ -133,7 +133,7 @@ header:has(#tools:popover-open) { padding-bottom: var(--tools-height); }
   }
 }
 
-#tools a { display: flex; min-height: 2.75rem; padding-inline: .75rem; }
+#tools a { display: flex; gap: .35em; min-height: 2.75rem; padding-inline: .75rem; }
 #tools a:is(:hover, :focus-visible) { background: var(--tint); outline-color: var(--accent); }
 
 @media (max-width: 64rem) {

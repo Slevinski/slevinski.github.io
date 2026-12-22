@@ -25,6 +25,7 @@
       <button popovertarget="tools">Tools</button>
       <div id="tools" popover>
         <ToolLinks />
+        <a href="https://www.sutton-signwriting.io/">Technology and Software <span aria-hidden="true">↗</span></a>
       </div>
       <a href="/support/">Support</a>
     </nav>

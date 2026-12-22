@@ -49,6 +49,11 @@
 <style>
   :global(main):has(.directory) { max-width: none; padding-bottom: 0; }
 
+  @media (min-width: 65rem) {
+    #infrastructure > :global(p) { margin: 0 0 1.5rem; }
+    #infrastructure > :global(ul) { grid-column: 2; }
+  }
+
   @media (width > 53.125rem) {
     .directory {
       display: grid;

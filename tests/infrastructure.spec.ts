@@ -61,6 +61,9 @@ for (const width of [360, 1280]) {
     await page.goto('/#infrastructure');
     const software = page.getByRole('region', { name: 'Software and Infrastructure' });
     await expect(software.getByRole('heading', { level: 2 })).toBeInViewport();
+    const technology = software.getByRole('link', { name: 'technology and software behind Sutton SignWriting' });
+    await expect(technology).toBeVisible();
+    await expect(technology).toHaveAttribute('href', 'https://www.sutton-signwriting.io/');
     for (const href of [
       'https://signbank.org/sp20/', 'https://signbank.org/sp20/export.php?ui=1&sgn=4',
       '/publications/formal-signwriting/fsw-and-swu/',

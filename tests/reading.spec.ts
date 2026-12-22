@@ -173,9 +173,14 @@ for (const width of [360, 1280]) {
     ];
     await tools.click();
     await expect(nav.getByRole('link')).toHaveText([
-      'About', 'Publications', 'Infrastructure', ...destinations.map(([name]) => name), 'Support'
+      'About', 'Publications', 'Infrastructure', ...destinations.map(([name]) => name),
+      'Technology and Software ↗', 'Support'
     ]);
+    const technology = nav.getByRole('link', { name: 'Technology and Software', exact: true });
+    await expect(technology).toBeInViewport({ ratio: 1 });
+    await expect(technology).toHaveAttribute('href', 'https://www.sutton-signwriting.io/');
     await tools.click({ timeout: 1500 });
+    await expect(technology).toBeHidden();
     await expect(nav.getByRole('link', { name: 'Alphabet Viewer' })).toBeHidden();
     for (const [index, [name, route, heading]] of destinations.entries()) {
       const link = nav.getByRole('link', { name, exact: true });
