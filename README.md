@@ -44,7 +44,7 @@ Edit the Infrastructure directory in `src/content/infrastructure.md`. Each `<sec
 
 Edit Support in `src/content/support.md` and its Institutional Stewardship page in `src/content/institutional-stewardship.md`. The opening link on home jumps to `#institutional-stewardship`. The linked heading in `src/content/home-support.md` opens `/support/institutional-stewardship/`. Review invitations against ADR 0006 and the published Executive Brief. Rebuild and run `npx playwright test reading.spec.ts search.spec.ts` after changes.
 
-Pull requests and pushes to main run checks. Deployment requires a manual run on main with **Publish the tested build to GitHub Pages** selected. At launch, configure GitHub Pages to use GitHub Actions and set the custom domain to steveslevinski.me. The workflow deploys the same directory that passed the browser tests.
+Pull requests run checks. Pushes to main (and manual workflow runs) run checks with `REQUIRE_COMPLETE=true` and automatically deploy the tested `build/` directory to GitHub Pages for `steveslevinski.me`.
 
 ## Check Legacy Links
 

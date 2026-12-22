@@ -5,14 +5,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the tested build to GitHub Pages
-        type: boolean
-        default: false
 
 permissions:
   contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -27,10 +26,10 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test -- --workers=4
         env:
-          REQUIRE_COMPLETE: ${{ inputs.publish && 'true' || 'false' }}
-      - uses: actions/upload-artifact@v4
+          REQUIRE_COMPLETE: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: legacy-links
@@ -40,7 +39,7 @@ jobs:
           path: build
 
   deploy:
-    if: github.ref == 'refs/heads/main' && inputs.publish
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -49,7 +48,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    concurrency: github-pages
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5

@@ -36,9 +36,9 @@ test('changing the home fragment to #page/about opens About and preserves Back',
   await page.evaluate(() => { location.hash = 'page/about'; });
   await expect(page).toHaveURL('/my-story/');
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About Steve Slevinski');
   await expect(page.getByRole('main')).toContainText('Baby Signs');
-  await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My history with SignWriting' })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL('/');
 });

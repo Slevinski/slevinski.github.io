@@ -119,11 +119,11 @@ for (const width of [360, 1280]) {
     await page.goto('/my-story/');
     await page.reload();
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('About');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('About Steve Slevinski');
     await expect(main).toContainText('Valerie Sutton');
     await expect(main).toContainText('SignPuddle');
-    await expect(main.getByRole('heading', { name: 'Timeline' })).toBeVisible();
-    await expect(main.getByRole('list')).toContainText(/1998.*2004.*2012.*2017/s);
+    await expect(main.getByRole('heading', { name: 'My history with SignWriting' })).toBeVisible();
+    await expect(main).toContainText(/1998.*2004.*2012.*2017/s);
     const preview = await page.locator('meta[name=description]').getAttribute('content');
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', preview!);
     await expect(main.getByRole('paragraph').first()).toHaveText(preview!);
@@ -226,7 +226,7 @@ for (const width of [360, 1280]) {
     await expect(nav.getByRole('link')).toHaveText(destinations);
     for (const heading of [links.home.heading, ...destinations]) {
       if (heading !== links.home.heading) await nav.getByRole('link', { name: heading }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
       const title = await page.title();
       expect(title).toContain(heading);
       titles.add(title);
@@ -240,7 +240,7 @@ for (const width of [360, 1280]) {
       const footer = page.getByRole('contentinfo');
       for (const [name, href] of Object.entries({
         'slevinski@signwriting.org': 'mailto:slevinski@signwriting.org',
-        GitHub: 'https://github.com/Slevinski',
+        GitHub: 'https://github.com/sutton-signwriting',
         'Sutton SignWriting Office': 'https://office.signwriting.org/',
         'sutton-signwriting.io': 'https://www.sutton-signwriting.io/',
         Patreon: patreon

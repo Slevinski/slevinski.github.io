@@ -45,7 +45,7 @@
 </main>
 
 {#snippet resources()}
-  <a href="https://github.com/Slevinski">GitHub</a>
+  <a href="https://github.com/sutton-signwriting">GitHub</a>
   <a href="https://office.signwriting.org/">Sutton SignWriting Office</a>
   <a href="https://www.sutton-signwriting.io/">sutton-signwriting.io</a>
   <a href="https://www.patreon.com/signwriting">Patreon</a>
