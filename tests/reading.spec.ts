@@ -246,12 +246,20 @@ for (const width of [360, 1280]) {
       for (const [name, href] of Object.entries({
         'slevinski@signwriting.org': 'mailto:slevinski@signwriting.org',
         GitHub: 'https://github.com/sutton-signwriting',
+        'signwriting.org': 'https://signwriting.org/',
+        SignPuddle: 'https://signbank.org/sp20/',
         'Sutton SignWriting Office': 'https://office.signwriting.org/',
         'sutton-signwriting.io': 'https://www.sutton-signwriting.io/',
         Patreon: patreon
       })) {
-        await expect(footer.getByRole('link', { name })).toHaveAttribute('href', href);
+        const link = footer.getByRole('link', { name, exact: true });
+        await expect(link).toHaveAttribute('href', href);
+        await expect(link).toBeVisible();
       }
+
+      const office = footer.getByRole('link', { name: 'Sutton SignWriting Office' });
+      await expect(office).toHaveAccessibleDescription('Coordination, correspondence and partnerships');
+      expect(await office.evaluate(el => el.scrollHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
 
       if (heading === 'Publications') await expect(page.getByText(links.publications.record.doi)).toBeVisible();
     }

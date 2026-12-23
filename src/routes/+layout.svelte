@@ -46,9 +46,11 @@
 </main>
 
 {#snippet resources()}
-  <a href="https://github.com/sutton-signwriting">GitHub</a>
-  <a href="https://office.signwriting.org/">Sutton SignWriting Office</a>
+  <a href="https://signwriting.org/">signwriting.org</a>
+  <a href="https://office.signwriting.org/" title="Coordination, correspondence and partnerships">Sutton SignWriting Office</a>
   <a href="https://www.sutton-signwriting.io/">sutton-signwriting.io</a>
+  <a href="https://signbank.org/sp20/">SignPuddle</a>
+  <a href="https://github.com/sutton-signwriting">GitHub</a>
   <a href="https://www.patreon.com/signwriting">Patreon</a>
 {/snippet}
 
@@ -64,7 +66,7 @@
 {:else}
   <footer id="contact">
     <a href="mailto:slevinski@signwriting.org">slevinski@signwriting.org</a>
-    {@render resources()}
+    <div class="resources">{@render resources()}</div>
   </footer>
 {/if}
 
